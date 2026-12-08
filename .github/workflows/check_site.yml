@@ -24,3 +24,19 @@ jobs:
           assert 'mc.yandex.ru/metrika/tag.js' in get('/metrika.js'), 'Не найден код счётчика'
           print('::notice::Сайт отвечает, конфигурация счётчика и его загрузчик доступны.')
           PY
+      - name: Verify Gemini story generation
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.error
+          cfg = json.load(open('web/site.json', encoding='utf-8'))
+          body = json.dumps({'prompt': 'Добрая история о прогулке по лесу', 'character': 'лисёнок', 'length': 'short', 'parents': False, 'language': 'ru'}).encode('utf-8')
+          req = urllib.request.Request(cfg['site_url'].rstrip('/') + '/api/generate', data=body, headers={'Content-Type': 'application/json'}, method='POST')
+          try:
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  result = json.load(response)
+              assert result.get('title') and result.get('story'), 'Пустой ответ генератора'
+              print('::notice::Gemini успешно создал тестовую сказку.')
+          except urllib.error.HTTPError as exc:
+              print('::error::Генерация сказки вернула HTTP %s' % exc.code)
+              raise
+          PY
