@@ -5,3 +5,9 @@
 #length button{width:33.333%;border-radius:0}#length button:first-child{border-radius:5px 0 0 5px}#length button:last-child{border-radius:0 5px 5px 0}
 
 .reader-image{display:block;width:100%;height:auto;max-height:320px;object-fit:cover;object-position:center;border-radius:8px;margin:0 auto 28px;background:#edf2e8}@media(max-width:480px){.reader-image{max-height:220px;margin-bottom:22px}}
+
+/* Показываем всю иллюстрацию: важные детали часто находятся в нижней части. */
+.card-art{display:block;height:auto;aspect-ratio:4/5;background:#eef3e9;overflow:hidden}
+.card-art img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.reader-image{height:min(55vh, 440px);max-height:none;object-fit:contain;object-position:center;background:#eef3e9}
+@media(max-width:480px){.reader-image{height:min(50vh, 360px);max-height:none}}
