@@ -1,5 +1,11 @@
 {
   "site_url": "https://lunnye-skazki.vercel.app",
   "title": "Лунные сказки",
-  "vercel_names": ["lunnye-skazki", "lunnye-skazki-app", "skazki-dlya-detey"]
+  "vercel_names": [
+    "lunnye-skazki",
+    "lunnye-skazki-app",
+    "skazki-dlya-detey"
+  ],
+  "metrika_id": "114965222",
+  "vercel_project": "lunnye-skazki"
 }
