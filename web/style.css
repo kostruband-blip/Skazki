@@ -3,3 +3,5 @@
 .language-label select{width:auto;padding:8px 28px 8px 10px;border:1px solid #e2e8de;background:#fff;color:#687e68;font-size:11px;font-weight:800}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.card-art img{width:100%;height:100%;object-fit:cover;display:block}.card-art{overflow:hidden} @media(max-width:480px){.header{gap:8px}.language-label select{padding:7px}.logo{font-size:17px}.logo-mark{font-size:30px}}
 
 #length button{width:33.333%;border-radius:0}#length button:first-child{border-radius:5px 0 0 5px}#length button:last-child{border-radius:0 5px 5px 0}
+
+.reader-image{display:block;width:100%;height:auto;max-height:320px;object-fit:cover;object-position:center;border-radius:8px;margin:0 auto 28px;background:#edf2e8}@media(max-width:480px){.reader-image{max-height:220px;margin-bottom:22px}}
