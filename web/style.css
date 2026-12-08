@@ -34,3 +34,21 @@ input,select,textarea{font-size:1rem}
   .reader-content #story-body{font-size:1.25rem;line-height:1.75}
   .header-link{font-size:0.75rem}
 }
+
+/* Ещё более крупный и насыщенный текст для чтения вслух. */
+.reader-content #story-body{font-size:clamp(1.625rem, 2vw, 1.875rem);font-weight:700;line-height:1.7;color:#202e26}
+.reader-content h2{font-size:clamp(2.1rem, 3.2vw, 2.6rem);font-weight:900}
+.hero-copy>p,.intro>p,.section-heading p,.closing p{font-size:1.125rem;font-weight:600;color:#475a4d}
+.steps b,.field label{font-size:1.05rem;font-weight:800}
+.steps p,.form-heading p,.field small,.card-info p{font-size:1rem;font-weight:600;color:#536658}
+input,select,textarea{font-size:1.0625rem;font-weight:600;color:#33463a}
+.button,.outline-button,.more-button,.text-link{font-size:1rem;font-weight:800}
+.segmented button{font-size:0.9rem;font-weight:800}
+.characters .choice{font-size:0.875rem;font-weight:800}
+.card-info h3{font-size:1.25rem;font-weight:900}
+.card-info span{font-size:1rem}
+@media(max-width:480px){
+  .reader-content #story-body{font-size:1.5rem;font-weight:700;line-height:1.7}
+  .characters .choice{font-size:0.875rem}
+  .segmented button{font-size:0.85rem}
+}
