@@ -37,6 +37,6 @@ jobs:
               assert result.get('title') and result.get('story'), 'Пустой ответ генератора'
               print('::notice::Gemini успешно создал тестовую сказку.')
           except urllib.error.HTTPError as exc:
-              print('::error::Генерация сказки вернула HTTP %s' % exc.code)
+              print('::error::Генерация сказки вернула HTTP %s; ответ: %s' % (exc.code, exc.read().decode('utf-8')[:300]))
               raise
           PY
