@@ -1,60 +1,26 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const handler = require('../api/generate');
-const helpers = handler._test;
-const env = process.env;
-const good = {candidates:[{content:{parts:[{text:'```json\n{"title":"Звезда","story":"Добрая сказка."}\n```'}]},finishReason:'STOP'}]};
-function response(status, data) { return {status, json:async()=>data}; }
-function req() {return {method:'POST',body:{prompt:'лес',character:'лисёнок',length:'short',parents:false,language:'ru'}};}
-async function invoke() {let out; await handler(req(),{status(status){this.code=status;return this},json(data){out={status:this.code,data};return out}}); return out;}
-function setup(t, models='gemini-4-hydrogen,gemini-3.8-flash,gemma-4-31b-it') {
-  const prevFetch=global.fetch, prevKey=env.GEMINI_API_KEY, prevModels=env.GEMINI_MODELS;
-  env.GEMINI_API_KEY='test-secret'; env.GEMINI_MODELS=models;helpers.cooldowns.clear();
-  t.after(()=>{global.fetch=prevFetch; if(prevKey===undefined) delete env.GEMINI_API_KEY;else env.GEMINI_API_KEY=prevKey;if(prevModels===undefined)delete env.GEMINI_MODELS;else env.GEMINI_MODELS=prevModels;helpers.cooldowns.clear()});
-}
-test('429 with RetryInfo moves on and skips cooling model on next request', async t=>{
- setup(t); const calls=[];
- global.fetch=async(url,opts)=>{calls.push({url,body:JSON.parse(opts.body),headers:opts.headers});return calls.length===1?response(429,{error:{status:'RESOURCE_EXHAUSTED',details:[{'@type':'type.googleapis.com/google.rpc.RetryInfo',retryDelay:'37s'}]}}):response(200,good)};
- let a=await invoke();assert.equal(a.status,200);assert.equal(calls.length,2);assert.ok(helpers.cooldowns.get('gemini-4-hydrogen')>Date.now()+35000);assert.equal(calls[1].body.generationConfig.thinkingConfig.thinkingLevel,'low');assert.equal(calls[1].headers['x-goog-api-key'],'test-secret');assert.ok(!calls[1].url.includes('test-secret'));
- a=await invoke();assert.equal(a.status,200);assert.equal(calls.length,3);assert.match(calls[2].url,/gemini-3\.8-flash/);
-});
-test('daily limits reset at Los Angeles midnight, including DST transitions',()=>{
- for(const [now,expected] of [['2026-03-08T08:00:00Z','2026-03-09T07:00:00.000Z'],['2026-11-01T07:00:00Z','2026-11-02T08:00:00.000Z'],['2026-12-08T22:00:00Z','2026-12-09T08:00:00.000Z']]) {
-  const ms=Date.parse(now);assert.equal(new Date(helpers.quotaPause({error:{details:[{violations:[{quotaId:'RequestsPerDay'}]}]}},ms)).toISOString(),expected);
- }
- assert.equal(helpers.quotaPause({error:{}},0),60000);
-});
-test('unsupported parameters retry the same model once without them',async t=>{
- setup(t);let calls=[];global.fetch=async(u,o)=>{calls.push(JSON.parse(o.body));return calls.length===1?response(400,{error:{status:'INVALID_ARGUMENT',message:'Unknown name thinkingConfig'}}):response(200,good)};
- assert.equal((await invoke()).status,200);assert.equal(calls.length,2);assert.equal(calls[1].generationConfig.responseMimeType,undefined);assert.equal(calls[1].generationConfig.thinkingConfig,undefined);
-});
-test('Gemma uses plain JSON prompt and no structured output options',async t=>{
- setup(t,'gemma-4-31b-it');let body;global.fetch=async(u,o)=>{body=JSON.parse(o.body);return response(200,good)};
- assert.equal((await invoke()).status,200);assert.equal(body.generationConfig.responseMimeType,undefined);assert.equal(body.generationConfig.thinkingConfig,undefined);assert.match(body.contents[0].parts[0].text,/ТОЛЬКО JSON/);
-});
-test('safety stops iteration; authentication failures stop iteration',async t=>{
- setup(t);let calls=0;global.fetch=async()=>{calls++;return response(200,{promptFeedback:{blockReason:'SAFETY'}})};let out=await invoke();assert.equal(out.status,422);assert.equal(out.data.code,'SAFETY');assert.equal(calls,1);
- global.fetch=async()=>{calls++;return response(403,{error:{status:'PERMISSION_DENIED'}})};out=await invoke();assert.equal(out.status,503);assert.equal(out.data.code,'UNCONFIGURED');assert.equal(calls,2);
-});
-test('404, 500 and invalid JSON advance with appropriate pauses',async t=>{
- setup(t,'gemini-4-hydrogen,gemini-3.8-flash,gemini-3.6-flash,gemma-4-31b-it');let n=0;global.fetch=async()=>[response(404,{}),response(500,{}),response(200,{candidates:[{content:{parts:[{text:'not json'}]}}]}),response(200,good)][n++];
- assert.equal((await invoke()).status,200);assert.equal(n,4);assert.ok(helpers.cooldowns.get('gemini-4-hydrogen')>Date.now()+86_000_000);assert.ok(helpers.cooldowns.get('gemini-3.8-flash')>Date.now()+29000);assert.equal(helpers.cooldowns.has('gemini-3.6-flash'),false);
-});
-test('model config excludes forbidden and malformed names',t=>{
- setup(t,'gemini-2.5-flash,gemini-4-carbon,gemini-4-neon,gemini-4-argon,gemini-3-pro-preview,../../anything,gemini-3.5-flash-lite');assert.deepEqual(helpers.modelList(),['gemini-3.5-flash-lite']);
-});
-test('timeout and unavailable models cool down and try next',async t=>{
- setup(t);let n=0;global.fetch=async()=>{n++; if(n===1)throw new Error('timeout');return n===2?response(503,{error:{status:'UNAVAILABLE'}}):response(200,good)};
- assert.equal((await invoke()).status,200);assert.equal(n,3);for(const name of ['gemini-4-hydrogen','gemini-3.8-flash'])assert.ok(helpers.cooldowns.get(name)>Date.now()+29000);
-});
-test('empty or malformed output advances and filter block does not retry',async t=>{
- setup(t);let n=0;global.fetch=async()=>{n++;return n===1?response(200,{candidates:[{content:{parts:[{text:'{"title":"x","story":""}'}]}}]}):response(200,{candidates:[{finishReason:'SAFETY'}]})};
- const result=await invoke();assert.equal(result.status,422);assert.equal(n,2);assert.equal(helpers.cooldowns.size,0);
-});
-test('deadline stops attempts even with models remaining',async t=>{
- setup(t);let now=100000;let n=0;const original=Date.now;Date.now=()=>now;t.after(()=>{Date.now=original});global.fetch=async()=>{n++;now+=51000;return response(200,{})};
- assert.equal((await invoke()).status,503);assert.equal(n,1);
-});
-test('default list matches documented models',t=>{
- setup(t);delete env.GEMINI_MODELS;assert.deepEqual(helpers.modelList(),['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemma-4-31b-it']);
-});
+const test=require('node:test'),assert=require('node:assert/strict');
+const models=require('../lib/models'), carousel=require('../lib/carousel'), quota=require('../lib/quota');
+const generate=require('../api/generate'),illustrate=require('../api/illustrate'),status=require('../api/models-status');
+const good={candidates:[{content:{parts:[{text:'```json\n{"title":"Звезда","story":"Добрая сказка."}\n```'}]},finishReason:'STOP'}]};
+const model=(name,methods=['generateContent'],thinking=true)=>({name:'models/'+name,supportedGenerationMethods:methods,thinking});
+const list=[model('gemini-4-hydrogen'),model('gemini-3.8-flash'),model('gemini-3.5-flash-lite'),model('gemma-4-31b-it'),model('gemini-4-hydrogen-latest'),model('gemini-4-hydrogen-001'),model('gemini-3.8-flash-tts'),model('gemini-4-live'),model('gemini-embedding-2',['embedContent']),model('gemini-3.1-flash-image'),model('gemini-nano-banana-2.1'),model('veo-3.1',['predictLongRunning']),model('imagen-4',['predict'])];
+const resp=(status,data)=>({status,ok:status>=200&&status<300,json:async()=>data});
+const request=(body={prompt:'лес',character:'лисёнок',length:'short',parents:false,language:'ru'})=>({method:'POST',headers:{'x-forwarded-for':'198.51.100.1'},body});
+async function call(handler,req=request()){let out;await handler(req,{status(code){this.code=code;return this},json(data){out={status:this.code,data};return out}});return out;}
+function reset(){Object.assign(models.state,{loadedAt:0,source:'empty',models:[],rings:{text:[],image:[]},pointers:{text:0,image:0},loading:null});models.state.cooldowns.clear();models.state.unsupported.clear();quota.local.clear();}
+function setup(t){const oldFetch=global.fetch,env={...process.env};process.env.GEMINI_API_KEY='fake-secret';delete process.env.GEMINI_PAID;delete process.env.GEMINI_EXCLUDE;delete process.env.GEMINI_PREFER;delete process.env.GEMINI_FALLBACK_MODELS;delete process.env.KV_REST_API_URL;delete process.env.KV_REST_API_TOKEN;delete process.env.UPSTASH_REDIS_REST_URL;delete process.env.UPSTASH_REDIS_REST_TOKEN;reset();t.after(()=>{global.fetch=oldFetch;for(const k of Object.keys(process.env))if(!(k in env))delete process.env[k];Object.assign(process.env,env);reset()})}
+const getModel=url=>decodeURIComponent(url.match(/\/models\/([^/:]+):generateContent/)[1]);
+test('classify methods and names, rank canonical models and create separate rings',t=>{setup(t);const expected=['text','text','text',null,null,null,'image','image',null,null];const indexes=[0,2,3,6,7,8,9,10,11,12];assert.deepEqual(indexes.map(i=>models.classify(list[i])),expected);const ranked=models.rank(list,'text').map(models.nameOf);assert.deepEqual(ranked,['gemini-4-hydrogen','gemma-4-31b-it','gemini-3.8-flash','gemini-3.5-flash-lite']);const ring=models.makeRing(models.rank(list,'text')).map(models.nameOf);assert.ok(ring.length>=10);for(let i=0;i<ring.length;i++)assert.notEqual(ring[i],ring[(i+1)%ring.length]);assert.ok(models.makeRing(models.rank(list,'image')).length>=10);process.env.GEMINI_PREFER='gemma-4-31b-it';process.env.GEMINI_EXCLUDE='gemini-4-hydrogen';assert.equal(models.nameOf(models.rank(list,'text')[0]),'gemma-4-31b-it');});
+test('pagination, cache and round robin choose different starting cells',async t=>{setup(t);let urls=[];global.fetch=async(url,options)=>{urls.push(String(url));if(String(url).includes('pageSize='))return String(url).includes('pageToken=next')?resp(200,{models:list.slice(2)}):resp(200,{models:list.slice(0,2),nextPageToken:'next'});assert.equal(options.headers['x-goog-api-key'],'fake-secret');return resp(200,good)};for(let i=0;i<3;i++)assert.equal((await call(generate)).status,200);const chosen=urls.filter(x=>x.includes(':generateContent')).map(getModel);assert.equal(new Set(chosen).size,3);assert.equal(urls.filter(x=>x.includes('pageSize=')).length,2);assert.equal(models.state.source,'google');});
+test('quota limit 0 skips all copies; RetryInfo and Pacific midnight',async t=>{setup(t);let calls=[];global.fetch=async(url)=>{if(String(url).includes('pageSize='))return resp(200,{models:list});let n=getModel(String(url));calls.push(n);return calls.length===1?resp(429,{error:{message:'quota limit: 0'}}):resp(200,good)};assert.equal((await call(generate)).status,200);assert.equal(models.state.cooldowns.get('gemini-4-hydrogen').reason,'limit-zero');assert.ok(models.state.cooldowns.get('gemini-4-hydrogen').until>Date.now()+86300000);await call(generate);assert.equal(calls.filter(x=>x==='gemini-4-hydrogen').length,1);const now=Date.parse('2026-03-08T08:00:00Z');assert.equal(new Date(carousel.pause429({error:{details:[{quotaId:'RequestsPerDay'}]}},now).until).toISOString(),'2026-03-09T07:00:00.000Z');assert.equal(carousel.pause429({error:{details:[{'@type':'type.googleapis.com/google.rpc.RetryInfo',retryDelay:'37s'}]}},0).until,37000);assert.equal(carousel.pause429({error:{details:[{violations:[{quotaLimitValue:'0'}]}]}},0).until,86400000);});
+test('404 invalidates cache; fallback when listing fails',async t=>{setup(t);let n=0;global.fetch=async(url)=>String(url).includes('pageSize=')?resp(500,{}):(++n===1?resp(404,{}):resp(200,good));assert.equal((await call(generate)).status,200);assert.equal(models.state.source,'fallback');assert.equal(models.state.loadedAt,0);assert.equal(models.state.cooldowns.get('gemini-4-hydrogen').reason,'not-found');});
+test('Gemma parses markdown JSON and uses no structured options',async t=>{setup(t);process.env.GEMINI_FALLBACK_MODELS='gemma-4-31b-it';let config;global.fetch=async(url,o)=>{if(String(url).includes('pageSize='))return resp(503,{});config=JSON.parse(o.body).generationConfig;return resp(200,good)};assert.equal((await call(generate)).status,200);assert.equal(config.responseMimeType,undefined);assert.equal(config.thinkingConfig,undefined);});
+test('unsupported option retried once and remembered',async t=>{setup(t);let calls=[];global.fetch=async(url,o)=>{if(String(url).includes('pageSize='))return resp(200,{models:[model('gemini-4-hydrogen')]});calls.push(JSON.parse(o.body).generationConfig);return calls.length===1?resp(400,{error:{message:'Unknown field responseMimeType'}}):resp(200,good)};assert.equal((await call(generate)).status,200);assert.equal(calls.length,2);assert.equal(calls[1].responseMimeType,undefined);await call(generate);assert.equal(calls[2].responseMimeType,undefined);});
+test('all models paused returns limit; 403 stops without fallback',async t=>{setup(t);let n=0;global.fetch=async(url)=>{if(String(url).includes('pageSize='))return resp(200,{models:[model('gemini-4-hydrogen')]});n++;return resp(429,{error:{message:'limit: 0'}})};assert.equal((await call(generate)).data.error,'limit');assert.equal(n,1);assert.equal((await call(generate)).data.error,'limit');assert.equal(n,1);reset();global.fetch=async(url)=>{if(String(url).includes('pageSize='))return resp(200,{models:list});n++;return resp(403,{error:{status:'PERMISSION_DENIED'}})};assert.equal((await call(generate)).data.error,'config');assert.equal(n,2);});
+test('safety, invalid JSON and failures are handled',async t=>{setup(t);let n=0;global.fetch=async(url)=>{if(String(url).includes('pageSize='))return resp(200,{models:list});n++;return n===1?resp(200,{candidates:[{content:{parts:[{text:'bad json'}]}}]}):resp(200,{candidates:[{finishReason:'SAFETY'}]})};const r=await call(generate);assert.equal(r.status,422);assert.equal(r.data.error,'safety');assert.equal(n,2);});
+test('image failure returns null without affecting text and free mode never calls image models',async t=>{setup(t);process.env.GEMINI_PAID='1';let textCalls=0,imageCalls=0;global.fetch=async(url)=>{if(String(url).includes('pageSize='))return resp(200,{models:list});const name=getModel(String(url));if(name.includes('image')||name.includes('nano-banana')){imageCalls++;return resp(429,{error:{message:'limit: 0'}})}textCalls++;return resp(200,good)};const r=await call(illustrate,request({prompt:'лес'}));assert.equal(r.data.image,null);assert.equal(imageCalls,2);assert.equal((await call(generate)).status,200);assert.equal(textCalls,1);delete process.env.GEMINI_PAID;const before=imageCalls;assert.equal((await call(illustrate,request({prompt:'лес'}))).data.image,null);assert.equal(imageCalls,before);});
+test('IP limits, authenticated status, no token leak',async t=>{setup(t);global.fetch=async(url)=>String(url).includes('pageSize=')?resp(200,{models:list}):resp(200,good);for(let i=0;i<5;i++)assert.equal((await call(generate)).status,200);assert.equal((await call(generate)).status,429);process.env.ADMIN_TOKEN='admin-test';let x=await call(status,{method:'GET',headers:{}});assert.equal(x.status,404);x=await call(status,{method:'GET',headers:{authorization:'Bearer admin-test'}});assert.equal(x.status,200);assert.ok(x.data.rings.text.length>=10);assert.ok(!JSON.stringify(x.data).includes('fake-secret'));});
+test('image endpoint returns validated image only in explicitly paid mode',async t=>{setup(t);process.env.GEMINI_PAID='1';global.fetch=async url=>String(url).includes('pageSize=')?resp(200,{models:[model('gemini-3.1-flash-image')]}):resp(200,{candidates:[{content:{parts:[{inlineData:{mimeType:'image/png',data:'YWJj'}}]}}]});const r=await call(illustrate,request({prompt:'добрый лес'}));assert.deepEqual(r.data.image,{mimeType:'image/png',data:'YWJj'});});
+test('image limit is three per day and missing Redis credential fails closed',async t=>{setup(t);process.env.GEMINI_PAID='1';global.fetch=async url=>String(url).includes('pageSize=')?resp(200,{models:[model('gemini-3.1-flash-image')]}):resp(200,{candidates:[{content:{parts:[{inlineData:{mimeType:'image/png',data:'YWJj'}}]}}]});for(let i=0;i<3;i++)assert.equal((await call(illustrate,request({prompt:'лес'}))).status,200);assert.equal((await call(illustrate,request({prompt:'лес'}))).status,429);process.env.KV_REST_API_URL='https://example.test';assert.equal((await call(generate)).status,503);});
+test('at most eight generation attempts, even with repeated cells',async t=>{setup(t);let n=0;global.fetch=async url=>String(url).includes('pageSize=')?resp(200,{models:list}):(++n,resp(200,{}));const result=await call(generate);assert.equal(result.status,503);assert.equal(n,8);});
+test('unconfigured, auth, and safety responses do not expose secrets',async t=>{setup(t);process.env.ADMIN_TOKEN='status-secret';assert.equal((await call(status,{method:'GET',headers:{authorization:'Bearer wrong'}})).status,404);global.fetch=async()=>resp(401,{error:{message:'secret stuff'}});const out=await call(generate);assert.equal(out.data.error,'config');assert.ok(!JSON.stringify(out.data).includes('secret'));});
