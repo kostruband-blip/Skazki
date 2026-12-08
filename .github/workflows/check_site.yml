@@ -1,0 +1,26 @@
+name: Check published site
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check site and deployed counter configuration
+        run: |
+          python - <<'PY'
+          import json, urllib.request
+          cfg = json.load(open('web/site.json', encoding='utf-8'))
+          url = cfg['site_url'].rstrip('/')
+          def get(path):
+              with urllib.request.urlopen(url + path, timeout=30) as response:
+                  return response.read().decode('utf-8')
+          html = get('/')
+          assert 'лунные' in html.lower() and 'metrika.js' in html, 'Не найдена страница или загрузчик Метрики'
+          live = json.loads(get('/site.json'))
+          assert str(live.get('metrika_id')) == str(cfg['metrika_id']), 'Счётчик на сайте не совпадает с репозиторием'
+          assert 'mc.yandex.ru/metrika/tag.js' in get('/metrika.js'), 'Не найден код счётчика'
+          print('::notice::Сайт отвечает, конфигурация счётчика и его загрузчик доступны.')
+          PY
