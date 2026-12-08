@@ -17,7 +17,7 @@ function unsupported(data,config){const text=JSON.stringify(data?.error||{});for
 async function attempt(model,type,prompt,key,deadline){
  const remaining=deadline-Date.now();if(remaining<=0)return {deadline:true};const name=nameOf(model),disabled=state.unsupported.get(name)||new Set();
  const config=type==='image'?{responseModalities:['IMAGE','TEXT']}:{maxOutputTokens:8192,temperature:0.9};
- if(type==='text'&&name.startsWith('gemini-')){if(!disabled.has('responseMimeType'))config.responseMimeType='application/json';if(model.thinking===true&&!disabled.has('thinkingConfig'))config.thinkingConfig={thinkingLevel:'low'};}
+ if(type==='text'&&name.startsWith('gemini-')){if(!disabled.has('responseMimeType'))config.responseMimeType='application/json';if((model.thinking===true || (model.thinking===undefined && /^gemini-[34](?:\.\d+)?-/.test(name)))&&!disabled.has('thinkingConfig'))config.thinkingConfig={thinkingLevel:'low'};}
  if(type==='image'&&disabled.has('responseModalities'))delete config.responseModalities;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),Math.min(remaining,ATTEMPT_MS));
  try {const r=await fetch(API+'models/'+encodeURIComponent(name)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:config}),signal:controller.signal});let data={};try{data=await r.json()}catch(e){if(controller.signal.aborted)throw e}return {status:r.status,data,config};}catch{return {timeout:true}}finally{clearTimeout(timer)}
@@ -30,8 +30,8 @@ async function run(type,prompt,key,deadline=Date.now()+TOTAL_MS){
  for(let i=0;i<ring.length&&attempts<MAX_ATTEMPTS&&Date.now()<deadline;i++){
   const index=(begin+i)%ring.length,model=ring[index],name=nameOf(model),pause=state.cooldowns.get(name);
   if(pause&&pause.until>Date.now())continue;state.cooldowns.delete(name);available=true;
-  let r=await attempt(model,type,prompt,key,deadline);attempts++;
-  if(r.status===400){const param=unsupported(r.data,r.config);if(param&&attempts<MAX_ATTEMPTS&&Date.now()<deadline){const disabled=state.unsupported.get(name)||new Set();disabled.add(param);state.unsupported.set(name,disabled);r=await attempt(model,type,prompt,key,deadline);attempts++;}}
+  let r=await attempt(model,type,prompt,key,deadline);attempts++;console.info('Model attempt',type,name,r.timeout?'timeout':r.deadline?'deadline':r.status);
+  if(r.status===400){const param=unsupported(r.data,r.config);if(param&&attempts<MAX_ATTEMPTS&&Date.now()<deadline){const disabled=state.unsupported.get(name)||new Set();disabled.add(param);state.unsupported.set(name,disabled);r=await attempt(model,type,prompt,key,deadline);attempts++;console.info('Model retry',type,name,r.timeout?'timeout':r.deadline?'deadline':r.status);}}
   if(r.deadline)break;
   if(r.timeout){state.cooldowns.set(name,{until:Date.now()+30000,reason:'timeout'});continue;}
   if(blocked(r.data))return {kind:'safety'};

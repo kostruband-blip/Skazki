@@ -58,7 +58,7 @@ async function refresh(key, deadline){
   try{
     let token='', pages=0; do {if(++pages>30)throw new Error('pagination');const url=new URL(API+'models');url.searchParams.set('pageSize','1000');if(token)url.searchParams.set('pageToken',token);const data=await getJSON(url.toString(),key,deadline);if(!Array.isArray(data.models))throw new Error('invalid list');models.push(...data.models);token=data.nextPageToken||'';}while(token);
   } catch(e){if(e.auth)throw e;source='fallback';models=(process.env.GEMINI_FALLBACK_MODELS===undefined?DEFAULT_FALLBACK:process.env.GEMINI_FALLBACK_MODELS).split(',').map(name=>name.trim()).filter(Boolean).map(name=>({name:'models/'+name.replace(/^models\//,''), supportedGenerationMethods:['generateContent'],thinking:name.startsWith('gemini-')}));}
-  state.models=models;state.rings={text:makeRing(rank(models,'text')),image:makeRing(rank(models,'image'))};state.pointers={text:0,image:0};state.loadedAt=Date.now();state.source=source;
+  state.models=models;state.rings={text:makeRing(rank(models,'text')),image:makeRing(rank(models,'image'))};state.pointers={text:0,image:0};state.loadedAt=Date.now();state.source=source;console.info('Model discovery',source,'text slots',state.rings.text.length,'image slots',state.rings.image.length);
 }
 async function load(key,deadline){if(state.loadedAt && Date.now()-state.loadedAt<TTL)return state;if(!state.loading)state.loading=refresh(key,deadline).finally(()=>{state.loading=null});await state.loading;return state;}
 function invalidate(){state.loadedAt=0;}
