@@ -28,10 +28,8 @@ jobs:
               print('::notice::Deployment: '+json.dumps({k:d.get(k) for k in ['uid','state','target','created','url']},ensure_ascii=True))
           events=get('/v3/deployments/dpl_DJzVqaESXGcTtvzZfiuCEgAbDS3o/events'+suffix)
           import re
-          for event in events:
-              msg=event.get('text','')
-              if re.search(r'Root Directory|Detected|Next.js version|Building|Build Completed|No Output|Route \(|Error:|error |warning|Installing|Running ',msg,re.I):
-                  print('::notice::Build event: '+msg[:180].replace('\n',' '))
+          relevant=[e.get('text','') for e in events if re.search(r'Route|vercel-build|Error|error|next build|Build Completed|No Output|Generating|page|Found|framework',e.get('text',''),re.I)]
+          print('::notice::Build summary: '+json.dumps(relevant[-25:],ensure_ascii=True)[:12000])
           for path in ['/', '/api/generate-story']:
               try:
                   with urllib.request.urlopen('https://sonny-shepot.vercel.app'+path,timeout=20) as r:
