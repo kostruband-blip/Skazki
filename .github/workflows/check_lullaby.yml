@@ -1,0 +1,26 @@
+name: Check Sleepy Whisper
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check site, analytics and demo API
+        run: |
+          python - <<'PY'
+          import json, urllib.request
+          cfg=json.load(open('lullaby/site.json', encoding='utf-8'))
+          url=cfg['site_url'].rstrip('/')
+          with urllib.request.urlopen(url+'/',timeout=40) as r:
+              html=r.read().decode('utf-8')
+          assert 'Сонный Шёпот' in html and str(cfg['metrika_id']) in html, 'Page or counter missing'
+          body=json.dumps({'profile':{'name':'Маша','age':'4-5','companion':'мишка'},'topic':'kind'}).encode()
+          req=urllib.request.Request(url+'/api/generate-story',data=body,headers={'Content-Type':'application/json'},method='POST')
+          with urllib.request.urlopen(req,timeout=60) as r:
+              data=json.load(r)
+          assert data.get('title') and data.get('text'), 'Story missing'
+          print('::notice::Сайт и счётчик доступны; API создал сказку, demo=%s.' % data.get('demo'))
+          PY
