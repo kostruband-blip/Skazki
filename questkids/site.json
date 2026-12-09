@@ -1,5 +1,5 @@
 {
-  "site_url": "",
+  "site_url": "https://little-quest-hero.vercel.app",
   "title": "Little Quest Hero",
   "vercel_names": [
     "little-quest-hero",
@@ -7,5 +7,6 @@
     "little-hero-quest",
     "questkids-hero"
   ],
-  "metrika_id": ""
+  "metrika_id": "114979154",
+  "vercel_project": "little-quest-hero"
 }
