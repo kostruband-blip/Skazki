@@ -13,7 +13,7 @@ jobs:
           VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
         run: |
           python - <<'PY'
-          import os, json, urllib.request, urllib.parse, urllib.error
+          import os, json, urllib.request, urllib.parse
           token=os.environ['VERCEL_TOKEN']; team=os.environ.get('VERCEL_TEAM_ID','')
           suffix='?'+urllib.parse.urlencode({'teamId':team}) if team else ''
           def get(path):
@@ -26,14 +26,4 @@ jobs:
           if team:q['teamId']=team
           for d in get('/v6/deployments?'+urllib.parse.urlencode(q)).get('deployments',[]):
               print('::notice::Deployment: '+json.dumps({k:d.get(k) for k in ['uid','state','target','created','url']},ensure_ascii=True))
-          events=get('/v3/deployments/dpl_DJzVqaESXGcTtvzZfiuCEgAbDS3o/events'+suffix)
-          import re
-          relevant=[e.get('text','') for e in events if re.search(r'Route|vercel-build|Error|error|next build|Build Completed|No Output|Generating|page|Found|framework',e.get('text',''),re.I)]
-          print('::notice::Build summary: '+json.dumps(relevant[-25:],ensure_ascii=True)[:12000])
-          for path in ['/', '/api/generate-story']:
-              try:
-                  with urllib.request.urlopen('https://sonny-shepot.vercel.app'+path,timeout=20) as r:
-                      print('::notice::HTTP '+path+' '+str(r.status)+' '+r.read(300).decode('utf-8',errors='replace').replace('\n',' ')[:150])
-              except urllib.error.HTTPError as e:
-                  print('::notice::HTTP '+path+' '+str(e.code)+' '+e.read(300).decode('utf-8',errors='replace').replace('\n',' ')[:150])
           PY
