@@ -1,0 +1,29 @@
+name: Diagnose Sleepy Whisper deployment
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report safe deployment settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+        run: |
+          python - <<'PY'
+          import os, json, urllib.request, urllib.parse
+          token=os.environ['VERCEL_TOKEN']; team=os.environ.get('VERCEL_TEAM_ID','')
+          suffix='?'+urllib.parse.urlencode({'teamId':team}) if team else ''
+          def get(path):
+              req=urllib.request.Request('https://api.vercel.com'+path,headers={'Authorization':'Bearer '+token})
+              with urllib.request.urlopen(req, timeout=30) as r: return json.load(r)
+          p=get('/v9/projects/sonny-shepot'+suffix)
+          fields=['name','framework','rootDirectory','buildCommand','outputDirectory','installCommand','commandForIgnoringBuildStep']
+          print('::notice::Project settings: '+json.dumps({k:p.get(k) for k in fields},ensure_ascii=True))
+          q={'projectId':p['id'],'limit':3}
+          if team:q['teamId']=team
+          for d in get('/v6/deployments?'+urllib.parse.urlencode(q)).get('deployments',[]):
+              print('::notice::Deployment: '+json.dumps({k:d.get(k) for k in ['uid','state','target','created','url']},ensure_ascii=True))
+          PY
