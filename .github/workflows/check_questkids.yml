@@ -1,0 +1,108 @@
+name: Check Little Quest Hero
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect Vercel settings and test production URLs
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+        run: |
+          python - <<'PY'
+          import json, os, re, sys, urllib.error, urllib.parse, urllib.request
+
+          cfg = json.load(open('questkids/site.json', encoding='utf-8'))
+          base = cfg['site_url'].rstrip('/')
+          token = os.environ.get('VERCEL_TOKEN', '').strip()
+          if not token:
+              print('::error::VERCEL_TOKEN is not configured for GitHub Actions.')
+              sys.exit(1)
+
+          team_id = os.environ.get('VERCEL_TEAM_ID', '').strip()
+          def api(path, query=None):
+              params = dict(query or {})
+              if team_id:
+                  params['teamId'] = team_id
+              url = 'https://api.vercel.com' + path
+              if params:
+                  url += '?' + urllib.parse.urlencode(params)
+              req = urllib.request.Request(url, headers={
+                  'Authorization': 'Bearer ' + token,
+                  'Accept': 'application/json',
+              })
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  return json.load(response)
+
+          def notice(label, value):
+              # JSON escapes control characters so API text cannot inject Actions commands.
+              print('::notice::' + label + ': ' + json.dumps(value, ensure_ascii=True, separators=(',', ':')))
+
+          project_name = cfg['vercel_project']
+          project = api('/v9/projects/' + urllib.parse.quote(project_name, safe=''))
+          settings = {key: project.get(key) for key in (
+              'name', 'framework', 'rootDirectory', 'buildCommand',
+              'outputDirectory', 'installCommand', 'commandForIgnoringBuildStep',
+          )}
+          notice('Vercel project settings', settings)
+
+          domains = api('/v9/projects/' + urllib.parse.quote(project['id'], safe='') + '/domains')
+          notice('Vercel project domains', [
+              {key: domain.get(key) for key in ('name', 'verified', 'gitBranch', 'redirect')}
+              for domain in domains.get('domains', [])
+          ])
+
+          deployments = api('/v6/deployments', {'projectId': project['id'], 'limit': '5'}).get('deployments', [])
+          notice('Recent production deployments', [
+              {key: item.get(key) for key in ('uid', 'state', 'target', 'created', 'url', 'alias')}
+              for item in deployments
+          ])
+          ready = next((item for item in deployments
+                        if item.get('target') == 'production'
+                        and (item.get('state') == 'READY' or item.get('readyState') == 'READY')), None)
+
+          def fetch_page(url):
+              request = urllib.request.Request(url, headers={'User-Agent': 'LittleQuestHero-deployment-check/1.0'})
+              try:
+                  with urllib.request.urlopen(request, timeout=35) as response:
+                      return response.status, response.geturl(), response.read(2_000_000).decode('utf-8', 'replace')
+              except urllib.error.HTTPError as error:
+                  return error.code, error.geturl(), error.read(2_000_000).decode('utf-8', 'replace')
+
+          urls = [('production alias', base)]
+          if ready and ready.get('url'):
+              direct = ready['url']
+              if not direct.startswith('http'):
+                  direct = 'https://' + direct
+              if direct != base:
+                  urls.append(('latest deployment URL', direct.rstrip('/')))
+
+          failures = []
+          for label, url in urls:
+              status, final_url, html = fetch_page(url + '/')
+              has_title = 'Little Quest Hero' in html
+              match = re.search(r'<script[^>]+src=["\']([^"\']*/_next/static/chunks/[^"\']+\.js)["\']', html)
+              asset_ok = False
+              if status == 200 and match:
+                  asset_url = urllib.parse.urljoin(final_url, match.group(1))
+                  asset_status, _, _ = fetch_page(asset_url)
+                  asset_ok = asset_status == 200
+              result = {'status': status, 'finalUrl': final_url, 'expectedTitle': has_title,
+                        'nextJsAssetFound': bool(match), 'nextJsAssetResponds': asset_ok}
+              notice(label, result)
+              if status != 200 or not has_title or not asset_ok:
+                  failures.append(label)
+
+          if failures:
+              print('::error::Production smoke check failed for: ' + ', '.join(failures))
+              sys.exit(1)
+          print('::notice::Little Quest Hero production page and its Next.js bundle respond successfully.')
+          PY
