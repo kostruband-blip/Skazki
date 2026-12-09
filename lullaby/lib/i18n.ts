@@ -537,6 +537,9 @@ const translations:Record<string,[string,string]> = {
 "Голоса для этого языка не найдены. Можно попробовать другое устройство.":["Голосів для цієї мови не знайдено. Можна спробувати інший пристрій.", "No voices for this language were found. Try another device."],
 "Голос OpenAI":["Голос OpenAI", "OpenAI voice"],
 "Остановите воспроизведение, чтобы сменить голос.":["Зупиніть відтворення, щоб змінити голос.", "Stop playback to change the voice."],
-"Голос изменится при следующем воспроизведении.":["Голос зміниться під час наступного відтворення.", "The voice will change on the next playback."]
+"Голос изменится при следующем воспроизведении.":["Голос зміниться під час наступного відтворення.", "The voice will change on the next playback."],
+"Лунный голос":["Місячний голос", "Moonlight voice"],
+"Голос устройства":["Голос пристрою", "Device voice"],
+"На устройстве доступен один голос для этого языка.":["На пристрої доступний один голос для цієї мови.", "One voice is available for this language on your device."]
 };
 export const translate=(language:Language,text:string):string=>language==='ru'?text:translations[text]?.[language==='uk'?0:1]||text;
