@@ -11,7 +11,10 @@ jobs:
       - name: Check site, analytics and demo API
         run: |
           python - <<'PY'
-          import json, urllib.request
+          import json, urllib.request, urllib.error, sys
+          def report_exception(kind, value, tb):
+              print('::error::Проверка сайта: %s: %s' % (kind.__name__, str(value).replace('\n',' ')))
+          sys.excepthook=report_exception
           cfg=json.load(open('lullaby/site.json', encoding='utf-8'))
           url=cfg['site_url'].rstrip('/')
           with urllib.request.urlopen(url+'/',timeout=40) as r:
