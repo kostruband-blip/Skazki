@@ -1,6 +1,11 @@
 {
-  "site_url": "",
+  "site_url": "https://sonny-shepot.vercel.app",
   "title": "Сонный Шёпот",
-  "vercel_names": ["sonny-shepot", "sonny-shepot-app", "lullaby-skazki"],
-  "metrika_id": ""
+  "vercel_names": [
+    "sonny-shepot",
+    "sonny-shepot-app",
+    "lullaby-skazki"
+  ],
+  "metrika_id": "114970007",
+  "vercel_project": "sonny-shepot"
 }
