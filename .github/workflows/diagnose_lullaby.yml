@@ -22,7 +22,7 @@ jobs:
           p=get('/v9/projects/sonny-shepot'+suffix)
           fields=['name','framework','rootDirectory','buildCommand','outputDirectory','installCommand','commandForIgnoringBuildStep']
           print('::notice::Project settings: '+json.dumps({k:p.get(k) for k in fields},ensure_ascii=True))
-          q={'projectId':p['id'],'limit':20}
+          q={'projectId':p['id'],'limit':3}
           if team:q['teamId']=team
           for d in get('/v6/deployments?'+urllib.parse.urlencode(q)).get('deployments',[]):
               print('::notice::Deployment: '+json.dumps({k:d.get(k) for k in ['uid','state','target','created','url']},ensure_ascii=True))
