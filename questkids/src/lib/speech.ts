@@ -1,0 +1,3 @@
+import type {Language} from './types';
+export function speak(text:string,language:Language,onDone:()=>void):boolean{if(typeof window==='undefined'||!('speechSynthesis'in window))return false;const synth=window.speechSynthesis;const voices=synth.getVoices(),voice=voices.find(v=>v.lang.toLowerCase().split(/[-_]/)[0]===language);if(voices.length&&!voice)return false;synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=({ru:'ru-RU',uk:'uk-UA',en:'en-US'})[language];u.rate=.9;if(voice)u.voice=voice;u.onend=onDone;u.onerror=onDone;synth.speak(u);return true}
+export function stopSpeech(){if(typeof window!=='undefined'&&'speechSynthesis'in window)window.speechSynthesis.cancel()}
