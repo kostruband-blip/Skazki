@@ -1,0 +1,160 @@
+name: Repair and deploy Little Quest Hero
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: questkids-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Configure Next.js and deploy production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          GITHUB_REPOSITORY_ID: ${{ github.repository_id }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+
+          cfg = json.load(open('questkids/site.json', encoding='utf-8'))
+          token = os.environ.get('VERCEL_TOKEN', '').strip()
+          if not token:
+              print('::error::VERCEL_TOKEN is not configured for GitHub Actions.')
+              sys.exit(1)
+          team_id = os.environ.get('VERCEL_TEAM_ID', '').strip()
+          api_base = 'https://api.vercel.com'
+
+          def call(method, path, body=None, query=None):
+              params = dict(query or {})
+              if team_id:
+                  params['teamId'] = team_id
+              url = api_base + path
+              if params:
+                  url += '?' + urllib.parse.urlencode(params)
+              data = json.dumps(body).encode('utf-8') if body is not None else None
+              request = urllib.request.Request(url, data=data, method=method, headers={
+                  'Authorization': 'Bearer ' + token,
+                  'Accept': 'application/json',
+                  'Content-Type': 'application/json',
+              })
+              try:
+                  with urllib.request.urlopen(request, timeout=60) as response:
+                      raw = response.read()
+                      return json.loads(raw) if raw else {}
+              except urllib.error.HTTPError as error:
+                  print('::error::Vercel API returned HTTP %s for %s %s.' % (error.code, method, path))
+                  raise
+
+          def notice(label, data):
+              # JSON-escape values returned by Vercel before writing Actions annotations.
+              print('::notice::' + label + ': ' + json.dumps(data, ensure_ascii=True, separators=(',', ':')))
+
+          project_name = cfg['vercel_project']
+          project_path = '/v9/projects/' + urllib.parse.quote(project_name, safe='')
+          project = call('GET', project_path)
+          project_id = project['id']
+          desired = {
+              'framework': 'nextjs',
+              'rootDirectory': 'questkids',
+              'buildCommand': 'npm run build',
+              'installCommand': 'npm ci',
+          }
+          updated = call('PATCH', '/v9/projects/' + urllib.parse.quote(project_id, safe=''), desired)
+          settings = {key: updated.get(key) for key in desired}
+          notice('Configured Vercel project', settings)
+          if settings.get('framework') != 'nextjs' or settings.get('rootDirectory') != 'questkids':
+              print('::error::Vercel did not accept the expected Next.js framework or project root.')
+              sys.exit(1)
+
+          repository_id = os.environ.get('GITHUB_REPOSITORY_ID', '').strip()
+          sha = os.environ.get('GITHUB_SHA', '').strip()
+          if not repository_id.isdigit() or len(sha) != 40:
+              print('::error::Missing GitHub repository ID or commit SHA.')
+              sys.exit(1)
+          deployment = call('POST', '/v13/deployments', {
+              'name': project_name,
+              'project': project_id,
+              'target': 'production',
+              'gitSource': {
+                  'type': 'github',
+                  'repoId': int(repository_id),
+                  'ref': 'main',
+                  'sha': sha,
+              },
+          }, {'skipAutoDetectionConfirmation': '1', 'forceNew': '1'})
+          deployment_id = deployment.get('id') or deployment.get('uid')
+          if not deployment_id:
+              print('::error::Vercel did not return a deployment ID.')
+              sys.exit(1)
+          notice('Started production deployment', {'id': deployment_id, 'commit': sha})
+
+          state = deployment.get('readyState') or deployment.get('state') or deployment.get('status') or 'QUEUED'
+          deadline = time.time() + 1200
+          while state not in ('READY', 'ERROR', 'CANCELED'):
+              if time.time() > deadline:
+                  print('::error::Vercel build timed out after 20 minutes; inspect the project build log.')
+                  sys.exit(1)
+              time.sleep(10)
+              deployment = call('GET', '/v13/deployments/' + urllib.parse.quote(deployment_id, safe=''))
+              state = deployment.get('readyState') or deployment.get('state') or deployment.get('status') or state
+          notice('Vercel deployment result', {
+              'state': state,
+              'url': deployment.get('url'),
+              'id': deployment_id,
+          })
+          if state != 'READY':
+              print('::error::Vercel deployment ended in state ' + state + '; inspect the build log.')
+              sys.exit(1)
+
+          base = cfg['site_url'].rstrip('/')
+          def fetch(url):
+              request = urllib.request.Request(url, headers={'User-Agent': 'LittleQuestHero-production-check/1.0'})
+              try:
+                  with urllib.request.urlopen(request, timeout=35) as response:
+                      return response.status, response.geturl(), response.read(2_000_000).decode('utf-8', 'replace')
+              except urllib.error.HTTPError as error:
+                  return error.code, error.geturl(), error.read(2_000_000).decode('utf-8', 'replace')
+
+          result = None
+          for attempt in range(12):
+              try:
+                  status, final_url, html = fetch(base + '/')
+                  has_title = 'Little Quest Hero' in html
+                  import re
+                  match = re.search(r'<script[^>]+src=["\']([^"\']*/_next/static/chunks/[^"\']+\.js)["\']', html)
+                  asset_status = None
+                  if status == 200 and match:
+                      asset_url = urllib.parse.urljoin(final_url, match.group(1))
+                      asset_status, _, _ = fetch(asset_url)
+                  result = {
+                      'status': status,
+                      'finalUrl': final_url,
+                      'expectedTitle': has_title,
+                      'nextJsAssetFound': bool(match),
+                      'nextJsAssetStatus': asset_status,
+                  }
+                  if status == 200 and has_title and asset_status == 200:
+                      break
+              except Exception as error:
+                  # Do not print request headers or response bodies; retry transient CDN errors.
+                  result = {'errorType': type(error).__name__}
+              if attempt < 11:
+                  time.sleep(10)
+          notice('Production URL smoke test', result)
+          if not result or result.get('status') != 200 or not result.get('expectedTitle') or result.get('nextJsAssetStatus') != 200:
+              print('::error::Vercel reported READY, but the production alias did not serve the Next.js page and bundle.')
+              sys.exit(1)
+          print('::notice::Little Quest Hero is deployed and its production page and JavaScript bundle are responding.')
+          PY
