@@ -26,10 +26,10 @@ jobs:
           if team:q['teamId']=team
           for d in get('/v6/deployments?'+urllib.parse.urlencode(q)).get('deployments',[]):
               print('::notice::Deployment: '+json.dumps({k:d.get(k) for k in ['uid','state','target','created','url']},ensure_ascii=True))
-          PY
           for path in ['/', '/api/generate-story']:
               try:
                   with urllib.request.urlopen('https://sonny-shepot.vercel.app'+path,timeout=20) as r:
                       print('::notice::HTTP '+path+' '+str(r.status)+' '+r.read(300).decode('utf-8',errors='replace').replace('\n',' ')[:150])
               except urllib.error.HTTPError as e:
                   print('::notice::HTTP '+path+' '+str(e.code)+' '+e.read(300).decode('utf-8',errors='replace').replace('\n',' ')[:150])
+          PY
