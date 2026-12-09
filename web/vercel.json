@@ -1,15 +1,9 @@
 {
   "functions": {
-    "api/generate.js": {
-      "maxDuration": 60
-    },
-    "api/illustrate.js": {
-      "maxDuration": 60
-    }
+    "api/generate.js": { "maxDuration": 60 },
+    "api/illustrate.js": { "maxDuration": 60 }
   },
   "git": {
-    "deploymentEnabled": {
-      "arena/**": false
-    }
+    "deploymentEnabled": { "arena/**": false }
   }
 }
