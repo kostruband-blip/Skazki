@@ -191,6 +191,24 @@ def main():
         assert rt.returncode == 0 and "taken.vercel.app is unavailable" in rt.stdout, rt.stdout + rt.stderr
         assert STATE["domains"]["prj_blocked"] == ["blocked-old.vercel.app"], STATE["domains"]
 
+        # Creating a separate project deploys the same source but leaves the old project/config untouched.
+        new_project_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="wonderpath-quest")
+        rn = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=new_project_env,
+                            capture_output=True, text=True, timeout=60)
+        assert rn.returncode == 0, rn.stdout + rn.stderr
+        assert STATE["projects"]["wonderpath-quest"]["rootDirectory"] == "wonderpath"
+        assert STATE["domains"]["prj_wonderpath-quest"] == ["wonderpath-quest.vercel.app"]
+        assert STATE["domains"]["prj_wonderpath"] == ["wonderpath-app.vercel.app"], STATE["domains"]
+        assert "new_project_url=https://wonderpath-quest.vercel.app" in open(out_file).read()
+        wonderpath = json.load(open(os.path.join(tmp, "wonderpath", "site.json")))
+        assert wonderpath["site_url"] == "https://wonderpath-app.vercel.app", wonderpath
+
+        # Refuse to overwrite/reuse an existing project with the requested name.
+        redeploy_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="wonderpath-quest")
+        rr = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=redeploy_env,
+                            capture_output=True, text=True, timeout=60)
+        assert rr.returncode == 1 and "already exists; refusing to modify" in (rr.stdout + rr.stderr), rr.stdout + rr.stderr
+
         # Explicitly selected published folder: add the requested alias first, then remove the old one.
         alias_env = dict(env, ONLY_FOLDER="wonderpath")
         r6 = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=alias_env,
