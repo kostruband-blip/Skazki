@@ -15,6 +15,37 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ENGINES = ['missions', 'reader', 'trainer', 'quiz'];
 const FREE_LEVELS = 4;
 
+// Достаём hex-цвет из строки модели («#a1b2c3», «a1b2c3», «#abc» → #A1B2C3)
+function hexOf(value) {
+  if (typeof value !== 'string') return null;
+  const six = value.match(/#?([0-9A-Fa-f]{6})\b/);
+  if (six) return '#' + six[1];
+  const three = value.match(/#?([0-9A-Fa-f]{3})\b/);
+  if (three) return '#' + three[1].split('').map((c) => c + c).join('');
+  return null;
+}
+
+// Мягкая нормализация ответа стиля: чиним формат цветов, не трогая остальное
+function normalizeStyle(style) {
+  if (!style || typeof style !== 'object') return style;
+  const p = style.palette;
+  if (p && typeof p === 'object') {
+    for (const key of ['primary', 'bg', 'text']) {
+      const hex = hexOf(p[key]);
+      if (hex) p[key] = hex;
+    }
+    if (!/^#[0-9A-Fa-f]{6}$/.test(p.primary || '')) {
+      const any = JSON.stringify(p).match(/#([0-9A-Fa-f]{6})\b/);
+      if (any) p.primary = '#' + any[1];
+    }
+  }
+  return style;
+}
+
+function validStyle(style) {
+  return !!(style && style.palette && /^#[0-9A-Fa-f]{6}$/.test(style.palette.primary || '') && typeof style.styleGuide === 'string' && style.styleGuide.length > 10);
+}
+
 export function readTopics(file = join(root, 'apps', 'topics.txt')) {
   return readFileSync(file, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean)
     .map((line) => {
@@ -38,7 +69,7 @@ export function pickTopic(topics, taken) {
 
 function stylePrompt(topic, age) {
   return `СТИЛЬ. Придумай единый style-guide для плоской дружелюбной детской векторной графики (3-10 лет) к теме «${topic}» (возраст ${age}).
-Ответь ТОЛЬКО JSON: {"styleGuide":"описание стиля на русском, 1-2 предложения: форма, толщина линий, настроение","palette":{"primary":"#RRGGBB","bg":"#RRGGBB","text":"#RRGGBB"},"mascotName":{"ru":"имя маскота","uk":"...","en":"..."},"scenes":{"mascot":"описание главного маскота","joy":"маскот радуется","support":"маскот поддерживает","celebrate":"маскот празднует","pro":"карточка полного доступа","diploma":"грамота","sticker":"наградный стикер"}}
+Ответь ТОЛЬКО JSON (цвета — реальные шестизначные hex в формате #A1B2C3, не плейсхолдеры вроде #RRGGBB): {"styleGuide":"описание стиля на русском, 1-2 предложения: форма, толщина линий, настроение","palette":{"primary":"#RRGGBB","bg":"#RRGGBB","text":"#RRGGBB"},"mascotName":{"ru":"имя маскота","uk":"...","en":"..."},"scenes":{"mascot":"описание главного маскота","joy":"маскот радуется","support":"маскот поддерживает","celebrate":"маскот празднует","pro":"карточка полного доступа","diploma":"грамота","sticker":"наградный стикер"}}
 Правила палитры: 5-6 тёплых мягких цветов, без кислотности, primary насыщенный но не ярко-кислотный, фон светлый. Никаких текстов, букв и цифр в описаниях сцен.`;
 }
 
@@ -168,8 +199,17 @@ export async function generateApp(opts, deps = {}) {
   if (existsSync(join(rootDir, 'apps', slug))) throw new Error(`apps/${slug} уже существует`);
 
   log(`Стиль для «${topic}»…`);
-  const style = await askJsonImpl(stylePrompt(topic, age), { env });
-  if (!style || !style.palette || !/^#[0-9A-Fa-f]{6}$/.test(style.palette.primary || '')) throw new Error('Gemini вернул некорректный стиль');
+  let style = normalizeStyle(await askJsonImpl(stylePrompt(topic, age), { env }));
+  if (!validStyle(style)) {
+    log('Стиль не прошёл проверку — повторный запрос с уточнением…');
+    style = normalizeStyle(await askJsonImpl(
+      stylePrompt(topic, age) +
+        '\n\nПредыдущий ответ был невалиден: ' + JSON.stringify(style).slice(0, 300) +
+        '. Нужен palette.primary/bg/text — реальные hex-цвета вида #A1B2C3.',
+      { env }
+    ));
+  }
+  if (!validStyle(style)) throw new Error('Gemini вернул некорректный стиль: ' + JSON.stringify(style).slice(0, 400));
 
   log(`Контент (${engine})…`);
   const content = await askJsonImpl(contentPrompt(engine, topic, age), { env });
