@@ -1,0 +1,8 @@
+{
+  "site_url": "https://stepread-app.vercel.app",
+  "title": "StepRead — читаем по слогам",
+  "vercel_names": ["stepread-app", "stepread-kids", "read-by-syllables"],
+  "metrika_id": "",
+  "engine": "reader",
+  "ages": ["3-5"]
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-bear">
+<rect x="0" y="0" width="400" height="300" fill="#FAF5FF"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#E9D5FF"/>
+<ellipse cx="200" cy="270" rx="130" ry="20" fill="#E9D5FF"/>
+<ellipse cx="200" cy="212" rx="80" ry="58" fill="#A16207"/>
+<circle cx="200" cy="140" r="52" fill="#A16207"/>
+<circle cx="160" cy="104" r="18" fill="#A16207"/><circle cx="240" cy="104" r="18" fill="#A16207"/>
+<circle cx="160" cy="104" r="9" fill="#FDE68A"/><circle cx="240" cy="104" r="9" fill="#FDE68A"/>
+<ellipse cx="200" cy="156" rx="24" ry="18" fill="#FDE68A"/>
+<ellipse cx="200" cy="150" rx="9" ry="7" fill="#2B2B3A"/>
+<circle cx="180" cy="134" r="8" fill="#2B2B3A"/><circle cx="220" cy="134" r="8" fill="#2B2B3A"/><circle cx="183" cy="131" r="3" fill="#fff"/><circle cx="223" cy="131" r="3" fill="#fff"/>
+<path d="M186 168 Q200 178 214 168" stroke="#2B2B3A" stroke-width="4" fill="none" stroke-linecap="round"/>
+<text x="200" y="88" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#9333EA" text-anchor="middle">М</text>
+</svg>

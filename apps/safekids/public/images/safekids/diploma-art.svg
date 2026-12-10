@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="diploma-art">
+<rect x="0" y="0" width="400" height="300" fill="#FEF9C3"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#FEF3C7"/>
+<rect x="70" y="54" width="260" height="192" rx="18" fill="#FFFBEB" stroke="#CA8A04" stroke-width="7"/>
+<rect x="88" y="72" width="224" height="156" rx="12" fill="none" stroke="#FBBF24" stroke-width="3"/>
+<circle cx="200" cy="130" r="34" fill="#FBBF24"/>
+<path d="M200 108 l7 15 17 2 -12 12 3 17 -15 -8 -15 8 3 -17 -12 -12 17 -2 Z" fill="#FFFBEB"/>
+<rect x="120" y="182" width="160" height="12" rx="6" fill="#FDE68A"/>
+<rect x="146" y="204" width="108" height="12" rx="6" fill="#FEF3C7"/>
+<circle cx="60" cy="50" r="7" fill="#CA8A04"/><circle cx="340" cy="60" r="7" fill="#F59E0B"/><circle cx="90" cy="210" r="7" fill="#16A34A"/><circle cx="320" cy="220" r="7" fill="#CA8A04"/><circle cx="200" cy="34" r="7" fill="#F59E0B"/><circle cx="40" cy="130" r="7" fill="#16A34A"/><circle cx="360" cy="140" r="7" fill="#CA8A04"/>
+</svg>

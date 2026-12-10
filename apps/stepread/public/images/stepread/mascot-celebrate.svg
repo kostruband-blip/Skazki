@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="mascot-celebrate">
+<rect x="0" y="0" width="400" height="300" fill="#F0FDF4"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#BBF7D0"/>
+<ellipse cx="200" cy="270" rx="140" ry="22" fill="#86EFAC"/>
+<ellipse cx="200" cy="190" rx="76" ry="84" fill="#4ADE80"/>
+<ellipse cx="200" cy="212" rx="48" ry="54" fill="#DCFCE7"/>
+<path d="M130 170 q-24 40 6 76 q22 -30 18 -70 z" fill="#22C55E"/>
+<path d="M270 170 q24 40 -6 76 q-22 -30 -18 -70 z" fill="#22C55E"/>
+<circle cx="176" cy="132" r="26" fill="#fff"/><circle cx="224" cy="132" r="26" fill="#fff"/>
+<circle cx="176" cy="134" r="11" fill="#2B2B3A"/><circle cx="224" cy="134" r="11" fill="#2B2B3A"/>
+<circle cx="180" cy="130" r="4" fill="#fff"/><circle cx="228" cy="130" r="4" fill="#fff"/>
+<path d="M200 148 L188 162 L212 162 Z" fill="#F59E0B"/>
+<path d="M170 96 L158 74 L184 84 M230 96 L242 74 L216 84" stroke="#14532D" stroke-width="5" fill="none" stroke-linecap="round"/>
+<rect x="176" y="266" width="14" height="14" rx="4" fill="#F59E0B"/><rect x="210" y="266" width="14" height="14" rx="4" fill="#F59E0B"/>
+<path d="M200 44 L232 96 L168 96 Z" fill="#F59E0B"/><circle cx="200" cy="38" r="10" fill="#EF4444"/>
+<circle cx="60" cy="50" r="7" fill="#16A34A"/><circle cx="340" cy="60" r="7" fill="#F59E0B"/><circle cx="90" cy="210" r="7" fill="#EF4444"/><circle cx="320" cy="220" r="7" fill="#4ADE80"/><circle cx="200" cy="34" r="7" fill="#16A34A"/><circle cx="40" cy="130" r="7" fill="#F59E0B"/><circle cx="360" cy="140" r="7" fill="#EF4444"/>
+</svg>

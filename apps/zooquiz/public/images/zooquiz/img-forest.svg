@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-forest">
+<rect x="0" y="0" width="400" height="300" fill="#DCFCE7"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#86EFAC"/>
+<rect x="0" y="0" width="400" height="300" fill="#DCFCE7"/>
+<rect x="50" y="140" width="26" height="130" rx="8" fill="#92400E"/>
+<circle cx="63" cy="110" r="52" fill="#16A34A"/>
+<rect x="320" y="150" width="24" height="120" rx="8" fill="#92400E"/>
+<circle cx="332" cy="124" r="44" fill="#22C55E"/>
+<ellipse cx="200" cy="276" rx="170" ry="18" fill="#86EFAC"/>
+<ellipse cx="204" cy="228" rx="64" ry="42" fill="#94A3B8"/>
+<circle cx="258" cy="196" r="32" fill="#94A3B8"/>
+<path d="M240 176 q-18 -4 -20 -24 q20 4 32 16 z" fill="#64748B"/>
+<circle cx="272" cy="190" r="5" fill="#2B2B3A"/>
+<ellipse cx="288" cy="204" rx="14" ry="10" fill="#64748B"/>
+<circle cx="243" cy="194" r="5" fill="#2B2B3A"/><circle cx="265" cy="194" r="5" fill="#2B2B3A"/><circle cx="246" cy="191" r="3" fill="#fff"/><circle cx="268" cy="191" r="3" fill="#fff"/>
+<path d="M144 216 q-24 -8 -22 -32" stroke="#94A3B8" stroke-width="10" fill="none" stroke-linecap="round"/>
+<rect x="170" y="262" width="18" height="24" rx="8" fill="#64748B"/><rect x="226" y="262" width="18" height="24" rx="8" fill="#64748B"/>
+<circle cx="120" cy="70" r="22" fill="#FBBF24"/>
+</svg>

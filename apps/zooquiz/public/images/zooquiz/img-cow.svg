@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-cow">
+<rect x="0" y="0" width="400" height="300" fill="#EFF6FF"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#BFDBFE"/>
+<ellipse cx="200" cy="270" rx="140" ry="20" fill="#93C5FD"/>
+<ellipse cx="196" cy="210" rx="84" ry="54" fill="#F5F5F4"/>
+<ellipse cx="164" cy="200" rx="26" ry="18" fill="#2B2B3A"/><ellipse cx="228" cy="224" rx="20" ry="14" fill="#2B2B3A"/>
+<circle cx="272" cy="172" r="38" fill="#F5F5F4"/>
+<ellipse cx="294" cy="190" rx="20" ry="15" fill="#F9A8D4"/>
+<circle cx="288" cy="188" r="3" fill="#2B2B3A"/><circle cx="300" cy="191" r="3" fill="#2B2B3A"/>
+<circle cx="255" cy="162" r="6" fill="#2B2B3A"/><circle cx="281" cy="162" r="6" fill="#2B2B3A"/><circle cx="258" cy="159" r="3" fill="#fff"/><circle cx="284" cy="159" r="3" fill="#fff"/>
+<path d="M248 144 q-8 -18 6 -24 M290 140 q10 -16 22 -8" stroke="#E7E5E4" stroke-width="8" fill="none" stroke-linecap="round"/>
+<rect x="146" y="254" width="20" height="30" rx="9" fill="#E7E5E4"/><rect x="234" y="254" width="20" height="30" rx="9" fill="#E7E5E4"/>
+<text x="330" y="110" font-family="Arial, sans-serif" font-size="34" font-weight="bold" fill="#2563EB" text-anchor="middle">?</text>
+</svg>

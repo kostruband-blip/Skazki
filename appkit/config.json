@@ -1,0 +1,9 @@
+{
+  "telegramUrl": "https://t.me/remtex_shorts_ai_bot",
+  "talenookUrl": "https://talenook.vercel.app",
+  "crosslinks": [
+    { "url": "https://lunnye-skazki.vercel.app", "title": { "ru": "Лунные сказки", "uk": "Місячні казки", "en": "Moon Tales" } },
+    { "url": "https://little-quest-hero.vercel.app", "title": { "ru": "Маленький Герой", "uk": "Маленький Герой", "en": "Little Quest Hero" } },
+    { "url": "https://wonderpath-quest.vercel.app", "title": { "ru": "Тропа Чудес", "uk": "Стежка Чудес", "en": "WonderPath" } }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "slug": "safekids",
+  "engine": "missions",
+  "title": { "ru": "Правила безопасности", "uk": "Правила безпеки", "en": "Safety Rules" },
+  "tagline": {
+    "ru": "6 простых правил для маленьких",
+    "uk": "6 простих правил для маленьких",
+    "en": "6 simple rules for little ones"
+  },
+  "age": "4-6",
+  "palette": { "primary": "#EA580C", "bg": "#FFF7ED", "text": "#2B2B3A" },
+  "images": {
+    "mascot": "/images/safekids/hero-mascot.svg",
+    "joy": "/images/safekids/mascot-joy.svg",
+    "support": "/images/safekids/mascot-support.svg",
+    "celebrate": "/images/safekids/mascot-celebrate.svg",
+    "pro": "/images/safekids/pro-card.svg"
+  },
+  "freeLevels": 4,
+  "steps": [
+    {
+      "id": "road",
+      "image": "/images/safekids/step-road.svg",
+      "title": { "ru": "На дороге", "uk": "На дорозі", "en": "On the road" },
+      "text": {
+        "ru": "Переходи только на зелёный. Сначала посмотри налево, потом направо — и снова налево.",
+        "uk": "Переходь тільки на зелений. Спочатку подивись ліворуч, потім праворуч — і знову ліворуч.",
+        "en": "Cross only on green. Look left, then right, then left again."
+      }
+    },
+    {
+      "id": "stranger",
+      "image": "/images/safekids/step-stranger.svg",
+      "title": { "ru": "Незнакомцы", "uk": "Незнайомці", "en": "Strangers" },
+      "text": {
+        "ru": "Не бери подарки и не уходи с незнакомыми. Если потерялся — подойди к взрослому с ребёнком и попроси позвать маму.",
+        "uk": "Не бери подарків і не йди з незнайомими. Якщо загубився — підійди до дорослого з дитиною і попроси покликати маму.",
+        "en": "Never take gifts or leave with strangers. If you are lost, go to an adult with a child and ask them to call your parent."
+      }
+    },
+    {
+      "id": "home",
+      "image": "/images/safekids/step-home.svg",
+      "title": { "ru": "Дома", "uk": "Вдома", "en": "At home" },
+      "text": {
+        "ru": "Не трогай розетки и зажигалки. Дверь открывай только своим: маме, папе, бабушке.",
+        "uk": "Не чіпай розетки й запальнички. Двері відкривай лише своїм: мамі, татові, бабусі.",
+        "en": "Never touch sockets or lighters. Open the door only to your own family."
+      }
+    },
+    {
+      "id": "store",
+      "image": "/images/safekids/step-store.svg",
+      "title": { "ru": "В магазине", "uk": "У магазині", "en": "In the store" },
+      "text": {
+        "ru": "Потерялся в магазине? Останься на месте и скажи: «Я потерялся, помогите позвать маму».",
+        "uk": "Загубився в магазині? Залишись на місці і скажи: «Я загубився, допоможіть покликати маму».",
+        "en": "Lost in a store? Stay where you are and say: “I am lost, please help me find my parent.”"
+      }
+    },
+    {
+      "id": "water",
+      "image": "/images/safekids/step-water.svg",
+      "title": { "ru": "У воды", "uk": "Біля води", "en": "Near water" },
+      "text": {
+        "ru": "Купайся только со взрослыми. Не заходи в воду один, даже если кажется мелко.",
+        "uk": "Купайся тільки з дорослими. Не заходь у воду сам, навіть якщо здається мілко.",
+        "en": "Swim only with grown-ups. Never go into the water alone, even if it looks shallow."
+      }
+    },
+    {
+      "id": "emergency",
+      "image": "/images/safekids/step-emergency.svg",
+      "emergency": true,
+      "title": { "ru": "Если нужна помощь", "uk": "Якщо потрібна допомога", "en": "When you need help" },
+      "text": {
+        "ru": "Запомни главный номер: 112. Он работает почти везде. Рядом — номера пожарных и скорой.",
+        "uk": "Запам'ятай головний номер: 112. Він працює майже всюди. Поруч — номери пожежних і швидкої.",
+        "en": "Remember the main number: 112. It works almost everywhere. Fire and ambulance numbers are nearby."
+      }
+    }
+  ],
+  "pro": {
+    "image": "/images/safekids/pro-card.svg",
+    "title": {
+      "ru": "Полный курс «Безопасный ребёнок»",
+      "uk": "Повний курс «Безпечна дитина»",
+      "en": "Full “Safe Child” course"
+    },
+    "text": {
+      "ru": "Два оставшихся правила, PDF-памятка для печати и грамота с именем — в Telegram-боте.",
+      "uk": "Два решті правил, PDF-пам'ятка для друку та грамота з ім'ям — у Telegram-боті.",
+      "en": "Two more rules, a printable PDF tip sheet and a named certificate wait in our Telegram bot."
+    },
+    "benefits": [
+      { "ru": "Все 6 правил и бонусные подсказки", "uk": "Усі 6 правил і бонусні підказки", "en": "All 6 rules plus bonus tips" },
+      { "ru": "PDF-памятка, которую можно распечатать", "uk": "PDF-пам'ятка, яку можна надрукувати", "en": "A printable PDF tip sheet" },
+      { "ru": "Грамота с именем ребёнка", "uk": "Грамота з ім'ям дитини", "en": "A certificate with the child's name" }
+    ]
+  },
+  "diploma": {
+    "image": "/images/safekids/diploma-art.svg",
+    "title": {
+      "ru": "Молодец! Ты знаешь правила безопасности",
+      "uk": "Молодець! Ти знаєш правила безпеки",
+      "en": "Well done! You know the safety rules"
+    },
+    "text": {
+      "ru": "Введи имя — и забери грамоту для печати.",
+      "uk": "Введи ім'я — і забери грамоту для друку.",
+      "en": "Type a name to get the printable certificate."
+    }
+  }
+}

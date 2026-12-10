@@ -1,0 +1,159 @@
+name: New app (factory)
+
+# Запуск: вручную или с cron-job.org (расписание живёт там, НЕ здесь — в этом файле нет schedule:).
+on:
+  workflow_dispatch:
+    inputs:
+      scheduled:
+        description: 'true — запуск по расписанию с cron-job.org'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: factory-app
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Предохранители (квота Vercel, открытые PR фабрики)
+        id: fuse
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VERCEL_TOKEN:-}" ]; then
+            echo "::error::нет секрета VERCEL_TOKEN — проверить квоту Vercel невозможно, запуск остановлен"
+            exit 1
+          fi
+          TOKEN_ARGS=(-H "Authorization: Bearer ${VERCEL_TOKEN}")
+          if [ -n "${VERCEL_TEAM_ID:-}" ]; then TOKEN_ARGS+=(-H "x-vercel-team-id: ${VERCEL_TEAM_ID}"); fi
+          COUNT=$(curl -fsS "${TOKEN_ARGS[@]}" 'https://api.vercel.com/v9/projects?limit=1' | jq -r '.pagination.total // 0')
+          if [ "$COUNT" -ge 170 ]; then
+            echo "::error::На аккаунте Vercel уже $COUNT проектов из 100 — новые проекты создавать нельзя, пропускаю."
+            exit 1
+          fi
+          echo "проектов Vercel: $COUNT/170"
+          OPEN=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --json headRefName \
+            --jq '[.[].headRefName | select(startswith("factory/")) | sub("factory/";"") | sub("-[0-9]+$";"")] | join(",")')
+          OPEN_COUNT=$(echo "$OPEN" | awk -F',' '{print ($0==""?0:NF)}')
+          if [ "$OPEN_COUNT" -gt 3 ]; then
+            echo "::notice::Открытых PR фабрики: $OPEN_COUNT (>3) — пропускаю запуск, сообщите владельцу."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "open=$OPEN" >> "$GITHUB_OUTPUT"
+
+      - name: Выбор темы
+        if: steps.fuse.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          node factory/generate.mjs --pick --ignore-slugs "${{ steps.fuse.outputs.open }}" > /tmp/pick.json
+          cat /tmp/pick.json
+          jq -r '"тема: \(.line)"' /tmp/pick.json
+
+      - name: Проверка секрета Gemini
+        if: steps.fuse.outputs.skip != 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            echo "::error::нет секрета GEMINI_API_KEY (можно добавить и GEMINI_KEY_2/GEMINI_KEY_3) — генерация невозможна"
+            exit 1
+          fi
+
+      - name: Генерация приложения (тексты + SVG)
+        if: steps.fuse.outputs.skip != 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
+          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
+        run: |
+          set -euo pipefail
+          TOPIC=$(jq -r '.line' /tmp/pick.json)
+          SLUG=$(jq -r '.slug' /tmp/pick.json)
+          node factory/generate.mjs --topic "$TOPIC" --slug "$SLUG" --skip-qa
+
+      - name: Зависимости и QA-гейт
+        if: steps.fuse.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          SLUG=$(jq -r '.slug' /tmp/pick.json)
+          (cd "apps/$SLUG" && npm ci)
+          node factory/qa.mjs --app "apps/$SLUG"
+
+      - name: 'Скриншоты (Playwright: главный экран, задание, награда)'
+        if: steps.fuse.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          SLUG=$(jq -r '.slug' /tmp/pick.json)
+          npm init -y > /dev/null 2>&1 || true
+          npm i playwright --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node factory/screenshots.mjs --app "apps/$SLUG"
+
+      - name: Ветка, коммит, PR владельцу (без деплоя)
+        if: steps.fuse.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SLUG=$(jq -r '.slug' /tmp/pick.json)
+          ENGINE=$(jq -r '.engine' /tmp/pick.json)
+          AGE=$(jq -r '.age' /tmp/pick.json)
+          TOPIC=$(jq -r '.topic' /tmp/pick.json)
+          BR="factory/${SLUG}-$(date +%Y%m%d)"
+          git config user.name "factory-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b "$BR"
+          git add "apps/$SLUG"
+          git commit -m "Фабрика: ${SLUG} (${ENGINE}, ${AGE})"
+          git push -u origin "$BR"
+          gh pr create --base main --head "$BR" \
+            --title "Фабрика: ${SLUG} — ${TOPIC} (${ENGINE}, ${AGE})" \
+            --body "$(cat <<EOF
+          Приложение сгенерировано фабрикой детских приложений.
+
+          - **Слаг:** \`${SLUG}\` (движок: ${ENGINE}, возраст: ${AGE})
+          - **Тема:** ${TOPIC}
+          - **QA-гейт:** PASS (4 группы: заглушки, языки, иллюстрации, HTML/Метрика)
+          - **Скриншоты:** \`apps/${SLUG}/public/images/${SLUG}/screenshots/\`
+
+          **Чек-лист владельца:**
+          1. Посмотреть содержимое \`apps/${SLUG}/app.json\` (языки ru/uk/en, PRO, грамота).
+          2. Слить PR.
+          3. Запустить **Publish approved app** (раздел 6) — только после свежей проверки квоты.
+          EOF
+          )"
+
+      - name: Telegram-уведомление о новом PR
+        if: steps.fuse.outputs.skip != 'true' && success()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
+            SLUG=$(jq -r '.slug' /tmp/pick.json)
+            curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=Фабрика: готов PR с приложением ${SLUG} — ждёт проверки и слияния." \
+              > /dev/null || echo "::warning::Telegram-уведомление не отправлено"
+          else
+            echo "::notice::TELEGRAM_* не заданы — уведомление пропущено"
+          fi

@@ -1,0 +1,8 @@
+{
+  "site_url": "https://soundplay-app.vercel.app",
+  "title": "SoundPlay — звуки и буквы",
+  "vercel_names": ["soundplay-app", "soundplay-kids", "sounds-and-letters"],
+  "metrika_id": "",
+  "engine": "trainer",
+  "ages": ["3-5"]
+}

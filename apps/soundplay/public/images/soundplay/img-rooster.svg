@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-rooster">
+<rect x="0" y="0" width="400" height="300" fill="#FAF5FF"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#E9D5FF"/>
+<ellipse cx="200" cy="270" rx="130" ry="20" fill="#E9D5FF"/>
+<ellipse cx="196" cy="214" rx="72" ry="52" fill="#F87171"/>
+<circle cx="258" cy="164" r="32" fill="#F87171"/>
+<path d="M244 138 q6 -20 20 -14 q4 -16 18 -10 q8 -12 18 -2" stroke="#EF4444" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M288 166 l26 8 -26 10 z" fill="#FBBF24"/>
+<circle cx="264" cy="158" r="5" fill="#2B2B3A"/>
+<path d="M132 210 q-34 -8 -36 -40 q30 8 48 22" fill="#FDE68A"/>
+<path d="M124 234 q-30 6 -46 -8 q26 -14 50 -6" fill="#FBBF24"/>
+<ellipse cx="196" cy="266" rx="34" ry="8" fill="#FBBF24"/>
+<text x="188" y="128" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#9333EA" text-anchor="middle">П</text>
+</svg>

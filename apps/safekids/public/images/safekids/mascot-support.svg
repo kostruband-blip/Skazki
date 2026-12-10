@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="mascot-support">
+<rect x="0" y="0" width="400" height="300" fill="#FFEDD5"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#FED7AA"/>
+<ellipse cx="200" cy="272" rx="150" ry="22" fill="#FDBA74"/>
+<ellipse cx="200" cy="205" rx="68" ry="62" fill="#FB923C"/>
+<path d="M148 185 Q200 168 252 185 L258 240 Q200 258 142 240 Z" fill="#EA580C"/>
+<circle cx="200" cy="118" r="56" fill="#FB923C"/>
+<path d="M156 82 L150 44 L186 66 Z" fill="#FB923C"/><path d="M244 82 L250 44 L214 66 Z" fill="#FB923C"/>
+<circle cx="183" cy="112" r="9" fill="#2B2B3A"/><circle cx="217" cy="112" r="9" fill="#2B2B3A"/><circle cx="186" cy="109" r="3" fill="#fff"/><circle cx="220" cy="109" r="3" fill="#fff"/>
+<path d="M186 144 Q200 150 214 144" stroke="#2B2B3A" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M184 96 Q192 92 200 96 M200 96 Q208 92 216 96" stroke="#7C2D12" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="176" cy="138" r="7" fill="#FFC9A3" opacity="0.7"/><circle cx="224" cy="138" r="7" fill="#FFC9A3" opacity="0.7"/>
+</svg>
