@@ -526,6 +526,21 @@ def assign_latest_production_alias(v, folder, project_name):
         raise SystemExit("Vercel assigned unexpected alias %s instead of %s." % (assigned, domain))
     log("::notice::assigned %s to ready production deployment %s (%s)." %
         (domain, deployment_id, deployment.get("url") or "URL not returned"))
+    try:
+        aliases = v.call("GET", "/v4/aliases", projectId=project["id"], domain=domain, limit="10").get("aliases", [])
+        matches = [a for a in aliases if a.get("alias") == domain]
+        if matches:
+            alias = max(matches, key=lambda a: int(a.get("updatedAt") or a.get("createdAt") or 0))
+            log("::notice::alias record: uid=%s project=%s deployment=%s deploymentUrl=%s redirect=%s" %
+                (alias.get("uid"), alias.get("projectId"), alias.get("deploymentId"),
+                 (alias.get("deployment") or {}).get("url"), alias.get("redirect")))
+            if alias.get("projectId") != project["id"] or alias.get("deploymentId") != deployment_id:
+                log("::warning::Vercel alias record does not match the requested project/deployment (expected %s/%s)." %
+                    (project["id"], deployment_id))
+        else:
+            log("::warning::Vercel accepted alias assignment but did not return a matching alias record.")
+    except ApiError as e:
+        log("::warning::could not read the assigned alias record: %s" % e)
     return domain
 
 

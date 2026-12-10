@@ -73,6 +73,13 @@ class Fake(BaseHTTPRequestHandler):
             items = [d for d in STATE["deployments"]
                      if d.get("projectId") == project_id and d.get("target") == target]
             return self.send(200, {"deployments": items, "pagination": {}})
+        if parts == ["v4", "aliases"]:
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            project_id = query.get("projectId", [""])[0]
+            domain = query.get("domain", [""])[0]
+            aliases = [a for a in STATE["aliases_assigned"]
+                       if a.get("projectId") == project_id and a.get("alias") == domain]
+            return self.send(200, {"aliases": aliases, "pagination": {}})
         if parts[:2] == ["v13", "deployments"]:
             STATE["deploy_polls"] += 1
             return self.send(200, {"id": parts[2], "readyState": "READY" if STATE["deploy_polls"] > 1 else "BUILDING"})
@@ -108,9 +115,19 @@ class Fake(BaseHTTPRequestHandler):
             return self.send(200, {"id": dep_id, "readyState": "QUEUED"})
         if path.startswith("/v2/deployments/") and path.endswith("/aliases"):
             dep_id = path.split("/")[3]
-            if dep_id not in [d["uid"] for d in STATE["deployments"]]:
+            deployment = next((d for d in STATE["deployments"] if d["uid"] == dep_id), None)
+            if not deployment:
                 return self.send(404, {})
-            STATE["aliases_assigned"].append({"deployment": dep_id, "alias": b["alias"]})
+            alias = {
+                "deploymentId": dep_id,
+                "projectId": deployment["projectId"],
+                "alias": b["alias"],
+                "uid": "alias_%d" % (len(STATE["aliases_assigned"]) + 1),
+                "createdAt": 1786000000000 + len(STATE["aliases_assigned"]),
+                "deployment": {"id": dep_id, "url": deployment["url"]},
+                "redirect": None,
+            }
+            STATE["aliases_assigned"].append(alias)
             return self.send(200, {"alias": b["alias"], "uid": "alias_%d" % len(STATE["aliases_assigned"])})
         if path.startswith("/v10/projects/") and path.endswith("/domains"):
             pid = path.split("/")[3]
@@ -243,8 +260,13 @@ def main():
         ra = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=assign_env,
                             capture_output=True, text=True, timeout=60)
         assert ra.returncode == 0 and "assigned wonderpath-quest.vercel.app" in ra.stdout, ra.stdout + ra.stderr
+        assert "alias record: uid=alias_1 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
         assert len(STATE["deployments"]) == deployment_count
-        assert STATE["aliases_assigned"][-1]["alias"] == "wonderpath-quest.vercel.app"
+        assigned_alias = STATE["aliases_assigned"][-1]
+        assert assigned_alias["alias"] == "wonderpath-quest.vercel.app"
+        assert assigned_alias["projectId"] == "prj_wonderpath-quest"
+        assert assigned_alias["deploymentId"] == "dpl_4"
+        assert assigned_alias["deployment"]["url"] == "dpl_4.vercel.app"
         assert STATE["domains"]["prj_wonderpath"] == ["wonderpath-app.vercel.app"], STATE["domains"]
 
         # URL-only checks don't touch Vercel or deployment state.
