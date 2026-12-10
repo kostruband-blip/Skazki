@@ -166,6 +166,10 @@ class Vercel:
         return self.call("POST", "/v2/deployments/%s/aliases" % urllib.parse.quote(deployment_id, safe=""),
                          {"alias": domain})
 
+    def promote_deployment(self, project_id, deployment_id):
+        return self.call("POST", "/v10/projects/%s/promote/%s" % (
+            urllib.parse.quote(project_id, safe=""), urllib.parse.quote(deployment_id, safe="")))
+
     def deployment_aliases(self, deployment_id):
         return self.call("GET", "/v2/deployments/%s/aliases" % urllib.parse.quote(deployment_id, safe=""))
 
@@ -509,8 +513,36 @@ def create_separate_project(v, folder, project_name, repo, repo_id, sha):
     return "https://" + requested_domain
 
 
+def wait_for_promotion_alias(v, project_id, domain, timeout=90):
+    """Wait until Vercel confirms the production alias is mapped to the promoted deployment."""
+    started = time.time()
+    last_status = None
+    while True:
+        try:
+            aliases = v.promotion_aliases(project_id).get("aliases", [])
+        except ApiError as e:
+            log("::warning::could not check promotion alias status: %s" % e)
+            return "unknown"
+        matches = [a for a in aliases if a.get("alias") == domain]
+        if not matches:
+            log("::warning::no promotion alias status was returned for %s." % domain)
+            return "missing"
+        status = matches[-1].get("status") or "unknown"
+        if status != last_status:
+            log("::notice::promotion alias status for %s: %s" % (domain, status))
+            last_status = status
+        if status == "completed":
+            return status
+        if status == "failed":
+            raise SystemExit("Vercel failed to map %s during production promotion." % domain)
+        if time.time() - started >= timeout:
+            log("::warning::promotion alias %s remained %s after %d seconds." % (domain, status, timeout))
+            return status
+        time.sleep(3)
+
+
 def assign_latest_production_alias(v, folder, project_name):
-    """Explicitly route a project's vercel.app alias to its latest ready production deployment."""
+    """Promote the latest ready production deployment and route the project's vercel.app alias."""
     if not project_name or slugify(project_name) != project_name:
         raise SystemExit("ASSIGN_PROJECT_NAME must be a lowercase Vercel project slug.")
     project = v.get_project(project_name)
@@ -530,6 +562,20 @@ def assign_latest_production_alias(v, folder, project_name):
     deployment_id = deployment.get("uid") or deployment.get("id")
     if not deployment_id:
         raise SystemExit("The latest ready deployment did not include an ID; no alias was changed.")
+
+    log("::notice::selected existing deployment %s: target=%s readyState=%s readySubstate=%s createdAt=%s." %
+        (deployment_id, deployment.get("target"), deployment.get("readyState"),
+         deployment.get("readySubstate"), deployment.get("createdAt")))
+    try:
+        v.promote_deployment(project["id"], deployment_id)
+        log("::notice::requested promotion of existing deployment %s without creating a deployment." % deployment_id)
+    except ApiError as e:
+        detail = json.dumps(e.body).lower()
+        if e.status == 409 and "already" in detail and "promot" in detail:
+            log("::warning::Vercel reports deployment %s is already promoted; checking alias mapping." % deployment_id)
+        else:
+            raise SystemExit("Could not promote existing production deployment %s: %s" % (deployment_id, e)) from e
+    wait_for_promotion_alias(v, project["id"], domain)
 
     result = v.assign_alias(deployment_id, domain)
     assigned = result.get("alias")

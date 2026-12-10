@@ -24,6 +24,7 @@ STATE = {
     "deploy_polls": 0,
     "deployments": [],
     "aliases_assigned": [],
+    "promotions": [],
     "patched": [],
     "metrika": [],
     "auth": set(),
@@ -83,10 +84,11 @@ class Fake(BaseHTTPRequestHandler):
                      if d.get("projectId") == project_id and d.get("target") == target]
             return self.send(200, {"deployments": items, "pagination": {}})
         if len(parts) == 5 and parts[:2] == ["v1", "projects"] and parts[3:] == ["promote", "aliases"]:
-            return self.send(200, {
-                "aliases": [{"alias": "wonderpath-quest.vercel.app", "id": "promote_alias_1", "status": "completed"}],
-                "pagination": {},
-            })
+            project_id = parts[2]
+            promoted = any(p.get("projectId") == project_id for p in STATE["promotions"])
+            aliases = ([{"alias": "wonderpath-quest.vercel.app", "id": "promote_alias_1", "status": "completed"}]
+                       if promoted else [])
+            return self.send(200, {"aliases": aliases, "pagination": {}})
         if len(parts) == 4 and parts[:2] == ["v2", "deployments"] and parts[3] == "aliases":
             dep_id = parts[2]
             aliases = [{"alias": a["alias"], "uid": a["uid"], "redirect": a["redirect"]}
@@ -122,6 +124,15 @@ class Fake(BaseHTTPRequestHandler):
             STATE["global_domains"].add(auto)
             STATE["domains"][pid] = [auto]
             return self.send(200, STATE["projects"][b["name"]])
+        if len(path.strip("/").split("/")) == 5:
+            parts = path.strip("/").split("/")
+            if parts[:2] == ["v10", "projects"] and parts[3] == "promote":
+                project_id, dep_id = parts[2], parts[4]
+                deployment = next((d for d in STATE["deployments"] if d["uid"] == dep_id), None)
+                if not deployment or deployment.get("projectId") != project_id:
+                    return self.send(404, {})
+                STATE["promotions"].append({"projectId": project_id, "deploymentId": dep_id})
+                return self.send(202, {})
         if path == "/v13/deployments":
             assert "skipAutoDetectionConfirmation=1" in self.path
             assert b["target"] == "production" and b["gitSource"]["repoId"] == 42 and b["gitSource"]["sha"] == "abc"
@@ -276,9 +287,13 @@ def main():
         # Alias assignment can target the latest ready production deployment without a new deployment.
         assign_env = dict(env, ONLY_FOLDER="wonderpath", ASSIGN_PROJECT_NAME="wonderpath-quest")
         deployment_count = len(STATE["deployments"])
+        promotion_count = len(STATE["promotions"])
         ra = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=assign_env,
                             capture_output=True, text=True, timeout=60)
         assert ra.returncode == 0 and "assigned wonderpath-quest.vercel.app" in ra.stdout, ra.stdout + ra.stderr
+        assert "requested promotion of existing deployment" in ra.stdout, ra.stdout
+        assert "promotion alias status for wonderpath-quest.vercel.app: completed" in ra.stdout, ra.stdout
+        assert len(STATE["promotions"]) == promotion_count + 1
         assert "project domain record: project=prj_wonderpath-quest name=wonderpath-quest.vercel.app verified=True" in ra.stdout, ra.stdout
         assert "last promotion alias status: alias=wonderpath-quest.vercel.app status=completed id=promote_alias_1" in ra.stdout, ra.stdout
         assert "deployment alias record: alias=wonderpath-quest.vercel.app uid=alias_1 redirect=None" in ra.stdout, ra.stdout
