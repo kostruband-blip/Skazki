@@ -39,6 +39,10 @@ on:
         description: 'Read-only, no-redirect comparison of the WonderPath deployment URL and project alias'
         type: boolean
         default: false
+      inspect_project_settings:
+        description: 'Read-only comparison of settings on wonderpath-quest and wonderpath'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -60,6 +64,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
+      - name: Inspect WonderPath project settings (read-only)
+        if: ${{ github.event.inputs.inspect_project_settings == 'true' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+        run: python .github/scripts/inspect_vercel_project_settings.py
 
       - name: Compare WonderPath URLs without following redirects
         if: ${{ github.event.inputs.compare_routes == 'true' }}
@@ -123,7 +134,7 @@ jobs:
           rm -f "$direct_body" "$alias_body"
 
       - name: Create Vercel projects, deploy, pick subdomains
-        if: ${{ github.event.inputs.compare_routes != 'true' }}
+        if: ${{ github.event.inputs.compare_routes != 'true' && github.event.inputs.inspect_project_settings != 'true' }}
         id: publish
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
