@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="50" y1="20" x2="470" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#F8F0FF"/><stop offset="1" stop-color="#FFEFCB"/></linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 205 -205 0 260 220)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF9D9"/><stop offset="1" stop-color="#F7E5C4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="page" x1="80" y1="265" x2="425" y2="425" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFEF4"/><stop offset="1" stop-color="#F3E4C6"/></linearGradient>
+    <linearGradient id="quill" x1="315" y1="80" x2="430" y2="245" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF2A8"/><stop offset="1" stop-color="#C98B40"/></linearGradient>
+    <filter id="shadow" x="45" y="205" width="420" height="260" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="44" fill="url(#bg)"/>
+  <circle cx="256" cy="218" r="212" fill="url(#glow)"/>
+  <g fill="#D6AC58"><path d="m103 111 7 17 18 2-14 11 4 18-15-10-15 10 4-18-14-11 18-2 7-17ZM422 157l5 12 13 2-10 8 3 13-11-7-11 7 3-13-10-8 13-2 5-12Z"/><circle cx="163" cy="184" r="4"/><circle cx="374" cy="99" r="4"/></g>
+  <ellipse cx="256" cy="405" rx="190" ry="26" fill="#72513B" fill-opacity=".16" filter="url(#shadow)"/>
+  <path d="M76 261c61-38 124-37 178 8v153c-59-43-118-44-178-9V261Z" fill="url(#page)" stroke="#97744E" stroke-width="11" stroke-linejoin="round"/>
+  <path d="M436 261c-61-38-124-37-178 8v153c59-43 118-44 178-9V261Z" fill="url(#page)" stroke="#97744E" stroke-width="11" stroke-linejoin="round"/>
+  <path d="M256 269v151" stroke="#B28A57" stroke-width="8" stroke-linecap="round"/>
+  <g stroke="#C9AE7A" stroke-width="6" stroke-linecap="round" opacity=".8"><path d="M111 297c39-17 75-17 111-2M111 326c39-17 75-17 111-2M111 355c39-17 75-17 111-2M289 295c36-15 72-15 111 2M289 324c36-15 72-15 111 2M289 353c36-15 72-15 111 2"/></g>
+  <path d="M328 85c41-29 80-38 117-29-15 42-43 77-91 102l-74 100-32-24 62-106c-2-17 4-31 18-43Z" fill="url(#quill)" stroke="#9C6D38" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M357 150c19-26 42-52 69-78M322 207l-48 61 39 4 20-39" stroke="#9C6D38" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m274 269 27-13-8 31-19-18Z" fill="#8E6641"/>
+  <path d="m295 281 13-20" stroke="#6F5038" stroke-width="6" stroke-linecap="round"/>
+  <path d="m313 288 6 12 13 2-10 8 3 13-12-7-11 7 3-13-10-8 13-2 5-12Z" fill="#E6BD61"/>
+  <path d="M71 434c76-27 130-24 185 10 55-34 109-37 185-10" stroke="#D2B477" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+</svg>
