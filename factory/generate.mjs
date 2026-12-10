@@ -145,8 +145,10 @@ function scaffold({ slug, engine }, app, rootDir = root) {
   const dir = join(rootDir, 'apps', slug);
   if (existsSync(dir)) throw new Error(`папка apps/${slug} уже существует — тема занята`);
   cpSync(join(rootDir, 'factory', 'template'), dir, { recursive: true });
-  const pkg = join(dir, 'package.json');
-  writeFileSync(pkg, readFileSync(pkg, 'utf8').replace(/\{\{SLUG\}\}/g, slug));
+  for (const f of ['package.json', 'package-lock.json']) {
+    const p = join(dir, f);
+    if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace(/\{\{SLUG\}\}/g, slug));
+  }
   writeFileSync(join(dir, 'app.json'), JSON.stringify(app, null, 2) + '\n');
   const names = [`${slug}-app`, `${slug}-kids`, `${slug}-quest`];
   writeFileSync(join(dir, 'site.json'), JSON.stringify({

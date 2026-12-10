@@ -77,6 +77,8 @@ test('generateApp с моком Gemini: полный цикл без реаль�
   const app = JSON.parse(readFileSync(join(res.dir, 'app.json'), 'utf8'));
   assert.deepEqual(validateContent(app), []);
   assert.ok(existsSync(join(res.dir, 'site.json')));
+  assert.ok(existsSync(join(res.dir, 'package-lock.json')), 'npm ci требует lock из шаблона');
+  assert.ok(!readFileSync(join(res.dir, 'package-lock.json'), 'utf8').includes('{{SLUG}}'), 'слаг подставлен в lock');
   assert.ok(existsSync(join(res.dir, 'public', 'images', 'testquest', 'hero-mascot.svg')));
   assert.ok(existsSync(join(res.dir, 'app', 'uk', 'page.tsx')));
   // кэш: повторный запуск с существующей папкой падает (защита от дублей)
