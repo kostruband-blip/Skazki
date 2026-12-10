@@ -224,12 +224,25 @@ export async function generateApp(opts, deps = {}) {
   if (!validStyle(style)) throw new Error('Gemini вернул некорректный стиль: ' + JSON.stringify(style).slice(0, 400));
 
   log(`Контент (${engine})…`);
-  const content = await askJsonImpl(contentPrompt(engine, topic, age), { env });
+  let content = await askJsonImpl(contentPrompt(engine, topic, age), { env });
   if (!content || typeof content !== 'object') throw new Error('Gemini вернул некорректный контент');
 
-  const app = buildAppJson({ slug, engine, style, content });
+  let app = buildAppJson({ slug, engine, style, content });
   app.age = age;
-  const schemaErrors = validateContent(app);
+  let schemaErrors = validateContent(app);
+  if (schemaErrors.length) {
+    log('Контент не прошёл валидацию — повторный запрос с исправлениями…');
+    content = await askJsonImpl(
+      contentPrompt(engine, topic, age) +
+        '\n\nПредыдущий ответ не прошёл валидацию:\n- ' + schemaErrors.join('\n- ') +
+        '. Переформулируй: без пугающих слов (кровь, смерть, ужас и подобные), без ссылок, телефонов, адресов и медицинских обещаний.',
+      { env }
+    );
+    if (!content || typeof content !== 'object') throw new Error('Gemini вернул некорректный контент (повтор)');
+    app = buildAppJson({ slug, engine, style, content });
+    app.age = age;
+    schemaErrors = validateContent(app);
+  }
   if (schemaErrors.length) throw new Error('контент не прошёл валидацию:\n  ' + schemaErrors.join('\n  '));
 
   const dir = scaffold({ slug, engine }, app, rootDir);
