@@ -1,5 +1,5 @@
 {
-  "site_url": "",
+  "site_url": "https://wonderpath-app.vercel.app",
   "title": "Тропа Чудес / WonderPath",
   "vercel_names": [
     "wonderpath",
@@ -9,5 +9,6 @@
   ],
   "contact_email": "",
   "github_issues": "https://github.com/kostruband-blip/Skazki/issues/new",
-  "metrika_id": ""
+  "metrika_id": "114992821",
+  "vercel_project": "wonderpath"
 }
