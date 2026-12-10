@@ -34,10 +34,19 @@ def main():
         raise SystemExit("VERCEL_TOKEN is missing; cannot inspect deployment files.")
 
     v = Vercel(token, os.environ.get("VERCEL_TEAM_ID", "").strip())
-    v.resolve_scope(known_projects())
-    tree = v.call("GET", "/v6/deployments/%s/files" % DEPLOYMENT_ID)
+    try:
+        v.resolve_scope(known_projects())
+        tree = v.call("GET", "/v6/deployments/%s/files" % DEPLOYMENT_ID)
+    except Exception as exc:
+        detail = json.dumps({"errorType": type(exc).__name__, "error": str(exc)}, ensure_ascii=False,
+                            separators=(",", ":"))
+        log("::error::DEPLOYMENT_FILE_TREE_READ_FAILED " + detail)
+        return 1
     if not isinstance(tree, list):
-        raise SystemExit("Unexpected Vercel files response: expected a JSON array.")
+        detail = json.dumps({"error": "expected a JSON array", "responseType": type(tree).__name__},
+                            separators=(",", ":"))
+        log("::error::DEPLOYMENT_FILE_TREE_UNEXPECTED_RESPONSE " + detail)
+        return 1
 
     flattened = flatten_tree(tree)
     by_path = {path: kind for path, kind in flattened}
