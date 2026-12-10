@@ -35,6 +35,10 @@ on:
         description: 'Smoke-check an existing HTTPS *.vercel.app URL without changing Vercel settings'
         required: false
         default: ''
+      compare_routes:
+        description: 'Read-only, no-redirect comparison of the WonderPath deployment URL and project alias'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -57,7 +61,69 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Compare WonderPath URLs without following redirects
+        if: ${{ github.event.inputs.compare_routes == 'true' }}
+        shell: bash
+        run: |
+          DIRECT='https://wonderpath-quest-7apvedm3t-kostruband-blip.vercel.app'
+          ALIAS='https://wonderpath-quest.vercel.app'
+
+          probe() {
+            local label="$1" url="$2" rc=0 response meta headers location vercel_error vercel_id content_type headers_b64
+            response="$(curl --disable --silent --show-error --max-time 20 --output /dev/null --dump-header - \
+              --write-out $'\n__RESULT__%{http_code}|%{redirect_url}|%{url_effective}' "$url")" || rc=$?
+            printf '%s\n' "$response"
+            meta="$(printf '%s\n' "$response" | awk -F'__RESULT__' '/__RESULT__/ {print $2}' | tail -n 1)"
+            headers="${response%%$'\n__RESULT__'*}"
+            IFS='|' read -r status redirect effective <<< "$meta"
+            location="$(printf '%s\n' "$headers" | awk 'tolower($1) == "location:" {sub(/\r$/, "", $2); print $2}' | tail -n 1)"
+            vercel_error="$(printf '%s\n' "$headers" | awk 'tolower($1) == "x-vercel-error:" {sub(/\r$/, "", $2); print $2}' | tail -n 1)"
+            vercel_id="$(printf '%s\n' "$headers" | awk 'tolower($1) == "x-vercel-id:" {sub(/\r$/, "", $2); print $2}' | tail -n 1)"
+            content_type="$(printf '%s\n' "$headers" | awk 'tolower($1) == "content-type:" {sub(/\r$/, "", $2); print $2}' | tail -n 1)"
+            headers_b64="$(printf '%s' "$headers" | base64 -w0)"
+            echo "::notice::ROUTE_PROBE $label url=$url status=${status:-unknown} curl_exit=$rc redirect=${redirect:-none} location=${location:-none} x-vercel-error=${vercel_error:-none} x-vercel-id=${vercel_id:-none} content-type=${content_type:-none} headers-base64=$headers_b64"
+          }
+
+          echo '=== GET / (no redirects) ==='
+          probe 'deployment-root' "$DIRECT/"
+          probe 'alias-root' "$ALIAS/"
+
+          fetch_root() {
+            local label="$1" url="$2" body="$3" rc=0 result status
+            result="$(curl --disable --silent --show-error --max-time 20 --output "$body" \
+              --write-out '%{http_code}|%{url_effective}' "$url")" || rc=$?
+            IFS='|' read -r status effective <<< "$result"
+            echo "::notice::ROOT_BODY $label status=${status:-unknown} curl_exit=$rc effective=${effective:-none}"
+          }
+          build_id_from_html() {
+            python3 - "$1" <<'PY'
+          import re, sys
+          data = open(sys.argv[1], 'rb').read(2_000_000)
+          match = re.search(rb'<!doctype html>\s*<!--([A-Za-z0-9_-]+)-->', data, re.IGNORECASE)
+          if match:
+              print(match.group(1).decode('ascii'))
+          PY
+          }
+
+          direct_body="$(mktemp)"
+          alias_body="$(mktemp)"
+          fetch_root 'deployment' "$DIRECT/" "$direct_body"
+          fetch_root 'alias' "$ALIAS/" "$alias_body"
+          build_id="$(build_id_from_html "$direct_body")"
+          alias_build_id="$(build_id_from_html "$alias_body")"
+          echo "::notice::NEXT_BUILD_IDS deployment=${build_id:-not-found} alias=${alias_build_id:-not-found}"
+          if [ -n "$build_id" ]; then
+            asset="/_next/static/$build_id/_buildManifest.js"
+            echo "=== GET $asset (build-specific file, no redirects) ==="
+            probe 'deployment-build-manifest' "$DIRECT$asset"
+            probe 'alias-build-manifest' "$ALIAS$asset"
+          else
+            echo '::warning::Could not extract the Next.js build ID from the deployment root; skipped the build-specific file probe.'
+          fi
+          rm -f "$direct_body" "$alias_body"
+
       - name: Create Vercel projects, deploy, pick subdomains
+        if: ${{ github.event.inputs.compare_routes != 'true' }}
         id: publish
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
