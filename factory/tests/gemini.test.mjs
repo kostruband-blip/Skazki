@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pauseFor, buildRing, cellId, ask } from '../gemini.mjs';
+import { pauseFor, buildRing, cellId, ask, padRing, createRingState } from '../gemini.mjs';
 
 const now = 1_700_000_000_000;
 
@@ -47,6 +47,49 @@ test('ask: обходит кольцо, ставит паузу после 429 �
   assert.equal(calls.length, 2);
   const paused = [...pauses.values()][0];
   assert.equal(paused.reason, 'per-day-pacific');
+});
+
+test('padRing: добирает кольцо до ≥10 ячеек, чередуя', () => {
+  const one = padRing(buildRing(['m1'], ['kA']));
+  assert.equal(one.length, 10);
+  const six = padRing(buildRing(['m1', 'm2', 'm3'], ['kA', 'kB']));
+  assert.equal(six.length, 10);
+  for (let i = 1; i < six.length; i++) assert.notEqual(six[i].id, six[i - 1].id, 'без одинаковых подряд');
+  const big = buildRing(['m1', 'm2', 'm3', 'm4'], ['kA', 'kB', 'kB3']);
+  assert.equal(padRing(big).length, 12, 'уже ≥10 — не трогаем');
+  assert.equal(padRing([]).length, 0);
+});
+
+test('ask: после успеха следующий запрос идёт в ту же ячейку (липкий круг)', async () => {
+  const state = createRingState();
+  const calls1 = [];
+  let n1 = 0;
+  const fetch1 = async (url) => {
+    calls1.push(url);
+    n1++;
+    if (n1 <= 2) return { status: 429, json: async () => ({ error: { message: 'PerDay quota exceeded' } }) };
+    return { status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"ok":1}' }] } }] }) };
+  };
+  const res1 = await ask('первый', {
+    env: { GEMINI_API_KEY: 'KEY_AAAAABBBBB' },
+    fetchImpl: fetch1, sleepImpl: async () => {}, now: () => now, state, log: () => {}
+  });
+  assert.equal(res1.value.ok, 1);
+  assert.equal(calls1.length, 3, 'две неудачи + успех');
+  const winner = calls1[2];
+
+  const calls2 = [];
+  const fetch2 = async (url) => {
+    calls2.push(url);
+    return { status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: '{"ok":2}' }] } }] }) };
+  };
+  const res2 = await ask('второй', {
+    env: { GEMINI_API_KEY: 'KEY_AAAAABBBBB' },
+    fetchImpl: fetch2, sleepImpl: async () => {}, now: () => now, state, log: () => {}
+  });
+  assert.equal(res2.value.ok, 2);
+  assert.equal(calls2[0], winner, 'следующее обращение — в доступную ячейку');
+  assert.equal(state.cursor, res1.cell);
 });
 
 test('ask: без ключей — понятная ошибка', async () => {
