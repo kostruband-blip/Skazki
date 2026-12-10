@@ -174,6 +174,23 @@ def main():
                             capture_output=True, text=True, timeout=60)
         assert r2.returncode == 0 and "No new catalogs" in r2.stdout, r2.stdout
 
+        # A probe temporarily attaches a free alias, releases it, and preserves existing domains.
+        probe_env = dict(env, ONLY_FOLDER="wonderpath", PROBE_DOMAIN="wonderpath-quest")
+        rp = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=probe_env,
+                            capture_output=True, text=True, timeout=60)
+        assert rp.returncode == 0 and "wonderpath-quest.vercel.app is available" in rp.stdout, rp.stdout + rp.stderr
+        assert STATE["domains"]["prj_wonderpath"] == ["wonderpath-app.vercel.app"], STATE["domains"]
+        assert "wonderpath-quest.vercel.app" not in STATE["global_domains"]
+        wonderpath = json.load(open(os.path.join(tmp, "wonderpath", "site.json")))
+        assert wonderpath["site_url"] == "https://wonderpath-app.vercel.app", wonderpath
+
+        # A claimed alias is reported unavailable, with existing project domains preserved.
+        taken_env = dict(env, ONLY_FOLDER="blocked", PROBE_DOMAIN="taken")
+        rt = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=taken_env,
+                            capture_output=True, text=True, timeout=60)
+        assert rt.returncode == 0 and "taken.vercel.app is unavailable" in rt.stdout, rt.stdout + rt.stderr
+        assert STATE["domains"]["prj_blocked"] == ["blocked-old.vercel.app"], STATE["domains"]
+
         # Explicitly selected published folder: add the requested alias first, then remove the old one.
         alias_env = dict(env, ONLY_FOLDER="wonderpath")
         r6 = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=alias_env,
