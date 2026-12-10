@@ -24,6 +24,7 @@ STATE = {
     "deploy_polls": 0,
     "deployments": [],
     "aliases_assigned": [],
+    "aliases_deleted": [],
     "promotions": [],
     "patched": [],
     "metrika": [],
@@ -155,17 +156,18 @@ class Fake(BaseHTTPRequestHandler):
             deployment = next((d for d in STATE["deployments"] if d["uid"] == dep_id), None)
             if not deployment:
                 return self.send(404, {})
+            alias_id = "alias_%d" % (len(STATE["aliases_assigned"]) + len(STATE["aliases_deleted"]) + 1)
             alias = {
                 "deploymentId": dep_id,
                 "projectId": deployment["projectId"],
                 "alias": b["alias"],
-                "uid": "alias_%d" % (len(STATE["aliases_assigned"]) + 1),
+                "uid": alias_id,
                 "createdAt": 1786000000000 + len(STATE["aliases_assigned"]),
                 "deployment": {"id": dep_id, "url": deployment["url"]},
                 "redirect": None,
             }
             STATE["aliases_assigned"].append(alias)
-            return self.send(200, {"alias": b["alias"], "uid": "alias_%d" % len(STATE["aliases_assigned"])})
+            return self.send(200, {"alias": b["alias"], "uid": alias_id})
         if path.startswith("/v10/projects/") and path.endswith("/domains"):
             pid = path.split("/")[3]
             if b["name"] in STATE["global_domains"]:
@@ -183,6 +185,14 @@ class Fake(BaseHTTPRequestHandler):
         STATE["auth"].add(self.headers.get("Authorization"))
         STATE["writes"].append(self.path)
         parts = self.path.split("?")[0].strip("/").split("/")
+        if parts[:2] == ["v2", "aliases"] and len(parts) == 3:
+            alias_id = parts[2]
+            match = next((a for a in STATE["aliases_assigned"] if a.get("uid") == alias_id), None)
+            if not match:
+                return self.send(404, {})
+            STATE["aliases_assigned"].remove(match)
+            STATE["aliases_deleted"].append(match)
+            return self.send(200, {"deleted": True})
         if parts[:2] == ["v9", "projects"] and len(parts) == 5 and parts[3] == "domains":
             project_id, domain = parts[2], parts[4]
             domains = STATE["domains"].get(project_id, [])
@@ -295,6 +305,17 @@ def main():
         for deployment in STATE["deployments"]:
             if deployment.get("projectId") == "prj_wonderpath-quest":
                 deployment["readySubstate"] = "READY"
+        latest_separate_deployment = max(
+            (d for d in STATE["deployments"] if d.get("projectId") == "prj_wonderpath-quest"),
+            key=lambda d: d["createdAt"],
+        )
+        STATE["aliases_assigned"].append({
+            "alias": "wonderpath-quest.vercel.app", "uid": "stale_alias",
+            "projectId": "prj_wonderpath-quest", "deploymentId": latest_separate_deployment["uid"],
+            "createdAt": 1786000000000, "deployment": {"id": latest_separate_deployment["uid"],
+                                                        "url": latest_separate_deployment["url"]},
+            "redirect": None,
+        })
         assign_env = dict(env, ONLY_FOLDER="wonderpath", ASSIGN_PROJECT_NAME="wonderpath-quest")
         deployment_count = len(STATE["deployments"])
         promotion_count = len(STATE["promotions"])
@@ -306,9 +327,11 @@ def main():
         assert len(STATE["promotions"]) == promotion_count + 1
         assert "project domain record: project=prj_wonderpath-quest name=wonderpath-quest.vercel.app verified=True" in ra.stdout, ra.stdout
         assert "last promotion alias status: alias=wonderpath-quest.vercel.app status=completed id=promote_alias_1" in ra.stdout, ra.stdout
-        assert "deployment alias record: alias=wonderpath-quest.vercel.app uid=alias_1 redirect=None" in ra.stdout, ra.stdout
-        assert "global alias record: uid=alias_1 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
-        assert "alias detail lookup: uid=alias_1 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
+        assert "refreshing existing alias wonderpath-quest.vercel.app (uid=stale_alias" in ra.stdout, ra.stdout
+        assert "deployment alias record: alias=wonderpath-quest.vercel.app uid=alias_2 redirect=None" in ra.stdout, ra.stdout
+        assert "global alias record: uid=alias_2 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
+        assert "alias detail lookup: uid=alias_2 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
+        assert len(STATE["aliases_deleted"]) == 1 and STATE["aliases_deleted"][0]["uid"] == "stale_alias"
         assert len(STATE["deployments"]) == deployment_count
         assigned_alias = STATE["aliases_assigned"][-1]
         assert assigned_alias["alias"] == "wonderpath-quest.vercel.app"

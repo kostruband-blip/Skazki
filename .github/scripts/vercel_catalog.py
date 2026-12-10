@@ -188,6 +188,9 @@ class Vercel:
     def get_alias(self, domain, project_id):
         return self.call("GET", "/v4/aliases/%s" % urllib.parse.quote(domain, safe=""), projectId=project_id)
 
+    def delete_alias(self, alias_id):
+        return self.call("DELETE", "/v2/aliases/%s" % urllib.parse.quote(alias_id, safe=""))
+
     def add_domain(self, project_id, domain):
         return self.call("POST", "/v10/projects/%s/domains" % urllib.parse.quote(project_id), {"name": domain})
 
@@ -516,6 +519,50 @@ def create_separate_project(v, folder, project_name, repo, repo_id, sha):
     return "https://" + requested_domain
 
 
+def refresh_deployment_alias(v, project, deployment_id, domain):
+    """Recreate only this project's alias after validating ownership, refreshing stale routing state."""
+    project_id = project["id"]
+    try:
+        existing = v.get_alias(domain, project_id)
+    except ApiError as e:
+        if e.status == 404:
+            existing = None
+        else:
+            raise
+
+    if existing:
+        existing_project = existing.get("projectId")
+        existing_deployment = existing.get("deploymentId")
+        if existing_project not in (None, project_id):
+            raise SystemExit("Alias %s belongs to another project; refusing to delete it." % domain)
+        if existing_project is None and existing_deployment not in (None, deployment_id):
+            raise SystemExit("Alias %s is mapped to a different deployment with no project owner; refusing to delete it." % domain)
+        alias_id = existing.get("uid")
+        if not alias_id:
+            raise SystemExit("Vercel returned no alias ID for %s; refusing to delete it." % domain)
+        log("::notice::refreshing existing alias %s (uid=%s deployment=%s)." %
+            (domain, alias_id, existing_deployment))
+        try:
+            v.delete_alias(alias_id)
+        except ApiError as e:
+            if e.status != 404:
+                raise SystemExit("Could not clear stale alias %s: %s" % (domain, e)) from e
+        if domain not in v.domains(project_id):
+            try:
+                v.add_domain(project_id, domain)
+            except ApiError as e:
+                raise SystemExit("Alias %s was cleared but its project-domain association could not be restored: %s" %
+                                 (domain, e)) from e
+            if domain not in v.domains(project_id):
+                raise SystemExit("Alias %s was cleared but Vercel did not retain the project-domain association." % domain)
+
+    result = v.assign_alias(deployment_id, domain)
+    assigned = result.get("alias")
+    if assigned and assigned != domain:
+        raise SystemExit("Vercel assigned unexpected alias %s instead of %s." % (assigned, domain))
+    return result
+
+
 def wait_for_promotion_alias(v, project_id, domain, timeout=90):
     """Wait until Vercel confirms the production alias is mapped to the promoted deployment."""
     started = time.time()
@@ -583,7 +630,7 @@ def assign_latest_production_alias(v, folder, project_name):
             else:
                 raise SystemExit("Could not promote existing production deployment %s: %s" % (deployment_id, e)) from e
 
-    result = v.assign_alias(deployment_id, domain)
+    result = refresh_deployment_alias(v, project, deployment_id, domain)
     assigned = result.get("alias")
     if assigned and assigned != domain:
         raise SystemExit("Vercel assigned unexpected alias %s instead of %s." % (assigned, domain))
