@@ -29,6 +29,8 @@ Environment:
                          replace its domain with the first vercel_names alias
   PROBE_DOMAIN           optional: check a *.vercel.app alias on the selected published
                          catalog, then release the temporary assignment
+  NEW_PROJECT_NAME       optional: create a separate project for ONLY_FOLDER without
+                         changing that catalog's existing site.json/project
   VERCEL_API / METRIKA_API / POLL_SECONDS / DEPLOY_TIMEOUT   overrides (used by tests)
 
 Exit code 0 = nothing to do or everything published; 1 = an error (details printed).
@@ -403,6 +405,74 @@ def pick_domain(v, project_id, names):
     raise SystemExit("The project has no *.vercel.app domain; check the project in Vercel.")
 
 
+def create_separate_project(v, folder, project_name, repo, repo_id, sha):
+    """Create a distinct project and production deploy without changing the catalog's current project."""
+    if not project_name or slugify(project_name) != project_name:
+        raise SystemExit("NEW_PROJECT_NAME must be a lowercase Vercel project slug, such as wonderpath-quest.")
+    if v.get_project(project_name):
+        raise SystemExit("Vercel project '%s' already exists; refusing to modify an existing project." % project_name)
+
+    try:
+        project = v.create_project(project_name, folder, repo)
+    except ApiError as e:
+        if e.status in (400, 409):
+            raise SystemExit("Could not create new Vercel project '%s': %s" % (project_name, e)) from e
+        raise
+    log("  created separate Vercel project '%s' for %s/" % (project_name, folder))
+
+    requested_domain = project_name + ".vercel.app"
+    project_id = project["id"]
+    current = v.domains(project_id)
+    added = False
+    if requested_domain not in current:
+        try:
+            v.add_domain(project_id, requested_domain)
+            added = True
+            current.append(requested_domain)
+            log("  attached requested project domain %s" % requested_domain)
+        except ApiError as e:
+            if e.status in (400, 409):
+                raise SystemExit("Requested domain %s became unavailable; the new project was created but not deployed." %
+                                 requested_domain) from e
+            raise
+
+    removed = []
+    try:
+        for old in [d for d in current if d and d != requested_domain]:
+            v.remove_domain(project_id, old)
+            removed.append(old)
+            log("  removed temporary/default project alias %s" % old)
+    except ApiError as e:
+        rollback_failures = []
+        for old in reversed(removed):
+            try:
+                v.add_domain(project_id, old)
+            except ApiError:
+                rollback_failures.append(old)
+        if added:
+            try:
+                v.remove_domain(project_id, requested_domain)
+            except ApiError:
+                rollback_failures.append(requested_domain)
+        detail = " Rollback could not restore: %s." % ", ".join(rollback_failures) if rollback_failures else ""
+        raise SystemExit("Could not set the new project's requested domain; tried to restore its initial aliases.%s" % detail) from e
+
+    remaining = v.domains(project_id)
+    if remaining != [requested_domain]:
+        raise SystemExit("New project domain verification failed; project domains are: %s" % ", ".join(remaining))
+
+    dep = v.deploy(project, repo_id, sha)
+    log("  started production deployment %s" % (dep.get("id") or dep.get("uid")))
+    wait_ready(v, dep)
+    try:
+        v.patch_project(project_id, {"commandForIgnoringBuildStep": IGNORE_BUILD})
+        log("  builds will be skipped when a commit does not touch %s/" % folder)
+    except ApiError as e:
+        log("  ::warning::could not set the ignored build step: %s" % e)
+    log("  DONE: new project %s -> https://%s" % (project_name, requested_domain))
+    return "https://" + requested_domain
+
+
 def create_metrika(token, title, domain):
     data = request("POST", METRIKA_API + "/management/v1/counters", token,
                    {"counter": {"name": title, "site2": {"site": domain}}}, auth="OAuth")
@@ -473,6 +543,34 @@ def main():
         return check_secrets()
     token = os.environ.get("VERCEL_TOKEN", "").strip()
     only_folder = os.environ.get("ONLY_FOLDER", "").strip()
+    new_project_name = os.environ.get("NEW_PROJECT_NAME", "").strip()
+    if new_project_name:
+        if not only_folder:
+            raise SystemExit("ONLY_FOLDER must select a source folder when NEW_PROJECT_NAME is used.")
+        existing = find_published_catalog(only_folder)
+        if not existing:
+            raise SystemExit("Source folder '%s' is not a published catalog; refusing to create a separate project." % only_folder)
+        if not token:
+            log("::error::Secret VERCEL_TOKEN is missing. Add it in Settings -> Secrets and variables -> Actions.")
+            return 1
+        repo = os.environ.get("GITHUB_REPOSITORY", "")
+        repo_id = os.environ.get("GITHUB_REPOSITORY_ID", "")
+        sha = os.environ.get("GITHUB_SHA", "")
+        if not (repo and repo_id and sha):
+            log("::error::GITHUB_REPOSITORY, GITHUB_REPOSITORY_ID and GITHUB_SHA must be set (run inside GitHub Actions).")
+            return 1
+        v = Vercel(token, os.environ.get("VERCEL_TEAM_ID", "").strip())
+        v.resolve_scope(known_projects())
+        url = create_separate_project(v, only_folder, new_project_name, repo, repo_id, sha)
+        write_output("new_project_url", url)
+        write_output("published", "")
+        step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if step_summary:
+            with open(step_summary, "a", encoding="utf-8") as f:
+                f.write("## Separate Vercel project created\n\n| Project | Source folder | URL |\n|---|---|---|\n| %s | %s | %s |\n" %
+                        (new_project_name, only_folder, url))
+        return 0
+
     catalogs = find_catalogs(only_folder)
     if not catalogs and only_folder:
         existing = find_published_catalog(only_folder)

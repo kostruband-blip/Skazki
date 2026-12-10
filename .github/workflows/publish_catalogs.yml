@@ -23,6 +23,10 @@ on:
         description: 'Check availability of a Vercel alias without keeping it attached'
         required: false
         default: ''
+      new_project:
+        description: 'Create a separate Vercel project from the selected folder without replacing its current project'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -54,6 +58,7 @@ jobs:
           GITHUB_REPOSITORY_ID: ${{ github.repository_id }}
           ONLY_FOLDER: ${{ github.event.inputs.folder || '' }}
           PROBE_DOMAIN: ${{ github.event.inputs.probe_domain || '' }}
+          NEW_PROJECT_NAME: ${{ github.event.inputs.new_project || '' }}
           CHECK_ONLY: ${{ github.event.inputs.check || 'false' }}
         run: |
           export GITHUB_SHA="$(git rev-parse HEAD)"
@@ -90,6 +95,36 @@ jobs:
               exit 1
             fi
           done
+
+      - name: Verify new Vercel project URL
+        if: steps.publish.outputs.new_project_url != ''
+        env:
+          NEW_PROJECT_URL: ${{ steps.publish.outputs.new_project_url }}
+        run: |
+          url="$NEW_PROJECT_URL"
+          echo "Checking new project URL $url"
+          ok=0
+          last_status=000
+          last_curl_rc=0
+          for attempt in $(seq 1 24); do
+            if status="$(curl --silent --show-error --location --max-time 10 --output /tmp/new-vercel-url-check.body --write-out '%{http_code}' "$url" 2>/tmp/new-vercel-url-check.err)"; then
+              last_curl_rc=0
+            else
+              last_curl_rc=$?
+            fi
+            last_status="$status"
+            if [ "$last_curl_rc" -eq 0 ] && [[ "$last_status" =~ ^2[0-9][0-9]$ ]]; then
+              echo "Verified $url returns HTTP $last_status"
+              ok=1
+              break
+            fi
+            echo "Attempt $attempt: HTTP $last_status, curl exit $last_curl_rc; retrying shortly"
+            sleep 5
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "::error::New Vercel project URL check failed: $url (last HTTP status $last_status; curl exit $last_curl_rc)"
+            exit 1
+          fi
 
       - name: Validate and rebuild published catalogs
         if: steps.publish.outputs.published != ''
