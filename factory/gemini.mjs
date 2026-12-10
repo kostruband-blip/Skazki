@@ -83,7 +83,7 @@ function extractJson(text) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function callModel(cell, prompt, opts) {
-  const { fetchImpl, json, temperature } = opts;
+  const { fetchImpl, json, temperature, timeoutMs = 60000 } = opts;
   const config = json
     ? { responseMimeType: 'application/json', temperature, maxOutputTokens: 16384 }
     : { temperature, maxOutputTokens: 16384 };
@@ -91,7 +91,7 @@ async function callModel(cell, prompt, opts) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cell.key },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: config }),
-    signal: AbortSignal.timeout(60000)
+    signal: AbortSignal.timeout(timeoutMs)
   });
   let body = null;
   try { body = await res.json(); } catch { body = null; }
@@ -111,7 +111,8 @@ export async function ask(prompt, opts = {}) {
   const {
     env = process.env, json = true, temperature = 0.85,
     fetchImpl = fetch, sleepImpl = sleep, now = () => Date.now(),
-    pauses = new Map(), deadline = now() + 240000, log = () => {}
+    pauses = new Map(), deadline = now() + 600000, log = () => {},
+    timeoutMs = json ? 90000 : 180000
   } = opts;
   const keys = keysFromEnv(env);
   if (!keys.length) throw new Error('нет ключей Gemini: задайте GEMINI_API_KEY (и опционально GEMINI_KEY_2/3) в секретах');
@@ -130,9 +131,9 @@ export async function ask(prompt, opts = {}) {
     lastAt = now();
     let status, body;
     try {
-      ({ status, body } = await callModel(cell, prompt, { fetchImpl, json, temperature }));
+      ({ status, body } = await callModel(cell, prompt, { fetchImpl, json, temperature, timeoutMs: Math.max(10000, Math.min(timeoutMs, deadline - now())) }));
     } catch (e) {
-      pauses.set(cell.id, { until: now() + 60000, reason: 'network' });
+      pauses.set(cell.id, { until: now() + 5000, reason: 'network' });
       reasons.push(`${cell.id} → сеть: ${e.message}`);
       continue;
     }

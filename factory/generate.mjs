@@ -96,7 +96,7 @@ function contentPrompt(engine, topic, age) {
 function svgPrompt(styleGuide, scene) {
   return `Нарисуй одну SVG-иллюстрацию в стиле: ${styleGuide}
 Сцена: ${scene}.
-Требования: чистый SVG, viewBox="0 0 400 300", только геометрические фигуры (path/circle/rect/ellipse), минимум 5 примитивов, размер до 20 КБ, без <text>, без <script>, без внешних картинок и ссылок, без градиентов, крупные выразительные глаза у персонажей. Верни ТОЛЬКО один SVG-документ: открывающий тег <svg ...> и обязательно закрывающий </svg>, без пояснений и без markdown.`;
+Требования: чистый SVG, viewBox="0 0 400 300", только геометрические фигуры (path/circle/rect/ellipse), минимум 5 примитивов, размер до 20 КБ, без <text>, без <script>, без внешних картинок и ссылок, без градиентов, крупные выразительные глаза у персонажей. Верни ТОЛЬКО один SVG-документ: открывающий тег <svg ...> и обязательно закрывающий </svg>, без пояснений и без markdown. Код компактный: без отступов, до 60 примитивов, до 4000 символов.`;
 }
 
 function engineImages(engine, content) {
@@ -179,6 +179,7 @@ async function generateSvgs(dir, slug, style, content, engine, deps) {
     for (let attempt = 1; attempt <= 2 && !ok; attempt++) {
       let prompt = svgPrompt(style.styleGuide || 'плоская детская векторная графика', job.scene);
       if (attempt > 1) {
+        if (/сеть|недоступны|timeout/i.test(lastErr)) await new Promise((r) => setTimeout(r, 8000));
         prompt += `\n\nПредыдущий ответ не прошёл проверку (${lastErr}). Верни строго один SVG-документ с закрывающим тегом </svg>, без пояснений.`;
       }
       const raw = await askTextImpl(prompt, { env: deps.env });
