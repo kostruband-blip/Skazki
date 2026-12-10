@@ -82,6 +82,11 @@ class Fake(BaseHTTPRequestHandler):
             items = [d for d in STATE["deployments"]
                      if d.get("projectId") == project_id and d.get("target") == target]
             return self.send(200, {"deployments": items, "pagination": {}})
+        if len(parts) == 5 and parts[:2] == ["v1", "projects"] and parts[3:] == ["promote", "aliases"]:
+            return self.send(200, {
+                "aliases": [{"alias": "wonderpath-quest.vercel.app", "id": "promote_alias_1", "status": "completed"}],
+                "pagination": {},
+            })
         if len(parts) == 4 and parts[:2] == ["v2", "deployments"] and parts[3] == "aliases":
             dep_id = parts[2]
             aliases = [{"alias": a["alias"], "uid": a["uid"], "redirect": a["redirect"]}
@@ -275,6 +280,7 @@ def main():
                             capture_output=True, text=True, timeout=60)
         assert ra.returncode == 0 and "assigned wonderpath-quest.vercel.app" in ra.stdout, ra.stdout + ra.stderr
         assert "project domain record: project=prj_wonderpath-quest name=wonderpath-quest.vercel.app verified=True" in ra.stdout, ra.stdout
+        assert "last promotion alias status: alias=wonderpath-quest.vercel.app status=completed id=promote_alias_1" in ra.stdout, ra.stdout
         assert "deployment alias record: alias=wonderpath-quest.vercel.app uid=alias_1 redirect=None" in ra.stdout, ra.stdout
         assert "global alias record: uid=alias_1 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
         assert len(STATE["deployments"]) == deployment_count

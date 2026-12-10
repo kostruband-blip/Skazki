@@ -177,6 +177,10 @@ class Vercel:
         return self.call("GET", "/v9/projects/%s/domains/%s" % (
             urllib.parse.quote(project_id, safe=""), urllib.parse.quote(domain, safe="")))
 
+    def promotion_aliases(self, project_id):
+        return self.call("GET", "/v1/projects/%s/promote/aliases" % urllib.parse.quote(project_id, safe=""),
+                         limit="20")
+
     def add_domain(self, project_id, domain):
         return self.call("POST", "/v10/projects/%s/domains" % urllib.parse.quote(project_id), {"name": domain})
 
@@ -545,6 +549,17 @@ def assign_latest_production_alias(v, folder, project_name):
              domain_info.get("customEnvironmentId"), checks))
     except ApiError as e:
         log("::warning::could not read the project domain record: %s" % e)
+
+    try:
+        promotion_aliases = v.promotion_aliases(project["id"]).get("aliases", [])
+        matches = [a for a in promotion_aliases if a.get("alias") == domain]
+        if matches:
+            log("::notice::last promotion alias status: alias=%s status=%s id=%s" %
+                (domain, matches[-1].get("status"), matches[-1].get("id")))
+        else:
+            log("::notice::no promotion alias record for %s." % domain)
+    except ApiError as e:
+        log("::warning::could not read promotion alias status: %s" % e)
 
     try:
         deployment_aliases = v.deployment_aliases(deployment_id).get("aliases", [])
