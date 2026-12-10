@@ -244,10 +244,38 @@ def main():
         assert "Bearer vtok" in STATE["auth"]
         assert all("teamId=team_1" in u for u in STATE["writes"]), STATE["writes"]
 
-        # second run is a no-op unless a published folder is explicitly selected
+        # A normal second run is a no-op unless a published folder is explicitly selected.
         r2 = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=env,
                             capture_output=True, text=True, timeout=60)
         assert r2.returncode == 0 and "No new catalogs" in r2.stdout, r2.stdout
+
+        # Updating site_url, vercel_names, and vercel_project for a published folder is still a no-op.
+        wonderpath_site = os.path.join(tmp, "wonderpath", "site.json")
+        original_wonderpath = json.load(open(wonderpath_site, encoding="utf-8"))
+        revised_wonderpath = dict(
+            original_wonderpath,
+            site_url="https://wonderpath-quest.vercel.app",
+            vercel_names=["wonderpath-quest"],
+            vercel_project="wonderpath-quest",
+        )
+        with open(wonderpath_site, "w", encoding="utf-8") as f:
+            json.dump(revised_wonderpath, f)
+        projects_before_config_update = len(STATE["projects"])
+        deployments_before_config_update = len(STATE["deployment_requests"])
+        writes_before_config_update = list(STATE["writes"])
+        config_update_run = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=env,
+                                           capture_output=True, text=True, timeout=60)
+        assert (
+            config_update_run.returncode == 0
+            and "already published as Vercel project 'wonderpath-quest'" in config_update_run.stdout
+        ), config_update_run.stdout
+        assert "No new catalogs to publish." in config_update_run.stdout, config_update_run.stdout
+        assert len(STATE["projects"]) == projects_before_config_update
+        assert len(STATE["deployment_requests"]) == deployments_before_config_update
+        assert STATE["writes"] == writes_before_config_update
+        assert json.load(open(wonderpath_site, encoding="utf-8")) == revised_wonderpath
+        with open(wonderpath_site, "w", encoding="utf-8") as f:
+            json.dump(original_wonderpath, f)
 
         # A probe temporarily attaches a free alias, releases it, and preserves existing domains.
         probe_env = dict(env, ONLY_FOLDER="wonderpath", PROBE_DOMAIN="wonderpath-quest")

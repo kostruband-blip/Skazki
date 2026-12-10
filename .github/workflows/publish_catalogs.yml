@@ -118,6 +118,7 @@ jobs:
           last_status=000
           last_curl_rc=0
           last_vercel_error=""
+          last_metrika_marker="not-required"
           for attempt in $(seq 1 24); do
             : > /tmp/new-vercel-url-check.headers
             if status="$(curl --disable --silent --show-error --max-time 10 --dump-header /tmp/new-vercel-url-check.headers --output /tmp/new-vercel-url-check.body --write-out '%{http_code}' "$url" 2>/tmp/new-vercel-url-check.err)"; then
@@ -128,7 +129,16 @@ jobs:
             last_status="$status"
             last_vercel_error="$(awk 'tolower($1) == "x-vercel-error:" { sub(/\r$/, "", $2); value=$2 } END { print value }' /tmp/new-vercel-url-check.headers)"
             if [ "$last_curl_rc" -eq 0 ] && [ "$last_status" = "200" ] && [ -z "$last_vercel_error" ]; then
-              echo "Verified $url returns HTTP 200 without x-vercel-error (redirects are not followed)"
+              if [ "$url" = "https://wonderpath-quest.vercel.app" ]; then
+                if ! grep -Fq 'mc.yandex' /tmp/new-vercel-url-check.body; then
+                  last_metrika_marker="missing"
+                  echo "Attempt $attempt: HTTP 200 without x-vercel-error, but HTML has no mc.yandex marker; retrying shortly"
+                  sleep 5
+                  continue
+                fi
+                last_metrika_marker="present"
+              fi
+              echo "Verified $url returns HTTP 200 without x-vercel-error (redirects are not followed; Metrika marker: $last_metrika_marker)"
               ok=1
               break
             fi
@@ -137,7 +147,7 @@ jobs:
           done
           if [ "$ok" -ne 1 ]; then
             body_b64="$(head -c 512 /tmp/new-vercel-url-check.body | base64 -w0)"
-            echo "::error::New Vercel project URL check failed: $url (last HTTP status $last_status; curl exit $last_curl_rc; x-vercel-error=${last_vercel_error:-none}; response-body-base64=${body_b64:-empty})"
+            echo "::error::New Vercel project URL check failed: $url (last HTTP status $last_status; curl exit $last_curl_rc; x-vercel-error=${last_vercel_error:-none}; Metrika marker=$last_metrika_marker; response-body-base64=${body_b64:-empty})"
             exit 1
           fi
 
