@@ -27,6 +27,14 @@ on:
         description: 'Create a separate Vercel project from the selected folder without replacing its current project'
         required: false
         default: ''
+      assign_project:
+        description: 'Assign the latest ready production deployment of this project to its .vercel.app alias'
+        required: false
+        default: ''
+      verify_url:
+        description: 'Smoke-check an existing HTTPS *.vercel.app URL without changing Vercel settings'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -59,6 +67,8 @@ jobs:
           ONLY_FOLDER: ${{ github.event.inputs.folder || '' }}
           PROBE_DOMAIN: ${{ github.event.inputs.probe_domain || '' }}
           NEW_PROJECT_NAME: ${{ github.event.inputs.new_project || '' }}
+          ASSIGN_PROJECT_NAME: ${{ github.event.inputs.assign_project || '' }}
+          VERIFY_URL: ${{ github.event.inputs.verify_url || '' }}
           CHECK_ONLY: ${{ github.event.inputs.check || 'false' }}
         run: |
           export GITHUB_SHA="$(git rev-parse HEAD)"

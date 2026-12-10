@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +22,8 @@ STATE = {
     "global_domains": {"busy.vercel.app", "pets.vercel.app", "wonderpath-app.vercel.app", "blocked-old.vercel.app", "taken.vercel.app"},  # taken by other accounts
     "domains": {"prj_wonderpath": ["wonderpath-app.vercel.app"], "prj_blocked": ["blocked-old.vercel.app"]},
     "deploy_polls": 0,
+    "deployments": [],
+    "aliases_assigned": [],
     "patched": [],
     "metrika": [],
     "auth": set(),
@@ -63,6 +66,13 @@ class Fake(BaseHTTPRequestHandler):
             return self.send(200, p) if p else self.send(404, {"error": {"code": "not_found"}})
         if parts[:2] == ["v9", "projects"] and parts[3:] == ["domains"]:
             return self.send(200, {"domains": [{"name": d} for d in STATE["domains"].get(parts[2], [])]})
+        if parts == ["v7", "deployments"]:
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            project_id = query.get("projectId", [""])[0]
+            target = query.get("target", [""])[0]
+            items = [d for d in STATE["deployments"]
+                     if d.get("projectId") == project_id and d.get("target") == target]
+            return self.send(200, {"deployments": items, "pagination": {}})
         if parts[:2] == ["v13", "deployments"]:
             STATE["deploy_polls"] += 1
             return self.send(200, {"id": parts[2], "readyState": "READY" if STATE["deploy_polls"] > 1 else "BUILDING"})
@@ -89,7 +99,19 @@ class Fake(BaseHTTPRequestHandler):
         if path == "/v13/deployments":
             assert "skipAutoDetectionConfirmation=1" in self.path
             assert b["target"] == "production" and b["gitSource"]["repoId"] == 42 and b["gitSource"]["sha"] == "abc"
-            return self.send(200, {"id": "dpl_1", "readyState": "QUEUED"})
+            dep_id = "dpl_%d" % (len(STATE["deployments"]) + 1)
+            STATE["deployments"].append({
+                "uid": dep_id, "id": dep_id, "projectId": b["project"], "target": "production",
+                "readyState": "READY", "readySubstate": "PROMOTED", "createdAt": len(STATE["deployments"]) + 1,
+                "url": dep_id + ".vercel.app",
+            })
+            return self.send(200, {"id": dep_id, "readyState": "QUEUED"})
+        if path.startswith("/v2/deployments/") and path.endswith("/aliases"):
+            dep_id = path.split("/")[3]
+            if dep_id not in [d["uid"] for d in STATE["deployments"]]:
+                return self.send(404, {})
+            STATE["aliases_assigned"].append({"deployment": dep_id, "alias": b["alias"]})
+            return self.send(200, {"alias": b["alias"], "uid": "alias_%d" % len(STATE["aliases_assigned"])})
         if path.startswith("/v10/projects/") and path.endswith("/domains"):
             pid = path.split("/")[3]
             if b["name"] in STATE["global_domains"]:
@@ -214,6 +236,29 @@ def main():
         assert rr.returncode == 0 and "reusing the separate Vercel project" in rr.stdout, rr.stdout + rr.stderr
         assert len(STATE["projects"]) == project_count
         assert STATE["domains"]["prj_wonderpath-quest"] == ["wonderpath-quest.vercel.app"]
+
+        # Alias assignment can target the latest ready production deployment without a new deployment.
+        assign_env = dict(env, ONLY_FOLDER="wonderpath", ASSIGN_PROJECT_NAME="wonderpath-quest")
+        deployment_count = len(STATE["deployments"])
+        ra = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=assign_env,
+                            capture_output=True, text=True, timeout=60)
+        assert ra.returncode == 0 and "assigned wonderpath-quest.vercel.app" in ra.stdout, ra.stdout + ra.stderr
+        assert len(STATE["deployments"]) == deployment_count
+        assert STATE["aliases_assigned"][-1]["alias"] == "wonderpath-quest.vercel.app"
+        assert STATE["domains"]["prj_wonderpath"] == ["wonderpath-app.vercel.app"], STATE["domains"]
+
+        # URL-only checks don't touch Vercel or deployment state.
+        writes_before = len(STATE["writes"])
+        verify_env = dict(env, VERIFY_URL="https://wonderpath-quest.vercel.app")
+        rv = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=verify_env,
+                            capture_output=True, text=True, timeout=60)
+        assert rv.returncode == 0 and "HTTP verification requested" in rv.stdout, rv.stdout + rv.stderr
+        assert len(STATE["writes"]) == writes_before
+        assert "new_project_url=https://wonderpath-quest.vercel.app" in open(out_file).read()
+        invalid_verify_env = dict(env, VERIFY_URL="https://example.com")
+        rbad = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=invalid_verify_env,
+                              capture_output=True, text=True, timeout=60)
+        assert rbad.returncode == 1 and "must be the HTTPS origin" in (rbad.stdout + rbad.stderr)
 
         # A project name owned by a different source folder is never modified.
         wrong_root_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="blocked")
