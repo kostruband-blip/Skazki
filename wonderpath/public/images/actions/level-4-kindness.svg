@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="32" y1="28" x2="474" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#F2EDFF"/><stop offset="1" stop-color="#FFF1D1"/></linearGradient>
+    <radialGradient id="light" cx="0" cy="0" r="1" gradientTransform="matrix(0 205 -205 0 255 235)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7D8"/><stop offset="1" stop-color="#F5DBAD" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cape" x1="151" y1="275" x2="299" y2="445" gradientUnits="userSpaceOnUse"><stop stop-color="#A893E6"/><stop offset="1" stop-color="#7565B7"/></linearGradient>
+    <linearGradient id="flower" x1="384" y1="250" x2="426" y2="319" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF2A1"/><stop offset="1" stop-color="#E7A84C"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="44" fill="url(#bg)"/>
+  <circle cx="255" cy="230" r="212" fill="url(#light)"/>
+  <g fill="#D9B45F"><path d="m90 112 7 17 18 2-14 11 4 18-15-10-15 10 4-18-14-11 18-2 7-17ZM422 126l5 12 13 2-10 8 3 13-11-7-11 7 3-13-10-8 13-2 5-12Z"/><circle cx="150" cy="185" r="4"/><circle cx="360" cy="184" r="4"/></g>
+  <ellipse cx="254" cy="444" rx="157" ry="20" fill="#7A6549" fill-opacity=".16"/>
+  <!-- child adventurer -->
+  <path d="M150 332c-31 25-47 57-51 100h227c-4-52-20-84-53-104l-123 4Z" fill="url(#cape)" stroke="#65548F" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M187 309c-10 22-12 42-8 66l75 0c5-25 1-49-11-70l-56 4Z" fill="#77A98D" stroke="#557B68" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="211" cy="213" r="65" fill="#F2C7A2" stroke="#8A5B43" stroke-width="8"/>
+  <path d="M147 207c-8-46 17-83 59-87 46-5 76 26 73 75-12-9-20-22-22-38-14 20-43 30-83 25-7 11-15 19-27 25Z" fill="#744B39" stroke="#55392E" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="190" cy="221" r="5" fill="#48372F"/><circle cx="232" cy="221" r="5" fill="#48372F"/>
+  <path d="M196 245c10 10 21 10 31 0" stroke="#A75D56" stroke-width="6" stroke-linecap="round"/>
+  <!-- hand over heart -->
+  <path d="M190 326c-26-17-32-39-19-51 12-10 25-2 32 7 7-9 20-17 32-7 14 12 7 34-19 51l-13 9-13-9Z" fill="#F5D781" stroke="#B8873E" stroke-width="6" stroke-linejoin="round"/>
+  <!-- open hand offering a flower -->
+  <path d="M273 328c34-21 64-33 90-34 15-1 22 10 15 20-19 13-41 22-66 27l-22 18" fill="#F2C7A2" stroke="#9D694F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M378 316v-47" stroke="#6E9A66" stroke-width="7" stroke-linecap="round"/>
+  <g fill="url(#flower)" stroke="#C78F48" stroke-width="4"><ellipse cx="378" cy="253" rx="12" ry="20"/><ellipse cx="360" cy="266" rx="12" ry="20" transform="rotate(-58 360 266)"/><ellipse cx="396" cy="266" rx="12" ry="20" transform="rotate(58 396 266)"/><ellipse cx="367" cy="282" rx="12" ry="20" transform="rotate(-28 367 282)"/><ellipse cx="389" cy="282" rx="12" ry="20" transform="rotate(28 389 282)"/></g>
+  <circle cx="378" cy="270" r="9" fill="#EAA94D"/>
+  <!-- grateful friends -->
+  <g transform="translate(365 340)"><circle cx="34" cy="28" r="30" fill="#F7D965" stroke="#B98B38" stroke-width="7"/><path d="M10 10 0-5M55 10 66-5" stroke="#B98B38" stroke-width="6" stroke-linecap="round"/><circle cx="25" cy="28" r="4" fill="#59463A"/><circle cx="43" cy="28" r="4" fill="#59463A"/><path d="M25 40c6 7 13 7 19 0" stroke="#A85F52" stroke-width="4" stroke-linecap="round"/></g>
+  <g transform="translate(68 355)"><ellipse cx="44" cy="49" rx="36" ry="42" fill="#E8F0E8" stroke="#7D8E77" stroke-width="7"/><path d="M16 27 3 2l28 13M72 27 86 2 58 15" fill="#F2E5C4" stroke="#7D8E77" stroke-width="6" stroke-linejoin="round"/><circle cx="34" cy="48" r="4" fill="#493E37"/><circle cx="54" cy="48" r="4" fill="#493E37"/><path d="M37 61c5 5 10 5 15 0" stroke="#A87555" stroke-width="4" stroke-linecap="round"/></g>
+  <path d="m318 150 6 13 14 2-11 9 3 14-12-8-12 8 3-14-11-9 14-2 6-13Z" fill="#DDBB62"/>
+</svg>

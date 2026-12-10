@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="30" y1="10" x2="470" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#E9F2E6"/><stop offset="1" stop-color="#F8E9C9"/></linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 190 -190 0 260 220)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF6D5"/><stop offset="1" stop-color="#E7EBD5" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cloak" x1="185" y1="292" x2="310" y2="425" gradientUnits="userSpaceOnUse"><stop stop-color="#A990E3"/><stop offset="1" stop-color="#7160B1"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="44" fill="url(#bg)"/>
+  <circle cx="259" cy="223" r="205" fill="url(#glow)"/>
+  <path d="M0 405c88-38 151-33 232 0 75-32 164-43 280-1v108H0V405Z" fill="#88A77E"/>
+  <path d="M41 139c72-98 128-97 201-18M471 123c-49-67-87-79-130-46" stroke="#68815D" stroke-width="18" stroke-linecap="round"/>
+  <g fill="#D4B45F"><circle cx="81" cy="167" r="6"/><circle cx="427" cy="186" r="5"/><path d="m107 93 6 14 15 2-11 9 3 15-13-8-13 8 3-15-11-9 15-2 6-14ZM389 93l5 11 12 2-9 7 3 12-11-6-10 6 2-12-9-7 12-2 5-11Z"/></g>
+  <!-- kind owl keeper -->
+  <ellipse cx="365" cy="244" rx="73" ry="88" fill="#C89962" stroke="#815A42" stroke-width="10"/>
+  <path d="M302 192 287 143l50 27M428 192l17-49-51 27" fill="#D4AA71" stroke="#815A42" stroke-width="9" stroke-linejoin="round"/>
+  <ellipse cx="341" cy="238" rx="29" ry="35" fill="#FFF5DD"/><ellipse cx="390" cy="238" rx="29" ry="35" fill="#FFF5DD"/>
+  <circle cx="346" cy="241" r="8" fill="#493A32"/><circle cx="385" cy="241" r="8" fill="#493A32"/>
+  <path d="m365 257 12 12-12 11-12-11 12-12Z" fill="#D88B55"/>
+  <path d="M325 329c25 18 56 18 81 0" stroke="#815A42" stroke-width="8" stroke-linecap="round"/>
+  <!-- child sits and listens -->
+  <path d="M115 355c22-56 58-81 105-81 43 0 76 25 98 76l-28 83H110l5-78Z" fill="url(#cloak)" stroke="#665493" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M172 337c4 32 0 58-12 80h83c-8-27-10-54-4-80h-67Z" fill="#77A98B" stroke="#557A68" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="205" cy="212" r="63" fill="#F2C7A2" stroke="#8A5B43" stroke-width="8"/>
+  <path d="M144 205c-8-45 16-81 57-85 45-4 74 25 72 74-14-4-28-16-35-31-17 20-46 30-82 28-3 5-7 10-12 14Z" fill="#744B39" stroke="#55392E" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="184" cy="220" r="5" fill="#48372F"/><circle cx="226" cy="220" r="5" fill="#48372F"/>
+  <path d="M190 244c10 10 20 10 30 0" stroke="#A75D56" stroke-width="6" stroke-linecap="round"/>
+  <!-- listening ear and offered help -->
+  <path d="M143 255c-15-4-21 13-12 24 8 9 20 7 25-3" stroke="#8A5B43" stroke-width="6" stroke-linecap="round"/>
+  <path d="M272 324c20-5 39-13 56-24 12-8 24-3 23 7-13 18-30 29-52 36" fill="#F2C7A2" stroke="#9D694F" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- a drooping flower being cared for -->
+  <path d="M390 414v-45" stroke="#638D5B" stroke-width="8" stroke-linecap="round"/>
+  <g fill="#F3D572" stroke="#C0934D" stroke-width="4"><ellipse cx="390" cy="347" rx="12" ry="20"/><ellipse cx="372" cy="360" rx="12" ry="20" transform="rotate(-58 372 360)"/><ellipse cx="408" cy="360" rx="12" ry="20" transform="rotate(58 408 360)"/><ellipse cx="379" cy="376" rx="12" ry="20" transform="rotate(-28 379 376)"/><ellipse cx="401" cy="376" rx="12" ry="20" transform="rotate(28 401 376)"/></g>
+  <circle cx="390" cy="361" r="9" fill="#EAA94D"/>
+  <path d="M383 396c-19-4-22-18-36-16-5 14 4 25 35 26M397 399c19-12 26-7 37-13 7 16-7 26-37 29" fill="#79A974" stroke="#587A52" stroke-width="5" stroke-linejoin="round"/>
+</svg>
