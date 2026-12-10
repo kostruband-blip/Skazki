@@ -63,16 +63,27 @@ jobs:
             url="$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['site_url'])" "$d/site.json")"
             echo "Checking $url"
             ok=0
+            last_status=000
+            last_curl_rc=0
             for attempt in $(seq 1 24); do
-              if curl --fail --silent --show-error --location --max-time 10 --output /dev/null "$url"; then
-                echo "Verified $url returns HTTP success"
+              if status="$(curl --silent --show-error --location --max-time 10 --output /tmp/vercel-url-check.body --write-out '%{http_code}' "$url" 2>/tmp/vercel-url-check.err)"; then
+                last_curl_rc=0
+              else
+                last_curl_rc=$?
+              fi
+              last_status="$status"
+              if [ "$last_curl_rc" -eq 0 ] && [[ "$last_status" =~ ^2[0-9][0-9]$ ]]; then
+                echo "Verified $url returns HTTP $last_status"
                 ok=1
                 break
               fi
-              echo "Attempt $attempt did not reach $url; retrying shortly"
+              echo "Attempt $attempt: HTTP $last_status, curl exit $last_curl_rc; retrying shortly"
               sleep 5
             done
-            [ "$ok" -eq 1 ] || { echo "::error::Published URL did not become available: $url"; exit 1; }
+            if [ "$ok" -ne 1 ]; then
+              echo "::error::Published URL check failed: $url (last HTTP status $last_status; curl exit $last_curl_rc)"
+              exit 1
+            fi
           done
 
       - name: Validate and rebuild published catalogs
