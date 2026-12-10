@@ -33,6 +33,7 @@ jobs:
       - name: Предохранители (квота Vercel, открытые PR фабрики)
         id: fuse
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
         run: |
