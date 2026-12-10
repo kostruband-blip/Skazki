@@ -173,6 +173,10 @@ class Vercel:
         data = self.call("GET", "/v9/projects/%s/domains" % urllib.parse.quote(project_id))
         return [d.get("name", "") for d in data.get("domains", [])]
 
+    def project_domain(self, project_id, domain):
+        return self.call("GET", "/v9/projects/%s/domains/%s" % (
+            urllib.parse.quote(project_id, safe=""), urllib.parse.quote(domain, safe="")))
+
     def add_domain(self, project_id, domain):
         return self.call("POST", "/v10/projects/%s/domains" % urllib.parse.quote(project_id), {"name": domain})
 
@@ -530,6 +534,17 @@ def assign_latest_production_alias(v, folder, project_name):
     log("::notice::assigned %s to ready production deployment %s (%s); aliasUid=%s oldDeployment=%s." %
         (domain, deployment_id, deployment.get("url") or "URL not returned",
          result.get("uid"), result.get("oldDeploymentId") or "none"))
+
+    try:
+        domain_info = v.project_domain(project["id"], domain)
+        checks = ",".join("%s:%s" % (item.get("type"), item.get("reason"))
+                           for item in domain_info.get("verification", [])) or "none"
+        log("::notice::project domain record: project=%s name=%s verified=%s redirect=%s gitBranch=%s customEnvironment=%s verification=%s" %
+            (domain_info.get("projectId"), domain_info.get("name"), domain_info.get("verified"),
+             domain_info.get("redirect"), domain_info.get("gitBranch"),
+             domain_info.get("customEnvironmentId"), checks))
+    except ApiError as e:
+        log("::warning::could not read the project domain record: %s" % e)
 
     try:
         deployment_aliases = v.deployment_aliases(deployment_id).get("aliases", [])

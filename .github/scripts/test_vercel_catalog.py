@@ -64,6 +64,15 @@ class Fake(BaseHTTPRequestHandler):
         if parts[:2] == ["v9", "projects"] and len(parts) == 3:
             p = STATE["projects"].get(parts[2])
             return self.send(200, p) if p else self.send(404, {"error": {"code": "not_found"}})
+        if len(parts) == 5 and parts[:2] == ["v9", "projects"] and parts[3] == "domains":
+            project_id, domain = parts[2], parts[4]
+            if domain not in STATE["domains"].get(project_id, []):
+                return self.send(404, {})
+            return self.send(200, {
+                "projectId": project_id, "name": domain, "apexName": "vercel.app",
+                "verified": True, "verification": [], "redirect": None,
+                "gitBranch": None, "customEnvironmentId": None,
+            })
         if parts[:2] == ["v9", "projects"] and parts[3:] == ["domains"]:
             return self.send(200, {"domains": [{"name": d} for d in STATE["domains"].get(parts[2], [])]})
         if parts == ["v7", "deployments"]:
@@ -265,6 +274,7 @@ def main():
         ra = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=assign_env,
                             capture_output=True, text=True, timeout=60)
         assert ra.returncode == 0 and "assigned wonderpath-quest.vercel.app" in ra.stdout, ra.stdout + ra.stderr
+        assert "project domain record: project=prj_wonderpath-quest name=wonderpath-quest.vercel.app verified=True" in ra.stdout, ra.stdout
         assert "deployment alias record: alias=wonderpath-quest.vercel.app uid=alias_1 redirect=None" in ra.stdout, ra.stdout
         assert "global alias record: uid=alias_1 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
         assert len(STATE["deployments"]) == deployment_count
