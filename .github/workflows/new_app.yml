@@ -89,15 +89,26 @@ jobs:
           set -euo pipefail
           TOPIC=$(jq -r '.line' /tmp/pick.json)
           SLUG=$(jq -r '.slug' /tmp/pick.json)
-          node factory/generate.mjs --topic "$TOPIC" --slug "$SLUG" --skip-qa
+          if ! OUT=$(node factory/generate.mjs --topic "$TOPIC" --slug "$SLUG" --skip-qa 2>&1); then
+            printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 12 | sed 's/^/::error::/'
+            exit 1
+          fi
+          printf '%s\n' "$OUT" | tail -n 6
 
       - name: Зависимости и QA-гейт
         if: steps.fuse.outputs.skip != 'true'
         run: |
           set -euo pipefail
           SLUG=$(jq -r '.slug' /tmp/pick.json)
-          (cd "apps/$SLUG" && npm ci)
-          node factory/qa.mjs --app "apps/$SLUG"
+          if ! OUT=$( (cd "apps/$SLUG" && npm ci) 2>&1 ); then
+            printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 12 | sed 's/^/::error::/'
+            exit 1
+          fi
+          if ! OUT=$(node factory/qa.mjs --app "apps/$SLUG" 2>&1); then
+            printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 15 | sed 's/^/::error::/'
+            exit 1
+          fi
+          printf '%s\n' "$OUT" | tail -n 5
 
       - name: 'Скриншоты (Playwright: главный экран, задание, награда)'
         if: steps.fuse.outputs.skip != 'true'
@@ -105,16 +116,27 @@ jobs:
           set -euo pipefail
           SLUG=$(jq -r '.slug' /tmp/pick.json)
           npm init -y > /dev/null 2>&1 || true
-          npm i playwright --no-audit --no-fund
-          npx playwright install --with-deps chromium
-          node factory/screenshots.mjs --app "apps/$SLUG"
+          if ! OUT=$(npm i playwright --no-audit --no-fund 2>&1); then
+            printf '%s\n' "$OUT" | tail -n 8 | sed 's/^/::error::/'
+            exit 1
+          fi
+          if ! OUT=$(npx playwright install --with-deps chromium 2>&1); then
+            printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 10 | sed 's/^/::error::/'
+            exit 1
+          fi
+          if ! OUT=$(node factory/screenshots.mjs --app "apps/$SLUG" 2>&1); then
+            printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 10 | sed 's/^/::error::/'
+            exit 1
+          fi
+          printf '%s\n' "$OUT" | tail -n 4
 
       - name: Ветка, коммит, PR владельцу (без деплоя)
         if: steps.fuse.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'echo "::error::шаг PR (строка $LINENO): $BASH_COMMAND"' ERR
           SLUG=$(jq -r '.slug' /tmp/pick.json)
           ENGINE=$(jq -r '.engine' /tmp/pick.json)
           AGE=$(jq -r '.age' /tmp/pick.json)
