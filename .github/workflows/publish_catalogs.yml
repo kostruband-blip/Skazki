@@ -129,14 +129,24 @@ jobs:
             last_status="$status"
             last_vercel_error="$(awk 'tolower($1) == "x-vercel-error:" { sub(/\r$/, "", $2); value=$2 } END { print value }' /tmp/new-vercel-url-check.headers)"
             if [ "$last_curl_rc" -eq 0 ] && [ "$last_status" = "200" ] && [ -z "$last_vercel_error" ]; then
-              if [ "$url" = "https://wonderpath-quest.vercel.app" ]; then
-                if ! grep -Fq 'mc.yandex' /tmp/new-vercel-url-check.body; then
-                  last_metrika_marker="missing"
-                  echo "Attempt $attempt: HTTP 200 without x-vercel-error, but HTML has no mc.yandex marker; retrying shortly"
+              if [ "$url" = "https://wonderpath-quest.vercel.app" ] || [ "$url" = "https://little-quest-hero.vercel.app" ]; then
+                if grep -Fq 'https://mc.yandex.ru/metrika/tag.js' /tmp/new-vercel-url-check.body; then
+                  metrika_tag_ok=1
+                else
+                  metrika_tag_ok=0
+                fi
+                if grep -Fq 'k.src=r' /tmp/new-vercel-url-check.body; then
+                  metrika_loader_ok=1
+                else
+                  metrika_loader_ok=0
+                fi
+                if [ "$metrika_tag_ok" -ne 1 ] || [ "$metrika_loader_ok" -ne 1 ]; then
+                  last_metrika_marker="tag.js=$metrika_tag_ok,k.src=r=$metrika_loader_ok"
+                  echo "Attempt $attempt: HTTP 200 without x-vercel-error, but HTML is missing a required Metrika marker ($last_metrika_marker); retrying shortly"
                   sleep 5
                   continue
                 fi
-                last_metrika_marker="present"
+                last_metrika_marker="both-present"
               fi
               echo "Verified $url returns HTTP 200 without x-vercel-error (redirects are not followed; Metrika marker: $last_metrika_marker)"
               ok=1
