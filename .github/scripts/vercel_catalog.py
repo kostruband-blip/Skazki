@@ -406,22 +406,36 @@ def pick_domain(v, project_id, names):
 
 
 def create_separate_project(v, folder, project_name, repo, repo_id, sha):
-    """Create a distinct project and production deploy without changing the catalog's current project."""
+    """Create or redeploy a distinct Next.js project without changing the catalog's current project."""
     if not project_name or slugify(project_name) != project_name:
         raise SystemExit("NEW_PROJECT_NAME must be a lowercase Vercel project slug, such as wonderpath-quest.")
-    if v.get_project(project_name):
-        raise SystemExit("Vercel project '%s' already exists; refusing to modify an existing project." % project_name)
+    project = v.get_project(project_name)
+    if project:
+        if (project.get("rootDirectory") or "") != folder:
+            raise SystemExit("Vercel project '%s' already exists for a different source folder; refusing to modify it." % project_name)
+        log("  reusing the separate Vercel project '%s' for %s/" % (project_name, folder))
+    else:
+        try:
+            project = v.create_project(project_name, folder, repo)
+        except ApiError as e:
+            if e.status in (400, 409):
+                raise SystemExit("Could not create new Vercel project '%s': %s" % (project_name, e)) from e
+            raise
+        log("  created separate Vercel project '%s' for %s/" % (project_name, folder))
 
+    project_id = project["id"]
     try:
-        project = v.create_project(project_name, folder, repo)
+        v.patch_project(project_id, {
+            "framework": "nextjs",
+            "rootDirectory": folder,
+            "buildCommand": "npm run build",
+            "installCommand": "npm ci",
+        })
+        log("  configured the project to build the Next.js app in %s/" % folder)
     except ApiError as e:
-        if e.status in (400, 409):
-            raise SystemExit("Could not create new Vercel project '%s': %s" % (project_name, e)) from e
-        raise
-    log("  created separate Vercel project '%s' for %s/" % (project_name, folder))
+        raise SystemExit("Could not configure the new project for Next.js: %s" % e) from e
 
     requested_domain = project_name + ".vercel.app"
-    project_id = project["id"]
     current = v.domains(project_id)
     added = False
     if requested_domain not in current:
