@@ -181,7 +181,8 @@ jobs:
           VERIFY_URL: ${{ github.event.inputs.verify_url || '' }}
           CHECK_ONLY: ${{ github.event.inputs.check || 'false' }}
         run: |
-          export GITHUB_SHA="$(git rev-parse HEAD)"
+          export GITHUB_SHA="$(git rev-parse --verify 'origin/main^{commit}')"
+          echo "::notice::Using production source SHA $GITHUB_SHA from origin/main (ref main)"
           python .github/scripts/vercel_catalog.py
 
       - name: Verify published Vercel URLs
