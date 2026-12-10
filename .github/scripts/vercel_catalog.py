@@ -6,11 +6,10 @@ A "catalog" is any top-level folder with a site.json file. A catalog that has no
 
   1. creates a Vercel project (Root Directory = the folder, Framework = Other,
      linked to this GitHub repository) under the first free name from the candidate list;
-  2. starts the first production deployment from the current commit and waits for it;
+  2. starts the first production deployment from the selected commit and waits for it;
   3. picks the first free <name>.vercel.app subdomain from the same candidate list;
   4. optionally creates a Yandex Metrika counter (when YANDEX_METRIKA_TOKEN is set);
-  5. writes site_url / vercel_project / metrika_id back into site.json and adds the folder
-     to the root .vercelignore, so the CreatorDirectory project does not publish it.
+  5. writes site_url / vercel_project / metrika_id back into site.json.
 
 The workflow then rebuilds the catalog pages and commits the result; that push makes Vercel
 redeploy the catalog with correct canonical URLs and sitemap.
@@ -170,30 +169,9 @@ class Vercel:
         return self.call("POST", "/v2/deployments/%s/aliases" % urllib.parse.quote(deployment_id, safe=""),
                          {"alias": domain})
 
-    def promote_deployment(self, project_id, deployment_id):
-        return self.call("POST", "/v10/projects/%s/promote/%s" % (
-            urllib.parse.quote(project_id, safe=""), urllib.parse.quote(deployment_id, safe="")))
-
-    def deployment_aliases(self, deployment_id):
-        return self.call("GET", "/v2/deployments/%s/aliases" % urllib.parse.quote(deployment_id, safe=""))
-
     def domains(self, project_id):
         data = self.call("GET", "/v9/projects/%s/domains" % urllib.parse.quote(project_id))
         return [d.get("name", "") for d in data.get("domains", [])]
-
-    def project_domain(self, project_id, domain):
-        return self.call("GET", "/v9/projects/%s/domains/%s" % (
-            urllib.parse.quote(project_id, safe=""), urllib.parse.quote(domain, safe="")))
-
-    def promotion_aliases(self, project_id):
-        return self.call("GET", "/v1/projects/%s/promote/aliases" % urllib.parse.quote(project_id, safe=""),
-                         limit="20")
-
-    def get_alias(self, domain, project_id):
-        return self.call("GET", "/v4/aliases/%s" % urllib.parse.quote(domain, safe=""), projectId=project_id)
-
-    def delete_alias(self, alias_id):
-        return self.call("DELETE", "/v2/aliases/%s" % urllib.parse.quote(alias_id, safe=""))
 
     def add_domain(self, project_id, domain):
         return self.call("POST", "/v10/projects/%s/domains" % urllib.parse.quote(project_id), {"name": domain})
@@ -469,27 +447,30 @@ def create_separate_project(v, folder, project_name, repo, repo_id, sha):
         "outputDirectory": None,
         "commandForIgnoringBuildStep": None,
     }
-    try:
-        patch_response = v.patch_project(project_id, project_settings)
-        if isinstance(patch_response, dict):
-            mismatches = {
-                key: {"expected": expected, "actual": patch_response[key]}
-                for key, expected in project_settings.items()
-                if key in patch_response and patch_response[key] != expected
-            }
-            if mismatches:
-                raise SystemExit("Vercel project settings PATCH response did not match the request: %s" %
-                                 json.dumps(mismatches, ensure_ascii=False, sort_keys=True))
-            omitted = [key for key in project_settings if key not in patch_response]
-            if omitted:
-                log("  ::warning::project settings PATCH response omitted %s; the deployment request will still "
-                    "include the explicit projectSettings" % ", ".join(omitted))
-        else:
-            log("  ::warning::project settings PATCH returned no project object; the deployment request will still "
-                "include the explicit projectSettings")
-        log("  configured the project to build the Next.js app in %s/" % folder)
-    except ApiError as e:
-        raise SystemExit("Could not configure the new project for Next.js: %s" % e) from e
+    if reusing_project:
+        log("  leaving existing project settings unchanged; passing Next.js settings with this deployment")
+    else:
+        try:
+            patch_response = v.patch_project(project_id, project_settings)
+            if isinstance(patch_response, dict):
+                mismatches = {
+                    key: {"expected": expected, "actual": patch_response[key]}
+                    for key, expected in project_settings.items()
+                    if key in patch_response and patch_response[key] != expected
+                }
+                if mismatches:
+                    raise SystemExit("Vercel project settings PATCH response did not match the request: %s" %
+                                     json.dumps(mismatches, ensure_ascii=False, sort_keys=True))
+                omitted = [key for key in project_settings if key not in patch_response]
+                if omitted:
+                    log("  ::warning::project settings PATCH response omitted %s; the deployment request will still "
+                        "include the explicit projectSettings" % ", ".join(omitted))
+            else:
+                log("  ::warning::project settings PATCH returned no project object; the deployment request will still "
+                    "include the explicit projectSettings")
+            log("  configured the new project to build the Next.js app in %s/" % folder)
+        except ApiError as e:
+            raise SystemExit("Could not configure the new project for Next.js: %s" % e) from e
 
     requested_domain = project_name + ".vercel.app"
     current = v.domains(project_id)
@@ -538,89 +519,18 @@ def create_separate_project(v, folder, project_name, repo, repo_id, sha):
             raise SystemExit("New project domain verification failed; project domains are: %s" % ", ".join(remaining))
 
     dep = v.deploy(project, repo_id, sha, project_settings=project_settings)
-    deployment_id = dep.get("id") or dep.get("uid")
-    write_output("new_deployment_id", deployment_id or "")
-    log("  started production deployment %s" % (deployment_id or "ID not returned"))
+    log("  started production deployment %s" % (dep.get("id") or dep.get("uid")))
     wait_ready(v, dep)
-    log("  ignored-build-step is disabled for this Next.js project")
+    if reusing_project:
+        log("  left the existing project's ignored build step unchanged")
+    else:
+        log("  new project's ignored build step is unset")
     log("  DONE: new project %s -> https://%s" % (project_name, requested_domain))
     return "https://" + requested_domain
 
 
-def refresh_deployment_alias(v, project, deployment_id, domain):
-    """Recreate only this project's alias after validating ownership, refreshing stale routing state."""
-    project_id = project["id"]
-    try:
-        existing = v.get_alias(domain, project_id)
-    except ApiError as e:
-        if e.status == 404:
-            existing = None
-        else:
-            raise
-
-    if existing:
-        existing_project = existing.get("projectId")
-        existing_deployment = existing.get("deploymentId")
-        if existing_project not in (None, project_id):
-            raise SystemExit("Alias %s belongs to another project; refusing to delete it." % domain)
-        if existing_project is None and existing_deployment not in (None, deployment_id):
-            raise SystemExit("Alias %s is mapped to a different deployment with no project owner; refusing to delete it." % domain)
-        alias_id = existing.get("uid")
-        if not alias_id:
-            raise SystemExit("Vercel returned no alias ID for %s; refusing to delete it." % domain)
-        log("::notice::refreshing existing alias %s (uid=%s deployment=%s)." %
-            (domain, alias_id, existing_deployment))
-        try:
-            v.delete_alias(alias_id)
-        except ApiError as e:
-            if e.status != 404:
-                raise SystemExit("Could not clear stale alias %s: %s" % (domain, e)) from e
-        if domain not in v.domains(project_id):
-            try:
-                v.add_domain(project_id, domain)
-            except ApiError as e:
-                raise SystemExit("Alias %s was cleared but its project-domain association could not be restored: %s" %
-                                 (domain, e)) from e
-            if domain not in v.domains(project_id):
-                raise SystemExit("Alias %s was cleared but Vercel did not retain the project-domain association." % domain)
-
-    result = v.assign_alias(deployment_id, domain)
-    assigned = result.get("alias")
-    if assigned and assigned != domain:
-        raise SystemExit("Vercel assigned unexpected alias %s instead of %s." % (assigned, domain))
-    return result
-
-
-def wait_for_promotion_alias(v, project_id, domain, timeout=90):
-    """Wait until Vercel confirms the production alias is mapped to the promoted deployment."""
-    started = time.time()
-    last_status = None
-    while True:
-        try:
-            aliases = v.promotion_aliases(project_id).get("aliases", [])
-        except ApiError as e:
-            log("::warning::could not check promotion alias status: %s" % e)
-            return "unknown"
-        matches = [a for a in aliases if a.get("alias") == domain]
-        if not matches:
-            log("::warning::no promotion alias status was returned for %s." % domain)
-            return "missing"
-        status = matches[-1].get("status") or "unknown"
-        if status != last_status:
-            log("::notice::promotion alias status for %s: %s" % (domain, status))
-            last_status = status
-        if status == "completed":
-            return status
-        if status == "failed":
-            raise SystemExit("Vercel failed to map %s during production promotion." % domain)
-        if time.time() - started >= timeout:
-            log("::warning::promotion alias %s remained %s after %d seconds." % (domain, status, timeout))
-            return status
-        time.sleep(3)
-
-
 def assign_latest_production_alias(v, folder, project_name):
-    """Promote the latest ready production deployment and route the project's vercel.app alias."""
+    """Explicitly route a project's vercel.app alias to its latest ready production deployment."""
     if not project_name or slugify(project_name) != project_name:
         raise SystemExit("ASSIGN_PROJECT_NAME must be a lowercase Vercel project slug.")
     project = v.get_project(project_name)
@@ -641,89 +551,27 @@ def assign_latest_production_alias(v, folder, project_name):
     if not deployment_id:
         raise SystemExit("The latest ready deployment did not include an ID; no alias was changed.")
 
-    log("::notice::selected existing deployment %s: target=%s readyState=%s readySubstate=%s createdAt=%s." %
-        (deployment_id, deployment.get("target"), deployment.get("readyState"),
-         deployment.get("readySubstate"), deployment.get("createdAt")))
-    if deployment.get("readySubstate") == "PROMOTED":
-        log("::notice::deployment is already the current production deployment; no promotion request is needed.")
-    else:
-        try:
-            v.promote_deployment(project["id"], deployment_id)
-            log("::notice::requested promotion of existing deployment %s without creating a deployment." % deployment_id)
-            wait_for_promotion_alias(v, project["id"], domain)
-        except ApiError as e:
-            detail = json.dumps(e.body).lower()
-            if e.status == 409 and "current production deployment" in detail:
-                log("::notice::deployment is already current in production; no promotion request is needed.")
-            else:
-                raise SystemExit("Could not promote existing production deployment %s: %s" % (deployment_id, e)) from e
-
-    result = refresh_deployment_alias(v, project, deployment_id, domain)
+    result = v.assign_alias(deployment_id, domain)
     assigned = result.get("alias")
     if assigned and assigned != domain:
         raise SystemExit("Vercel assigned unexpected alias %s instead of %s." % (assigned, domain))
-    log("::notice::assigned %s to ready production deployment %s (%s); aliasUid=%s oldDeployment=%s." %
-        (domain, deployment_id, deployment.get("url") or "URL not returned",
-         result.get("uid"), result.get("oldDeploymentId") or "none"))
-
+    log("::notice::assigned %s to ready production deployment %s (%s)." %
+        (domain, deployment_id, deployment.get("url") or "URL not returned"))
     try:
-        domain_info = v.project_domain(project["id"], domain)
-        checks = ",".join("%s:%s" % (item.get("type"), item.get("reason"))
-                           for item in domain_info.get("verification", [])) or "none"
-        log("::notice::project domain record: project=%s name=%s verified=%s redirect=%s gitBranch=%s customEnvironment=%s verification=%s" %
-            (domain_info.get("projectId"), domain_info.get("name"), domain_info.get("verified"),
-             domain_info.get("redirect"), domain_info.get("gitBranch"),
-             domain_info.get("customEnvironmentId"), checks))
-    except ApiError as e:
-        log("::warning::could not read the project domain record: %s" % e)
-
-    try:
-        promotion_aliases = v.promotion_aliases(project["id"]).get("aliases", [])
-        matches = [a for a in promotion_aliases if a.get("alias") == domain]
-        if matches:
-            log("::notice::last promotion alias status: alias=%s status=%s id=%s" %
-                (domain, matches[-1].get("status"), matches[-1].get("id")))
-        else:
-            log("::notice::no promotion alias record for %s." % domain)
-    except ApiError as e:
-        log("::warning::could not read promotion alias status: %s" % e)
-
-    try:
-        deployment_aliases = v.deployment_aliases(deployment_id).get("aliases", [])
-        matches = [a for a in deployment_aliases if a.get("alias") == domain]
-        if matches:
-            alias = matches[-1]
-            log("::notice::deployment alias record: alias=%s uid=%s redirect=%s" %
-                (alias.get("alias"), alias.get("uid"), alias.get("redirect")))
-        else:
-            log("::warning::assigned alias is absent from the deployment alias list.")
-    except ApiError as e:
-        log("::warning::could not read deployment aliases: %s" % e)
-
-    try:
-        aliases = v.call("GET", "/v4/aliases", domain=domain, limit="10").get("aliases", [])
+        aliases = v.call("GET", "/v4/aliases", projectId=project["id"], domain=domain, limit="10").get("aliases", [])
         matches = [a for a in aliases if a.get("alias") == domain]
         if matches:
             alias = max(matches, key=lambda a: int(a.get("updatedAt") or a.get("createdAt") or 0))
-            log("::notice::global alias record: uid=%s project=%s deployment=%s deploymentUrl=%s redirect=%s" %
+            log("::notice::alias record: uid=%s project=%s deployment=%s deploymentUrl=%s redirect=%s" %
                 (alias.get("uid"), alias.get("projectId"), alias.get("deploymentId"),
                  (alias.get("deployment") or {}).get("url"), alias.get("redirect")))
             if alias.get("projectId") != project["id"] or alias.get("deploymentId") != deployment_id:
                 log("::warning::Vercel alias record does not match the requested project/deployment (expected %s/%s)." %
                     (project["id"], deployment_id))
         else:
-            log("::warning::Vercel accepted alias assignment but global alias listing returned no matching record.")
+            log("::warning::Vercel accepted alias assignment but did not return a matching alias record.")
     except ApiError as e:
-        log("::warning::could not read the global alias record: %s" % e)
-
-    try:
-        alias = v.get_alias(domain, project["id"])
-        log("::notice::alias detail lookup: uid=%s project=%s deployment=%s deploymentUrl=%s redirect=%s createdAt=%s deletedAt=%s updatedAt=%s" %
-            (alias.get("uid"), alias.get("projectId"), alias.get("deploymentId"),
-             (alias.get("deployment") or {}).get("url"), alias.get("redirect"),
-             alias.get("createdAt"), alias.get("deletedAt"), alias.get("updatedAt")))
-    except ApiError as e:
-        log("::warning::alias detail lookup failed: %s" % e)
+        log("::warning::could not read the assigned alias record: %s" % e)
     return domain
 
 
@@ -731,17 +579,6 @@ def create_metrika(token, title, domain):
     data = request("POST", METRIKA_API + "/management/v1/counters", token,
                    {"counter": {"name": title, "site2": {"site": domain}}}, auth="OAuth")
     return str(data["counter"]["id"])
-
-
-def ensure_vercelignore(folder):
-    path = os.path.join(ROOT, ".vercelignore")
-    lines = open(path, encoding="utf-8").read().splitlines() if os.path.exists(path) else []
-    entry = "/" + folder
-    if entry not in lines:
-        lines.append(entry)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines) + "\n")
-        log("  added %s to the root .vercelignore" % entry)
 
 
 def write_output(key, value):
@@ -926,7 +763,6 @@ def main():
         with open(site_path, "w", encoding="utf-8") as f:
             json.dump(cfg, f, ensure_ascii=False, indent=2)
             f.write("\n")
-        ensure_vercelignore(folder)
         published.append(folder)
         summary.append("| %s | %s | %s | %s |" % (folder, project["name"], cfg["site_url"], cfg.get("metrika_id") or "-"))
         log("  DONE: %s -> %s" % (folder, cfg["site_url"]))

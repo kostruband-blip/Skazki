@@ -13,20 +13,35 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+NEXTJS_SETTINGS = {
+    "framework": "nextjs",
+    "rootDirectory": "wonderpath",
+    "buildCommand": "npm run build",
+    "installCommand": "npm ci",
+    "outputDirectory": None,
+    "commandForIgnoringBuildStep": None,
+}
 STATE = {
     "projects": {
         "busy": {"id": "prj_busy", "name": "busy", "rootDirectory": "other"},
         "wonderpath": {"id": "prj_wonderpath", "name": "wonderpath", "rootDirectory": "wonderpath"},
+        "little-quest-hero": {
+            "id": "prj_little-quest-hero", "name": "little-quest-hero", "rootDirectory": "questkids",
+            "framework": "nextjs", "buildCommand": "npm run build", "installCommand": "npm ci",
+            "outputDirectory": None, "commandForIgnoringBuildStep": "keep-existing-value",
+        },
         "blocked": {"id": "prj_blocked", "name": "blocked", "rootDirectory": "blocked"},
     },
-    "global_domains": {"busy.vercel.app", "pets.vercel.app", "wonderpath-app.vercel.app", "blocked-old.vercel.app", "taken.vercel.app"},  # taken by other accounts
-    "domains": {"prj_wonderpath": ["wonderpath-app.vercel.app"], "prj_blocked": ["blocked-old.vercel.app"]},
+    "global_domains": {"busy.vercel.app", "pets.vercel.app", "wonderpath-app.vercel.app", "little-quest-hero.vercel.app", "blocked-old.vercel.app", "taken.vercel.app"},  # taken by other accounts
+    "domains": {
+        "prj_wonderpath": ["wonderpath-app.vercel.app"],
+        "prj_little-quest-hero": ["little-quest-hero.vercel.app"],
+        "prj_blocked": ["blocked-old.vercel.app"],
+    },
     "deploy_polls": 0,
     "deployments": [],
     "deployment_requests": [],
     "aliases_assigned": [],
-    "aliases_deleted": [],
-    "promotions": [],
     "patched": [],
     "metrika": [],
     "auth": set(),
@@ -67,15 +82,6 @@ class Fake(BaseHTTPRequestHandler):
         if parts[:2] == ["v9", "projects"] and len(parts) == 3:
             p = STATE["projects"].get(parts[2])
             return self.send(200, p) if p else self.send(404, {"error": {"code": "not_found"}})
-        if len(parts) == 5 and parts[:2] == ["v9", "projects"] and parts[3] == "domains":
-            project_id, domain = parts[2], parts[4]
-            if domain not in STATE["domains"].get(project_id, []):
-                return self.send(404, {})
-            return self.send(200, {
-                "projectId": project_id, "name": domain, "apexName": "vercel.app",
-                "verified": True, "verification": [], "redirect": None,
-                "gitBranch": None, "customEnvironmentId": None,
-            })
         if parts[:2] == ["v9", "projects"] and parts[3:] == ["domains"]:
             return self.send(200, {"domains": [{"name": d} for d in STATE["domains"].get(parts[2], [])]})
         if parts == ["v7", "deployments"]:
@@ -85,31 +91,13 @@ class Fake(BaseHTTPRequestHandler):
             items = [d for d in STATE["deployments"]
                      if d.get("projectId") == project_id and d.get("target") == target]
             return self.send(200, {"deployments": items, "pagination": {}})
-        if len(parts) == 5 and parts[:2] == ["v1", "projects"] and parts[3:] == ["promote", "aliases"]:
-            project_id = parts[2]
-            promoted = any(p.get("projectId") == project_id for p in STATE["promotions"])
-            aliases = ([{"alias": "wonderpath-quest.vercel.app", "id": "promote_alias_1", "status": "completed"}]
-                       if promoted else [])
-            return self.send(200, {"aliases": aliases, "pagination": {}})
-        if len(parts) == 4 and parts[:2] == ["v2", "deployments"] and parts[3] == "aliases":
-            dep_id = parts[2]
-            aliases = [{"alias": a["alias"], "uid": a["uid"], "redirect": a["redirect"]}
-                       for a in STATE["aliases_assigned"] if a.get("deploymentId") == dep_id]
-            return self.send(200, {"aliases": aliases})
         if parts == ["v4", "aliases"]:
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             project_id = query.get("projectId", [""])[0]
             domain = query.get("domain", [""])[0]
             aliases = [a for a in STATE["aliases_assigned"]
-                       if (not project_id or a.get("projectId") == project_id) and a.get("alias") == domain]
+                       if a.get("projectId") == project_id and a.get("alias") == domain]
             return self.send(200, {"aliases": aliases, "pagination": {}})
-        if len(parts) == 3 and parts[:2] == ["v4", "aliases"]:
-            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-            project_id = query.get("projectId", [""])[0]
-            domain = parts[2]
-            matches = [a for a in STATE["aliases_assigned"]
-                       if a.get("alias") == domain and (not project_id or a.get("projectId") == project_id)]
-            return self.send(200, matches[-1]) if matches else self.send(404, {})
         if parts[:2] == ["v13", "deployments"]:
             STATE["deploy_polls"] += 1
             return self.send(200, {"id": parts[2], "readyState": "READY" if STATE["deploy_polls"] > 1 else "BUILDING"})
@@ -133,28 +121,14 @@ class Fake(BaseHTTPRequestHandler):
             STATE["global_domains"].add(auto)
             STATE["domains"][pid] = [auto]
             return self.send(200, STATE["projects"][b["name"]])
-        if len(path.strip("/").split("/")) == 5:
-            parts = path.strip("/").split("/")
-            if parts[:2] == ["v10", "projects"] and parts[3] == "promote":
-                project_id, dep_id = parts[2], parts[4]
-                deployment = next((d for d in STATE["deployments"] if d["uid"] == dep_id), None)
-                if not deployment or deployment.get("projectId") != project_id:
-                    return self.send(404, {})
-                STATE["promotions"].append({"projectId": project_id, "deploymentId": dep_id})
-                return self.send(202, {})
         if path == "/v13/deployments":
             assert "skipAutoDetectionConfirmation=1" in self.path
-            assert "forceNew=1" in self.path
             assert b["target"] == "production" and b["gitSource"]["repoId"] == 42 and b["gitSource"]["sha"] == "abc"
-            if b["name"] == "wonderpath-quest":
-                assert b["projectSettings"] == {
-                    "framework": "nextjs",
-                    "rootDirectory": "wonderpath",
-                    "buildCommand": "npm run build",
-                    "installCommand": "npm ci",
-                    "outputDirectory": None,
-                    "commandForIgnoringBuildStep": None,
-                }, b
+            if b["name"] in ("wonderpath-quest", "little-quest-hero"):
+                expected_settings = dict(NEXTJS_SETTINGS)
+                if b["name"] == "little-quest-hero":
+                    expected_settings["rootDirectory"] = "questkids"
+                assert b.get("projectSettings") == expected_settings, b
             else:
                 assert "projectSettings" not in b, b
             STATE["deployment_requests"].append(b)
@@ -170,18 +144,17 @@ class Fake(BaseHTTPRequestHandler):
             deployment = next((d for d in STATE["deployments"] if d["uid"] == dep_id), None)
             if not deployment:
                 return self.send(404, {})
-            alias_id = "alias_%d" % (len(STATE["aliases_assigned"]) + len(STATE["aliases_deleted"]) + 1)
             alias = {
                 "deploymentId": dep_id,
                 "projectId": deployment["projectId"],
                 "alias": b["alias"],
-                "uid": alias_id,
+                "uid": "alias_%d" % (len(STATE["aliases_assigned"]) + 1),
                 "createdAt": 1786000000000 + len(STATE["aliases_assigned"]),
                 "deployment": {"id": dep_id, "url": deployment["url"]},
                 "redirect": None,
             }
             STATE["aliases_assigned"].append(alias)
-            return self.send(200, {"alias": b["alias"], "uid": alias_id})
+            return self.send(200, {"alias": b["alias"], "uid": "alias_%d" % len(STATE["aliases_assigned"])})
         if path.startswith("/v10/projects/") and path.endswith("/domains"):
             pid = path.split("/")[3]
             if b["name"] in STATE["global_domains"]:
@@ -199,14 +172,6 @@ class Fake(BaseHTTPRequestHandler):
         STATE["auth"].add(self.headers.get("Authorization"))
         STATE["writes"].append(self.path)
         parts = self.path.split("?")[0].strip("/").split("/")
-        if parts[:2] == ["v2", "aliases"] and len(parts) == 3:
-            alias_id = parts[2]
-            match = next((a for a in STATE["aliases_assigned"] if a.get("uid") == alias_id), None)
-            if not match:
-                return self.send(404, {})
-            STATE["aliases_assigned"].remove(match)
-            STATE["aliases_deleted"].append(match)
-            return self.send(200, {"deleted": True})
         if parts[:2] == ["v9", "projects"] and len(parts) == 5 and parts[3] == "domains":
             project_id, domain = parts[2], parts[4]
             domains = STATE["domains"].get(project_id, [])
@@ -222,8 +187,7 @@ class Fake(BaseHTTPRequestHandler):
         STATE["patched"].append(body)
         parts = self.path.split("?")[0].strip("/").split("/")
         if parts[:2] == ["v9", "projects"] and len(parts) == 3:
-            project_id = parts[2]
-            project = next((p for p in STATE["projects"].values() if p.get("id") == project_id), None)
+            project = next((p for p in STATE["projects"].values() if p.get("id") == parts[2]), None)
             if project:
                 project.update(body)
                 return self.send(200, project)
@@ -240,13 +204,14 @@ def main():
         os.makedirs(os.path.join(tmp, "old"))
         os.makedirs(os.path.join(tmp, "busy"))
         os.makedirs(os.path.join(tmp, "wonderpath"))
+        os.makedirs(os.path.join(tmp, "questkids"))
         os.makedirs(os.path.join(tmp, "blocked"))
         json.dump({"site_url": "", "title": "PetPals"}, open(os.path.join(tmp, "pets-directory", "site.json"), "w"))
         json.dump({"site_url": "https://old.vercel.app", "vercel_project": "old"}, open(os.path.join(tmp, "old", "site.json"), "w"))
         json.dump({"site_url": "", "metrika_id": "5", "vercel_names": ["busy", "Busy Box"]}, open(os.path.join(tmp, "busy", "site.json"), "w"))
         json.dump({"site_url": "https://wonderpath-app.vercel.app", "vercel_names": ["wonder-path"], "vercel_project": "wonderpath"}, open(os.path.join(tmp, "wonderpath", "site.json"), "w"))
+        json.dump({"site_url": "https://little-quest-hero.vercel.app", "vercel_project": "little-quest-hero"}, open(os.path.join(tmp, "questkids", "site.json"), "w"))
         json.dump({"site_url": "https://blocked-old.vercel.app", "vercel_names": ["taken"], "vercel_project": "blocked"}, open(os.path.join(tmp, "blocked", "site.json"), "w"))
-        open(os.path.join(tmp, ".vercelignore"), "w").write("/old\n")
         out_file = os.path.join(tmp, "out.txt")
         env = dict(os.environ, REPO_ROOT=tmp, VERCEL_API=base, METRIKA_API=base, POLL_SECONDS="0",
                    VERCEL_TOKEN="vtok", YANDEX_METRIKA_TOKEN="ytok", GITHUB_REPOSITORY="o/r",
@@ -271,19 +236,11 @@ def main():
 
         old = json.load(open(os.path.join(tmp, "old", "site.json")))
         assert old == {"site_url": "https://old.vercel.app", "vercel_project": "old"}
-        assert open(os.path.join(tmp, ".vercelignore")).read().splitlines() == ["/old", "/busy", "/pets-directory"]
+        assert not os.path.exists(os.path.join(tmp, ".vercelignore")), "publisher must not create a root .vercelignore"
         assert "published=busy pets-directory" in open(out_file).read()
         ignore_build_patch = {"commandForIgnoringBuildStep": "git diff --quiet HEAD^ HEAD -- ."}
-        nextjs_patch = {
-            "framework": "nextjs",
-            "rootDirectory": "wonderpath",
-            "buildCommand": "npm run build",
-            "installCommand": "npm ci",
-            "outputDirectory": None,
-            "commandForIgnoringBuildStep": None,
-        }
-        assert ignore_build_patch in STATE["patched"], STATE["patched"]
-        assert all(p in (ignore_build_patch, nextjs_patch) for p in STATE["patched"]), STATE["patched"]
+        nextjs_patch = NEXTJS_SETTINGS
+        assert STATE["patched"] and all(p == ignore_build_patch for p in STATE["patched"]), STATE["patched"]
         assert "Bearer vtok" in STATE["auth"]
         assert all("teamId=team_1" in u for u in STATE["writes"]), STATE["writes"]
 
@@ -309,7 +266,7 @@ def main():
         assert rt.returncode == 0 and "taken.vercel.app is unavailable" in rt.stdout, rt.stdout + rt.stderr
         assert STATE["domains"]["prj_blocked"] == ["blocked-old.vercel.app"], STATE["domains"]
 
-        # Creating a separate project deploys the same source but leaves the old project/config untouched.
+        # Creating a separate project passes explicit Next.js settings to Vercel.
         patches_before_new_project = len(STATE["patched"])
         requests_before_new_project = len(STATE["deployment_requests"])
         new_project_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="wonderpath-quest")
@@ -320,58 +277,37 @@ def main():
         new_project_request = STATE["deployment_requests"][requests_before_new_project]
         assert new_project_request["projectSettings"] == nextjs_patch, new_project_request
         assert STATE["projects"]["wonderpath-quest"]["rootDirectory"] == "wonderpath"
-        assert STATE["projects"]["wonderpath-quest"]["commandForIgnoringBuildStep"] is None
         assert STATE["domains"]["prj_wonderpath-quest"] == ["wonderpath-quest.vercel.app"]
         assert STATE["domains"]["prj_wonderpath"] == ["wonderpath-app.vercel.app"], STATE["domains"]
         assert "new_project_url=https://wonderpath-quest.vercel.app" in open(out_file).read()
         wonderpath = json.load(open(os.path.join(tmp, "wonderpath", "site.json")))
         assert wonderpath["site_url"] == "https://wonderpath-app.vercel.app", wonderpath
 
-        # Reusing the project preserves every domain and makes no domain/alias writes.
+        # Reusing a project never changes its saved settings or aliases.
         project_count = len(STATE["projects"])
         STATE["domains"]["prj_wonderpath-quest"].append("keep-existing-alias.vercel.app")
         STATE["global_domains"].add("keep-existing-alias.vercel.app")
         domains_before_reuse = list(STATE["domains"]["prj_wonderpath-quest"])
+        project_settings_before_reuse = dict(STATE["projects"]["wonderpath-quest"])
+        patches_before_reuse = len(STATE["patched"])
         domain_writes_before_reuse = [write for write in STATE["writes"] if "/domains" in write]
         redeploy_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="wonderpath-quest")
         rr = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=redeploy_env,
                             capture_output=True, text=True, timeout=60)
         assert rr.returncode == 0 and "reusing the separate Vercel project" in rr.stdout, rr.stdout + rr.stderr
         assert len(STATE["projects"]) == project_count
+        assert len(STATE["patched"]) == patches_before_reuse, STATE["patched"]
+        assert STATE["projects"]["wonderpath-quest"] == project_settings_before_reuse
         assert STATE["domains"]["prj_wonderpath-quest"] == domains_before_reuse
         assert [write for write in STATE["writes"] if "/domains" in write] == domain_writes_before_reuse
 
         # Alias assignment can target the latest ready production deployment without a new deployment.
-        for deployment in STATE["deployments"]:
-            if deployment.get("projectId") == "prj_wonderpath-quest":
-                deployment["readySubstate"] = "READY"
-        latest_separate_deployment = max(
-            (d for d in STATE["deployments"] if d.get("projectId") == "prj_wonderpath-quest"),
-            key=lambda d: d["createdAt"],
-        )
-        STATE["aliases_assigned"].append({
-            "alias": "wonderpath-quest.vercel.app", "uid": "stale_alias",
-            "projectId": "prj_wonderpath-quest", "deploymentId": latest_separate_deployment["uid"],
-            "createdAt": 1786000000000, "deployment": {"id": latest_separate_deployment["uid"],
-                                                        "url": latest_separate_deployment["url"]},
-            "redirect": None,
-        })
         assign_env = dict(env, ONLY_FOLDER="wonderpath", ASSIGN_PROJECT_NAME="wonderpath-quest")
         deployment_count = len(STATE["deployments"])
-        promotion_count = len(STATE["promotions"])
         ra = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=assign_env,
                             capture_output=True, text=True, timeout=60)
         assert ra.returncode == 0 and "assigned wonderpath-quest.vercel.app" in ra.stdout, ra.stdout + ra.stderr
-        assert "requested promotion of existing deployment" in ra.stdout, ra.stdout
-        assert "promotion alias status for wonderpath-quest.vercel.app: completed" in ra.stdout, ra.stdout
-        assert len(STATE["promotions"]) == promotion_count + 1
-        assert "project domain record: project=prj_wonderpath-quest name=wonderpath-quest.vercel.app verified=True" in ra.stdout, ra.stdout
-        assert "last promotion alias status: alias=wonderpath-quest.vercel.app status=completed id=promote_alias_1" in ra.stdout, ra.stdout
-        assert "refreshing existing alias wonderpath-quest.vercel.app (uid=stale_alias" in ra.stdout, ra.stdout
-        assert "deployment alias record: alias=wonderpath-quest.vercel.app uid=alias_2 redirect=None" in ra.stdout, ra.stdout
-        assert "global alias record: uid=alias_2 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
-        assert "alias detail lookup: uid=alias_2 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
-        assert len(STATE["aliases_deleted"]) == 1 and STATE["aliases_deleted"][0]["uid"] == "stale_alias"
+        assert "alias record: uid=alias_1 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
         assert len(STATE["deployments"]) == deployment_count
         assigned_alias = STATE["aliases_assigned"][-1]
         assert assigned_alias["alias"] == "wonderpath-quest.vercel.app"
@@ -379,6 +315,23 @@ def main():
         assert assigned_alias["deploymentId"] == "dpl_4"
         assert assigned_alias["deployment"]["url"] == "dpl_4.vercel.app"
         assert STATE["domains"]["prj_wonderpath"] == ["wonderpath-app.vercel.app"], STATE["domains"]
+
+        # An existing app project gets explicit deployment settings without persistent setting/domain writes.
+        quest_project_before = dict(STATE["projects"]["little-quest-hero"])
+        quest_domains_before = list(STATE["domains"]["prj_little-quest-hero"])
+        patches_before_quest = len(STATE["patched"])
+        domain_writes_before_quest = [write for write in STATE["writes"] if "/domains" in write]
+        requests_before_quest = len(STATE["deployment_requests"])
+        quest_env = dict(env, ONLY_FOLDER="questkids", NEW_PROJECT_NAME="little-quest-hero")
+        rq = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=quest_env,
+                            capture_output=True, text=True, timeout=60)
+        assert rq.returncode == 0 and "leaving existing project settings unchanged" in rq.stdout, rq.stdout + rq.stderr
+        assert STATE["patched"][patches_before_quest:] == [], STATE["patched"]
+        assert STATE["projects"]["little-quest-hero"] == quest_project_before
+        assert STATE["domains"]["prj_little-quest-hero"] == quest_domains_before
+        assert [write for write in STATE["writes"] if "/domains" in write] == domain_writes_before_quest
+        quest_request = STATE["deployment_requests"][requests_before_quest]
+        assert quest_request["projectSettings"] == dict(NEXTJS_SETTINGS, rootDirectory="questkids"), quest_request
 
         # URL-only checks don't touch Vercel or deployment state.
         writes_before = len(STATE["writes"])
