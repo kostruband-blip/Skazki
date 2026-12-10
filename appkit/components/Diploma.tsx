@@ -11,8 +11,8 @@ export type DiplomaData = {
   image: string;
 };
 
-export function Diploma({ lang, slug, data, onNext, nextLabel }: {
-  lang: Lang; slug: string; data: DiplomaData; onNext: () => void; nextLabel?: string;
+export function Diploma({ lang, slug, data, sticker, onNext, nextLabel }: {
+  lang: Lang; slug: string; data: DiplomaData; sticker?: string; onNext: () => void; nextLabel?: string;
 }) {
   const [name, setName] = useState('');
   useEffect(() => { setName(load<string>(slug + ':name', '')); }, [slug]);
@@ -21,6 +21,10 @@ export function Diploma({ lang, slug, data, onNext, nextLabel }: {
     <section className="ak-card ak-center" aria-label={t(lang, 'diplomaFor')}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="ak-img sm" src={data.image} alt="" width={260} height={200} />
+      {sticker ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="ak-img sm" src={sticker} alt="" width={160} height={120} style={{ maxWidth: 160 }} />
+      ) : null}
       <div className="ak-diploma" style={{ marginTop: 14 }}>
         <h2 className="ak-h2">{data.title[lang]}</h2>
         <p className="ak-p">{data.text[lang]}</p>

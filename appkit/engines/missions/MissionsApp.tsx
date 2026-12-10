@@ -85,7 +85,7 @@ export default function MissionsApp({ data, lang }: { data: MissionsData; lang: 
       )}
 
       {screen === 'diploma' && (
-        <Diploma lang={lang} slug={data.slug} data={{ ...data.diploma, image: celebrate ? data.images.celebrate : data.diploma.image }}
+        <Diploma lang={lang} slug={data.slug} sticker={data.images.sticker} data={{ ...data.diploma, image: celebrate ? data.images.celebrate : data.diploma.image }}
           onNext={() => go('pro')} nextLabel={t(lang, 'proTitle')} />
       )}
 

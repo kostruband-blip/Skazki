@@ -1,0 +1,131 @@
+name: Publish approved app
+
+# Ручной запуск владельцем ПОСЛЕ слияния PR фабрики (раздел 6):
+# свежая проверка квоты, ровно один запуск, проект Vercel + счётчик Метрики, проверка без редиректов.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'Папка приложения из merged PR (слаг, например stepread)'
+        required: true
+        type: string
+      quota_confirmed:
+        description: 'true — свежая проверка квоты 100/24ч у creator-directory выполнена'
+        required: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-app
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Предохранители (квота, app существует, ветка выкачана)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          APP: ${{ inputs.app }}
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.quota_confirmed }}" != "true" ]; then
+            echo "::error::quota_confirmed != true: сначала свежая проверка квоты у creator-directory"
+            exit 1
+          fi
+          if ! [[ "$APP" =~ ^[a-z0-9-]+$ ]]; then
+            echo "::error::некорректный слаг: $APP"
+            exit 1
+          fi
+          if [ ! -f "apps/$APP/app.json" ] || [ ! -f "apps/$APP/site.json" ]; then
+            echo "::error::apps/$APP не найден в main — слейте PR фабрики"
+            exit 1
+          fi
+          if [ -z "${VERCEL_TOKEN:-}" ]; then
+            echo "::error::нет секрета VERCEL_TOKEN"
+            exit 1
+          fi
+          TOKEN_ARGS=(-H "Authorization: Bearer ${VERCEL_TOKEN}")
+          if [ -n "${VERCEL_TEAM_ID:-}" ]; then TOKEN_ARGS+=(-H "x-vercel-team-id: ${VERCEL_TEAM_ID}"); fi
+          COUNT=$(curl -fsS "${TOKEN_ARGS[@]}" 'https://api.vercel.com/v9/projects?limit=1' | jq -r '.pagination.total // 0')
+          if [ "$COUNT" -ge 170 ]; then
+            echo "::error::На аккаунте Vercel уже $COUNT проектов из 100 — новые проекты создавать нельзя."
+            exit 1
+          fi
+          echo "проектов Vercel: $COUNT/170"
+
+      - name: Счётчик Метрики и site.json (prepare)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          YANDEX_METRIKA_TOKEN: ${{ secrets.YANDEX_METRIKA_TOKEN }}
+          APP: ${{ inputs.app }}
+        run: python3 factory/vercel_publish.py prepare --app "$APP"
+
+      - name: Коммит site.json в main
+        env:
+          APP: ${{ inputs.app }}
+        run: |
+          set -euo pipefail
+          git config user.name "factory-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add "apps/$APP/site.json"
+          if git diff --staged --quiet; then
+            echo "site.json без изменений"
+          else
+            git commit -m "publish: ${APP} — site_url и metrika_id"
+            git pull --rebase -q origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Деплой проекта Vercel (deploy)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          YANDEX_METRIKA_TOKEN: ${{ secrets.YANDEX_METRIKA_TOKEN }}
+          APP: ${{ inputs.app }}
+        run: |
+          set -euo pipefail
+          SHA=$(git ls-remote origin refs/heads/main | cut -f1)
+          python3 factory/vercel_publish.py deploy --app "$APP" --sha "$SHA"
+
+      - name: Коммит итогового site.json (vercel_project, алиас)
+        env:
+          APP: ${{ inputs.app }}
+        run: |
+          set -euo pipefail
+          git pull --rebase -q origin main
+          git add "apps/$APP/site.json"
+          if git diff --staged --quiet; then
+            echo "site.json без изменений"
+          else
+            git commit -m "publish: ${APP} — итоговый site_url и vercel_project"
+            git push origin HEAD:main
+          fi
+
+      - name: Telegram-уведомление о публикации
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          APP: ${{ inputs.app }}
+        run: |
+          if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
+            URL=$(jq -r '.site_url' "apps/$APP/site.json")
+            curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=Опубликовано: ${APP} — ${URL}" \
+              > /dev/null || echo "::warning::Telegram-уведомление не отправлено"
+          fi

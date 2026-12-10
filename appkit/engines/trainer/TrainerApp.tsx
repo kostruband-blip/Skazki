@@ -91,7 +91,7 @@ export default function TrainerApp({ data, lang }: { data: TrainerData; lang: La
       )}
 
       {screen === 'diploma' && (
-        <Diploma lang={lang} slug={data.slug}
+        <Diploma lang={lang} slug={data.slug} sticker={data.images.sticker}
           data={{ ...data.diploma, image: data.images.celebrate }}
           onNext={() => setScreen('pro')} nextLabel={t(lang, 'proTitle')} />
       )}
