@@ -23,6 +23,7 @@ STATE = {
     "domains": {"prj_wonderpath": ["wonderpath-app.vercel.app"], "prj_blocked": ["blocked-old.vercel.app"]},
     "deploy_polls": 0,
     "deployments": [],
+    "deployment_requests": [],
     "aliases_assigned": [],
     "aliases_deleted": [],
     "promotions": [],
@@ -143,7 +144,20 @@ class Fake(BaseHTTPRequestHandler):
                 return self.send(202, {})
         if path == "/v13/deployments":
             assert "skipAutoDetectionConfirmation=1" in self.path
+            assert "forceNew=1" in self.path
             assert b["target"] == "production" and b["gitSource"]["repoId"] == 42 and b["gitSource"]["sha"] == "abc"
+            if b["name"] == "wonderpath-quest":
+                assert b["projectSettings"] == {
+                    "framework": "nextjs",
+                    "rootDirectory": "wonderpath",
+                    "buildCommand": "npm run build",
+                    "installCommand": "npm ci",
+                    "outputDirectory": None,
+                    "commandForIgnoringBuildStep": None,
+                }, b
+            else:
+                assert "projectSettings" not in b, b
+            STATE["deployment_requests"].append(b)
             dep_id = "dpl_%d" % (len(STATE["deployments"]) + 1)
             STATE["deployments"].append({
                 "uid": dep_id, "id": dep_id, "projectId": b["project"], "target": "production",
@@ -204,8 +218,16 @@ class Fake(BaseHTTPRequestHandler):
         self.send(404, {})
 
     def do_PATCH(self):
-        STATE["patched"].append(self.body())
-        self.send(200, {})
+        body = self.body()
+        STATE["patched"].append(body)
+        parts = self.path.split("?")[0].strip("/").split("/")
+        if parts[:2] == ["v9", "projects"] and len(parts) == 3:
+            project_id = parts[2]
+            project = next((p for p in STATE["projects"].values() if p.get("id") == project_id), None)
+            if project:
+                project.update(body)
+                return self.send(200, project)
+        self.send(200, body)
 
 
 def main():
@@ -252,8 +274,16 @@ def main():
         assert open(os.path.join(tmp, ".vercelignore")).read().splitlines() == ["/old", "/busy", "/pets-directory"]
         assert "published=busy pets-directory" in open(out_file).read()
         ignore_build_patch = {"commandForIgnoringBuildStep": "git diff --quiet HEAD^ HEAD -- ."}
-        nextjs_patch = {"framework": "nextjs", "rootDirectory": "wonderpath", "buildCommand": "npm run build", "installCommand": "npm ci"}
-        assert STATE["patched"] and all(p == ignore_build_patch for p in STATE["patched"]), STATE["patched"]
+        nextjs_patch = {
+            "framework": "nextjs",
+            "rootDirectory": "wonderpath",
+            "buildCommand": "npm run build",
+            "installCommand": "npm ci",
+            "outputDirectory": None,
+            "commandForIgnoringBuildStep": None,
+        }
+        assert ignore_build_patch in STATE["patched"], STATE["patched"]
+        assert all(p in (ignore_build_patch, nextjs_patch) for p in STATE["patched"]), STATE["patched"]
         assert "Bearer vtok" in STATE["auth"]
         assert all("teamId=team_1" in u for u in STATE["writes"]), STATE["writes"]
 
@@ -280,26 +310,36 @@ def main():
         assert STATE["domains"]["prj_blocked"] == ["blocked-old.vercel.app"], STATE["domains"]
 
         # Creating a separate project deploys the same source but leaves the old project/config untouched.
+        patches_before_new_project = len(STATE["patched"])
+        requests_before_new_project = len(STATE["deployment_requests"])
         new_project_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="wonderpath-quest")
         rn = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=new_project_env,
                             capture_output=True, text=True, timeout=60)
         assert rn.returncode == 0, rn.stdout + rn.stderr
-        assert nextjs_patch in STATE["patched"]
+        assert STATE["patched"][patches_before_new_project:] == [nextjs_patch], STATE["patched"]
+        new_project_request = STATE["deployment_requests"][requests_before_new_project]
+        assert new_project_request["projectSettings"] == nextjs_patch, new_project_request
         assert STATE["projects"]["wonderpath-quest"]["rootDirectory"] == "wonderpath"
+        assert STATE["projects"]["wonderpath-quest"]["commandForIgnoringBuildStep"] is None
         assert STATE["domains"]["prj_wonderpath-quest"] == ["wonderpath-quest.vercel.app"]
         assert STATE["domains"]["prj_wonderpath"] == ["wonderpath-app.vercel.app"], STATE["domains"]
         assert "new_project_url=https://wonderpath-quest.vercel.app" in open(out_file).read()
         wonderpath = json.load(open(os.path.join(tmp, "wonderpath", "site.json")))
         assert wonderpath["site_url"] == "https://wonderpath-app.vercel.app", wonderpath
 
-        # Re-running the operation reuses the same dedicated project only when its folder matches.
+        # Reusing the project preserves every domain and makes no domain/alias writes.
         project_count = len(STATE["projects"])
+        STATE["domains"]["prj_wonderpath-quest"].append("keep-existing-alias.vercel.app")
+        STATE["global_domains"].add("keep-existing-alias.vercel.app")
+        domains_before_reuse = list(STATE["domains"]["prj_wonderpath-quest"])
+        domain_writes_before_reuse = [write for write in STATE["writes"] if "/domains" in write]
         redeploy_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="wonderpath-quest")
         rr = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=redeploy_env,
                             capture_output=True, text=True, timeout=60)
         assert rr.returncode == 0 and "reusing the separate Vercel project" in rr.stdout, rr.stdout + rr.stderr
         assert len(STATE["projects"]) == project_count
-        assert STATE["domains"]["prj_wonderpath-quest"] == ["wonderpath-quest.vercel.app"]
+        assert STATE["domains"]["prj_wonderpath-quest"] == domains_before_reuse
+        assert [write for write in STATE["writes"] if "/domains" in write] == domain_writes_before_reuse
 
         # Alias assignment can target the latest ready production deployment without a new deployment.
         for deployment in STATE["deployments"]:
