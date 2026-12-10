@@ -690,9 +690,10 @@ def assign_latest_production_alias(v, folder, project_name):
 
     try:
         alias = v.get_alias(domain, project["id"])
-        log("::notice::alias detail lookup: uid=%s project=%s deployment=%s deploymentUrl=%s redirect=%s" %
+        log("::notice::alias detail lookup: uid=%s project=%s deployment=%s deploymentUrl=%s redirect=%s createdAt=%s deletedAt=%s updatedAt=%s" %
             (alias.get("uid"), alias.get("projectId"), alias.get("deploymentId"),
-             (alias.get("deployment") or {}).get("url"), alias.get("redirect")))
+             (alias.get("deployment") or {}).get("url"), alias.get("redirect"),
+             alias.get("createdAt"), alias.get("deletedAt"), alias.get("updatedAt")))
     except ApiError as e:
         log("::warning::alias detail lookup failed: %s" % e)
     return domain
