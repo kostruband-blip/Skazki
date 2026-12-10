@@ -43,6 +43,10 @@ on:
         description: 'Check counter 114992821 and update its site only if it is restricted to the old domain'
         type: boolean
         default: false
+      inspect_redirect:
+        description: 'Read-only check of the legacy URL redirect; does not call Vercel APIs or deploy'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -134,7 +138,7 @@ jobs:
           PY
 
       - name: Verify legacy URL returns exactly HTTP 308 without following redirects
-        if: github.event.inputs.redirect_domain == 'true'
+        if: github.event.inputs.redirect_domain == 'true' || github.event.inputs.inspect_redirect == 'true'
         run: |
           headers="$(mktemp)"
           set +e
@@ -143,9 +147,9 @@ jobs:
           set -e
           location="$(awk 'tolower($1) == "location:" { sub(/\r$/, "", $2); value=$2 } END { print value }' "$headers")"
           rm -f "$headers"
-          echo "HTTP $status; Location: ${location:-<missing>}; curl exit: $curl_rc (redirects are not followed)"
+          echo "::notice::Redirect probe: HTTP $status; Location: ${location:-<missing>}; curl exit: $curl_rc (redirects are not followed)"
           if [ "$curl_rc" -ne 0 ] || [ "$status" != "308" ] || [ "$location" != "https://wonderpath-quest.vercel.app/" ]; then
-            echo "::error::Expected HTTP 308 and Location: https://wonderpath-quest.vercel.app/"
+            echo "::error::Observed HTTP $status and Location: ${location:-<missing>} (curl exit $curl_rc); expected HTTP 308 and Location: https://wonderpath-quest.vercel.app/"
             exit 1
           fi
           echo "Verified exact 308 redirect without following it."
@@ -232,7 +236,7 @@ jobs:
           PY
 
       - name: Create Vercel projects, deploy, pick subdomains
-        if: github.event.inputs.redirect_domain != 'true' && github.event.inputs.update_metrika != 'true'
+        if: github.event.inputs.redirect_domain != 'true' && github.event.inputs.update_metrika != 'true' && github.event.inputs.inspect_redirect != 'true'
         id: publish
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
