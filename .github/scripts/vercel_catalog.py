@@ -29,6 +29,9 @@ Environment:
                          replace its domain with the first vercel_names alias
   PROBE_DOMAIN           optional: check a *.vercel.app alias on the selected published
                          catalog, then release the temporary assignment
+  ASSIGN_PROJECT_NAME    optional: assign a project's latest ready production deployment
+                         to its vercel.app alias without creating a deployment
+  VERIFY_URL             optional: smoke-check an HTTPS *.vercel.app origin only
   NEW_PROJECT_NAME       optional: create a separate project for ONLY_FOLDER without
                          changing that catalog's existing site.json/project
   VERCEL_API / METRIKA_API / POLL_SECONDS / DEPLOY_TIMEOUT   overrides (used by tests)
@@ -154,6 +157,14 @@ class Vercel:
 
     def get_deployment(self, dep_id):
         return self.call("GET", "/v13/deployments/" + urllib.parse.quote(dep_id))
+
+    def deployments(self, project_id):
+        data = self.call("GET", "/v7/deployments", projectId=project_id, target="production", limit="20")
+        return data.get("deployments", [])
+
+    def assign_alias(self, deployment_id, domain):
+        return self.call("POST", "/v2/deployments/%s/aliases" % urllib.parse.quote(deployment_id, safe=""),
+                         {"alias": domain})
 
     def domains(self, project_id):
         data = self.call("GET", "/v9/projects/%s/domains" % urllib.parse.quote(project_id))
@@ -487,6 +498,37 @@ def create_separate_project(v, folder, project_name, repo, repo_id, sha):
     return "https://" + requested_domain
 
 
+def assign_latest_production_alias(v, folder, project_name):
+    """Explicitly route a project's vercel.app alias to its latest ready production deployment."""
+    if not project_name or slugify(project_name) != project_name:
+        raise SystemExit("ASSIGN_PROJECT_NAME must be a lowercase Vercel project slug.")
+    project = v.get_project(project_name)
+    if not project:
+        raise SystemExit("Vercel project '%s' was not found; no alias was changed." % project_name)
+    if (project.get("rootDirectory") or "") != folder:
+        raise SystemExit("Vercel project '%s' belongs to a different source folder; refusing to change its alias." % project_name)
+
+    domain = project_name + ".vercel.app"
+    if domain not in v.domains(project["id"]):
+        raise SystemExit("Domain %s is not attached to project '%s'; refusing to change aliases." % (domain, project_name))
+    ready = [d for d in v.deployments(project["id"]) if d.get("readyState") == "READY"]
+    if not ready:
+        raise SystemExit("Project '%s' has no ready production deployment to assign." % project_name)
+    preferred = [d for d in ready if d.get("readySubstate") == "PROMOTED"] or ready
+    deployment = max(preferred, key=lambda d: int(d.get("createdAt") or 0))
+    deployment_id = deployment.get("uid") or deployment.get("id")
+    if not deployment_id:
+        raise SystemExit("The latest ready deployment did not include an ID; no alias was changed.")
+
+    result = v.assign_alias(deployment_id, domain)
+    assigned = result.get("alias")
+    if assigned and assigned != domain:
+        raise SystemExit("Vercel assigned unexpected alias %s instead of %s." % (assigned, domain))
+    log("::notice::assigned %s to ready production deployment %s (%s)." %
+        (domain, deployment_id, deployment.get("url") or "URL not returned"))
+    return domain
+
+
 def create_metrika(token, title, domain):
     data = request("POST", METRIKA_API + "/management/v1/counters", token,
                    {"counter": {"name": title, "site2": {"site": domain}}}, auth="OAuth")
@@ -555,8 +597,38 @@ def check_secrets():
 def main():
     if os.environ.get("CHECK_ONLY", "").strip().lower() in ("1", "true", "yes"):
         return check_secrets()
+    verify_url = os.environ.get("VERIFY_URL", "").strip()
+    if verify_url:
+        if not re.fullmatch(r"https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.vercel\.app/?", verify_url):
+            raise SystemExit("VERIFY_URL must be the HTTPS origin of a *.vercel.app site.")
+        url = verify_url.rstrip("/")
+        write_output("new_project_url", url)
+        write_output("published", "")
+        log("::notice::HTTP verification requested for %s." % url)
+        return 0
+
     token = os.environ.get("VERCEL_TOKEN", "").strip()
     only_folder = os.environ.get("ONLY_FOLDER", "").strip()
+    assign_project_name = os.environ.get("ASSIGN_PROJECT_NAME", "").strip()
+    if assign_project_name:
+        if not only_folder or not find_published_catalog(only_folder):
+            raise SystemExit("ONLY_FOLDER must select a published source folder when ASSIGN_PROJECT_NAME is used.")
+        if not token:
+            log("::error::Secret VERCEL_TOKEN is missing. Add it in Settings -> Secrets and variables -> Actions.")
+            return 1
+        v = Vercel(token, os.environ.get("VERCEL_TEAM_ID", "").strip())
+        v.resolve_scope(known_projects())
+        domain = assign_latest_production_alias(v, only_folder, assign_project_name)
+        url = "https://" + domain
+        write_output("new_project_url", url)
+        write_output("published", "")
+        step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if step_summary:
+            with open(step_summary, "a", encoding="utf-8") as f:
+                f.write("## Assigned production alias\n\n| Project | Source folder | URL |\n|---|---|---|\n| %s | %s | %s |\n" %
+                        (assign_project_name, only_folder, url))
+        return 0
+
     new_project_name = os.environ.get("NEW_PROJECT_NAME", "").strip()
     if new_project_name:
         if not only_folder:
