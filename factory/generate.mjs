@@ -96,7 +96,7 @@ function contentPrompt(engine, topic, age) {
 function svgPrompt(styleGuide, scene) {
   return `Нарисуй одну SVG-иллюстрацию в стиле: ${styleGuide}
 Сцена: ${scene}.
-Требования: чистый SVG, viewBox="0 0 400 300", только геометрические фигуры (path/circle/rect/ellipse), минимум 5 примитивов, размер до 20 КБ, без <text>, без <script>, без внешних картинок и ссылок, без градиентов, крупные выразительные глаза у персонажей. Верни ТОЛЬКО содержимое <svg>...</svg> без пояснений.`;
+Требования: чистый SVG, viewBox="0 0 400 300", только геометрические фигуры (path/circle/rect/ellipse), минимум 5 примитивов, размер до 20 КБ, без <text>, без <script>, без внешних картинок и ссылок, без градиентов, крупные выразительные глаза у персонажей. Верни ТОЛЬКО один SVG-документ: открывающий тег <svg ...> и обязательно закрывающий </svg>, без пояснений и без markdown.`;
 }
 
 function engineImages(engine, content) {
@@ -174,14 +174,24 @@ async function generateSvgs(dir, slug, style, content, engine, deps) {
   for (const job of imageJobs(slug, engine, style, content)) {
     const file = join(out, `${job.id}.svg`);
     if (existsSync(file) && auditImage(file).length === 0) { cached++; continue; }
-    const raw = await askTextImpl(svgPrompt(style.styleGuide || 'плоская детская векторная графика', job.scene), { env: deps.env });
-    const m = String(raw).match(/<svg[\s\S]*<\/svg>/);
-    if (!m) throw new Error(`${job.id}: в ответе нет <svg>`);
-    const errors = validateSvg(m[0]);
-    if (errors.length) throw new Error(`${job.id}: ${errors.join('; ')}`);
-    writeFileSync(file, m[0].trim() + '\n');
-    created++;
-    log(`SVG ${job.id}.svg`);
+    let ok = false;
+    let lastErr = '';
+    for (let attempt = 1; attempt <= 2 && !ok; attempt++) {
+      let prompt = svgPrompt(style.styleGuide || 'плоская детская векторная графика', job.scene);
+      if (attempt > 1) {
+        prompt += `\n\nПредыдущий ответ не прошёл проверку (${lastErr}). Верни строго один SVG-документ с закрывающим тегом </svg>, без пояснений.`;
+      }
+      const raw = await askTextImpl(prompt, { env: deps.env });
+      const m = String(raw).match(/<svg[\s\S]*?<\/svg>/i);
+      if (!m) { lastErr = 'в ответе нет <svg>...</svg>'; continue; }
+      const errors = validateSvg(m[0]);
+      if (errors.length) { lastErr = errors.join('; '); continue; }
+      writeFileSync(file, m[0].trim() + '\n');
+      created++;
+      log(`SVG ${job.id}.svg`);
+      ok = true;
+    }
+    if (!ok) throw new Error(`${job.id}: ${lastErr} (после 2 попыток)`);
   }
   return { created, cached };
 }
