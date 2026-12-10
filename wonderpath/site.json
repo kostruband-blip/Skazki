@@ -1,11 +1,11 @@
 {
-  "site_url": "https://wonderpath-app.vercel.app",
+  "site_url": "https://wonderpath-quest.vercel.app",
   "title": "Тропа Чудес / WonderPath",
   "vercel_names": [
-    "wonderpath-app"
+    "wonderpath-quest"
   ],
   "contact_email": "",
   "github_issues": "https://github.com/kostruband-blip/Skazki/issues/new",
   "metrika_id": "114992821",
-  "vercel_project": "wonderpath"
+  "vercel_project": "wonderpath-quest"
 }
