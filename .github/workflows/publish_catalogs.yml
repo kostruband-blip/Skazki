@@ -47,6 +47,10 @@ on:
         description: 'Read-only check of the legacy URL redirect; does not call Vercel APIs or deploy'
         type: boolean
         default: false
+      inspect_metrika:
+        description: 'Read-only check of counter 114992821 configured site; does not update the counter or deploy'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -235,8 +239,40 @@ jobs:
               raise SystemExit("Metrika check/update failed: %s" % error) from error
           PY
 
+      - name: Read-only inspect Yandex Metrika configured site
+        if: github.event.inputs.inspect_metrika == 'true'
+        env:
+          YANDEX_METRIKA_TOKEN: ${{ secrets.YANDEX_METRIKA_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          token = os.environ.get("YANDEX_METRIKA_TOKEN", "").strip()
+          if not token:
+              raise SystemExit("YANDEX_METRIKA_TOKEN is missing; counter site cannot be inspected.")
+          url = "https://api-metrika.yandex.net/management/v1/counter/114992821"
+          request = urllib.request.Request(url, method="GET")
+          request.add_header("Authorization", "OAuth " + token)
+          request.add_header("Accept", "application/json")
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  data = json.loads(response.read())
+          except urllib.error.HTTPError as error:
+              raise SystemExit("Yandex Metrika API returned HTTP %s; counter site was not changed." % error.code) from error
+          except urllib.error.URLError as error:
+              raise SystemExit("Yandex Metrika API request failed (%s); counter site was not changed." % type(error.reason).__name__) from error
+          counter = data.get("counter", data)
+          site2 = counter.get("site2") if isinstance(counter, dict) else None
+          site2_site = site2.get("site") if isinstance(site2, dict) else ""
+          site = counter.get("site", "") if isinstance(counter, dict) else ""
+          print("::notice::Read-only counter 114992821 site2.site=%s; site=%s" % (site2_site or "<empty>", site or "<empty>"))
+          PY
+
       - name: Create Vercel projects, deploy, pick subdomains
-        if: github.event.inputs.redirect_domain != 'true' && github.event.inputs.update_metrika != 'true' && github.event.inputs.inspect_redirect != 'true'
+        if: github.event.inputs.redirect_domain != 'true' && github.event.inputs.update_metrika != 'true' && github.event.inputs.inspect_redirect != 'true' && github.event.inputs.inspect_metrika != 'true'
         id: publish
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
