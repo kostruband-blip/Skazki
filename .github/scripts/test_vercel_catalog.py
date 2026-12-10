@@ -73,12 +73,17 @@ class Fake(BaseHTTPRequestHandler):
             items = [d for d in STATE["deployments"]
                      if d.get("projectId") == project_id and d.get("target") == target]
             return self.send(200, {"deployments": items, "pagination": {}})
+        if len(parts) == 4 and parts[:2] == ["v2", "deployments"] and parts[3] == "aliases":
+            dep_id = parts[2]
+            aliases = [{"alias": a["alias"], "uid": a["uid"], "redirect": a["redirect"]}
+                       for a in STATE["aliases_assigned"] if a.get("deploymentId") == dep_id]
+            return self.send(200, {"aliases": aliases})
         if parts == ["v4", "aliases"]:
             query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
             project_id = query.get("projectId", [""])[0]
             domain = query.get("domain", [""])[0]
             aliases = [a for a in STATE["aliases_assigned"]
-                       if a.get("projectId") == project_id and a.get("alias") == domain]
+                       if (not project_id or a.get("projectId") == project_id) and a.get("alias") == domain]
             return self.send(200, {"aliases": aliases, "pagination": {}})
         if parts[:2] == ["v13", "deployments"]:
             STATE["deploy_polls"] += 1
@@ -260,7 +265,8 @@ def main():
         ra = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=assign_env,
                             capture_output=True, text=True, timeout=60)
         assert ra.returncode == 0 and "assigned wonderpath-quest.vercel.app" in ra.stdout, ra.stdout + ra.stderr
-        assert "alias record: uid=alias_1 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
+        assert "deployment alias record: alias=wonderpath-quest.vercel.app uid=alias_1 redirect=None" in ra.stdout, ra.stdout
+        assert "global alias record: uid=alias_1 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
         assert len(STATE["deployments"]) == deployment_count
         assigned_alias = STATE["aliases_assigned"][-1]
         assert assigned_alias["alias"] == "wonderpath-quest.vercel.app"

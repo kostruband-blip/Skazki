@@ -166,6 +166,9 @@ class Vercel:
         return self.call("POST", "/v2/deployments/%s/aliases" % urllib.parse.quote(deployment_id, safe=""),
                          {"alias": domain})
 
+    def deployment_aliases(self, deployment_id):
+        return self.call("GET", "/v2/deployments/%s/aliases" % urllib.parse.quote(deployment_id, safe=""))
+
     def domains(self, project_id):
         data = self.call("GET", "/v9/projects/%s/domains" % urllib.parse.quote(project_id))
         return [d.get("name", "") for d in data.get("domains", [])]
@@ -524,23 +527,37 @@ def assign_latest_production_alias(v, folder, project_name):
     assigned = result.get("alias")
     if assigned and assigned != domain:
         raise SystemExit("Vercel assigned unexpected alias %s instead of %s." % (assigned, domain))
-    log("::notice::assigned %s to ready production deployment %s (%s)." %
-        (domain, deployment_id, deployment.get("url") or "URL not returned"))
+    log("::notice::assigned %s to ready production deployment %s (%s); aliasUid=%s oldDeployment=%s." %
+        (domain, deployment_id, deployment.get("url") or "URL not returned",
+         result.get("uid"), result.get("oldDeploymentId") or "none"))
+
     try:
-        aliases = v.call("GET", "/v4/aliases", projectId=project["id"], domain=domain, limit="10").get("aliases", [])
+        deployment_aliases = v.deployment_aliases(deployment_id).get("aliases", [])
+        matches = [a for a in deployment_aliases if a.get("alias") == domain]
+        if matches:
+            alias = matches[-1]
+            log("::notice::deployment alias record: alias=%s uid=%s redirect=%s" %
+                (alias.get("alias"), alias.get("uid"), alias.get("redirect")))
+        else:
+            log("::warning::assigned alias is absent from the deployment alias list.")
+    except ApiError as e:
+        log("::warning::could not read deployment aliases: %s" % e)
+
+    try:
+        aliases = v.call("GET", "/v4/aliases", domain=domain, limit="10").get("aliases", [])
         matches = [a for a in aliases if a.get("alias") == domain]
         if matches:
             alias = max(matches, key=lambda a: int(a.get("updatedAt") or a.get("createdAt") or 0))
-            log("::notice::alias record: uid=%s project=%s deployment=%s deploymentUrl=%s redirect=%s" %
+            log("::notice::global alias record: uid=%s project=%s deployment=%s deploymentUrl=%s redirect=%s" %
                 (alias.get("uid"), alias.get("projectId"), alias.get("deploymentId"),
                  (alias.get("deployment") or {}).get("url"), alias.get("redirect")))
             if alias.get("projectId") != project["id"] or alias.get("deploymentId") != deployment_id:
                 log("::warning::Vercel alias record does not match the requested project/deployment (expected %s/%s)." %
                     (project["id"], deployment_id))
         else:
-            log("::warning::Vercel accepted alias assignment but did not return a matching alias record.")
+            log("::warning::Vercel accepted alias assignment but global alias listing returned no matching record.")
     except ApiError as e:
-        log("::warning::could not read the assigned alias record: %s" % e)
+        log("::warning::could not read the global alias record: %s" % e)
     return domain
 
 
