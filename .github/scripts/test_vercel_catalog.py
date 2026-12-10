@@ -13,9 +13,13 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = {
-    "projects": {"busy": {"id": "prj_busy", "name": "busy", "rootDirectory": "other"}},
-    "global_domains": {"busy.vercel.app", "pets.vercel.app"},  # taken by other accounts
-    "domains": {},
+    "projects": {
+        "busy": {"id": "prj_busy", "name": "busy", "rootDirectory": "other"},
+        "wonderpath": {"id": "prj_wonderpath", "name": "wonderpath", "rootDirectory": "wonderpath"},
+        "blocked": {"id": "prj_blocked", "name": "blocked", "rootDirectory": "blocked"},
+    },
+    "global_domains": {"busy.vercel.app", "pets.vercel.app", "wonderpath-app.vercel.app", "blocked-old.vercel.app", "taken.vercel.app"},  # taken by other accounts
+    "domains": {"prj_wonderpath": ["wonderpath-app.vercel.app"], "prj_blocked": ["blocked-old.vercel.app"]},
     "deploy_polls": 0,
     "patched": [],
     "metrika": [],
@@ -99,6 +103,20 @@ class Fake(BaseHTTPRequestHandler):
             return self.send(200, {"counter": {"id": 777}})
         self.send(404, {})
 
+    def do_DELETE(self):
+        STATE["auth"].add(self.headers.get("Authorization"))
+        STATE["writes"].append(self.path)
+        parts = self.path.split("?")[0].strip("/").split("/")
+        if parts[:2] == ["v9", "projects"] and len(parts) == 5 and parts[3] == "domains":
+            project_id, domain = parts[2], parts[4]
+            domains = STATE["domains"].get(project_id, [])
+            if domain not in domains:
+                return self.send(404, {})
+            domains.remove(domain)
+            STATE["global_domains"].discard(domain)
+            return self.send(200, {"deleted": True})
+        self.send(404, {})
+
     def do_PATCH(self):
         STATE["patched"].append(self.body())
         self.send(200, {})
@@ -113,9 +131,13 @@ def main():
         os.makedirs(os.path.join(tmp, "pets-directory"))
         os.makedirs(os.path.join(tmp, "old"))
         os.makedirs(os.path.join(tmp, "busy"))
+        os.makedirs(os.path.join(tmp, "wonderpath"))
+        os.makedirs(os.path.join(tmp, "blocked"))
         json.dump({"site_url": "", "title": "PetPals"}, open(os.path.join(tmp, "pets-directory", "site.json"), "w"))
         json.dump({"site_url": "https://old.vercel.app", "vercel_project": "old"}, open(os.path.join(tmp, "old", "site.json"), "w"))
         json.dump({"site_url": "", "metrika_id": "5", "vercel_names": ["busy", "Busy Box"]}, open(os.path.join(tmp, "busy", "site.json"), "w"))
+        json.dump({"site_url": "https://wonderpath-app.vercel.app", "vercel_names": ["wonder-path"], "vercel_project": "wonderpath"}, open(os.path.join(tmp, "wonderpath", "site.json"), "w"))
+        json.dump({"site_url": "https://blocked-old.vercel.app", "vercel_names": ["taken"], "vercel_project": "blocked"}, open(os.path.join(tmp, "blocked", "site.json"), "w"))
         open(os.path.join(tmp, ".vercelignore"), "w").write("/old\n")
         out_file = os.path.join(tmp, "out.txt")
         env = dict(os.environ, REPO_ROOT=tmp, VERCEL_API=base, METRIKA_API=base, POLL_SECONDS="0",
@@ -147,10 +169,30 @@ def main():
         assert "Bearer vtok" in STATE["auth"]
         assert all("teamId=team_1" in u for u in STATE["writes"]), STATE["writes"]
 
-        # second run is a no-op
+        # second run is a no-op unless a published folder is explicitly selected
         r2 = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=env,
                             capture_output=True, text=True, timeout=60)
         assert r2.returncode == 0 and "No new catalogs" in r2.stdout, r2.stdout
+
+        # Explicitly selected published folder: add the requested alias first, then remove the old one.
+        alias_env = dict(env, ONLY_FOLDER="wonderpath")
+        r6 = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=alias_env,
+                            capture_output=True, text=True, timeout=60)
+        assert r6.returncode == 0, r6.stdout + r6.stderr
+        wonderpath = json.load(open(os.path.join(tmp, "wonderpath", "site.json")))
+        assert wonderpath["site_url"] == "https://wonder-path.vercel.app", wonderpath
+        assert STATE["domains"]["prj_wonderpath"] == ["wonder-path.vercel.app"], STATE["domains"]
+        assert "wonderpath-app.vercel.app" not in STATE["global_domains"]
+        assert "published=wonderpath" in open(out_file).read()
+
+        # If the requested alias is taken, keep the old domain and leave site.json unchanged.
+        blocked_env = dict(env, ONLY_FOLDER="blocked")
+        r7 = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=blocked_env,
+                            capture_output=True, text=True, timeout=60)
+        assert r7.returncode == 1 and "existing project domains were kept" in (r7.stdout + r7.stderr), r7.stdout + r7.stderr
+        blocked = json.load(open(os.path.join(tmp, "blocked", "site.json")))
+        assert blocked["site_url"] == "https://blocked-old.vercel.app", blocked
+        assert STATE["domains"]["prj_blocked"] == ["blocked-old.vercel.app"], STATE["domains"]
 
         # missing token with a new catalog -> clear error
         os.makedirs(os.path.join(tmp, "fresh"))
