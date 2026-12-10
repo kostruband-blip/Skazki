@@ -507,3 +507,8 @@ if __name__ == "__main__":
     except ApiError as e:
         log("::error::Vercel API error: %s" % e)
         sys.exit(1)
+    except SystemExit as e:
+        if isinstance(e.code, str):
+            log("::error::%s" % e.code)
+            sys.exit(1)
+        raise
