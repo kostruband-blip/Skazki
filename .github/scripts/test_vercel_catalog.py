@@ -101,6 +101,13 @@ class Fake(BaseHTTPRequestHandler):
             aliases = [a for a in STATE["aliases_assigned"]
                        if (not project_id or a.get("projectId") == project_id) and a.get("alias") == domain]
             return self.send(200, {"aliases": aliases, "pagination": {}})
+        if len(parts) == 3 and parts[:2] == ["v4", "aliases"]:
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+            project_id = query.get("projectId", [""])[0]
+            domain = parts[2]
+            matches = [a for a in STATE["aliases_assigned"]
+                       if a.get("alias") == domain and (not project_id or a.get("projectId") == project_id)]
+            return self.send(200, matches[-1]) if matches else self.send(404, {})
         if parts[:2] == ["v13", "deployments"]:
             STATE["deploy_polls"] += 1
             return self.send(200, {"id": parts[2], "readyState": "READY" if STATE["deploy_polls"] > 1 else "BUILDING"})
@@ -285,6 +292,9 @@ def main():
         assert STATE["domains"]["prj_wonderpath-quest"] == ["wonderpath-quest.vercel.app"]
 
         # Alias assignment can target the latest ready production deployment without a new deployment.
+        for deployment in STATE["deployments"]:
+            if deployment.get("projectId") == "prj_wonderpath-quest":
+                deployment["readySubstate"] = "READY"
         assign_env = dict(env, ONLY_FOLDER="wonderpath", ASSIGN_PROJECT_NAME="wonderpath-quest")
         deployment_count = len(STATE["deployments"])
         promotion_count = len(STATE["promotions"])
@@ -298,6 +308,7 @@ def main():
         assert "last promotion alias status: alias=wonderpath-quest.vercel.app status=completed id=promote_alias_1" in ra.stdout, ra.stdout
         assert "deployment alias record: alias=wonderpath-quest.vercel.app uid=alias_1 redirect=None" in ra.stdout, ra.stdout
         assert "global alias record: uid=alias_1 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
+        assert "alias detail lookup: uid=alias_1 project=prj_wonderpath-quest" in ra.stdout, ra.stdout
         assert len(STATE["deployments"]) == deployment_count
         assigned_alias = STATE["aliases_assigned"][-1]
         assert assigned_alias["alias"] == "wonderpath-quest.vercel.app"

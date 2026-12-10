@@ -185,6 +185,9 @@ class Vercel:
         return self.call("GET", "/v1/projects/%s/promote/aliases" % urllib.parse.quote(project_id, safe=""),
                          limit="20")
 
+    def get_alias(self, domain, project_id):
+        return self.call("GET", "/v4/aliases/%s" % urllib.parse.quote(domain, safe=""), projectId=project_id)
+
     def add_domain(self, project_id, domain):
         return self.call("POST", "/v10/projects/%s/domains" % urllib.parse.quote(project_id), {"name": domain})
 
@@ -566,16 +569,19 @@ def assign_latest_production_alias(v, folder, project_name):
     log("::notice::selected existing deployment %s: target=%s readyState=%s readySubstate=%s createdAt=%s." %
         (deployment_id, deployment.get("target"), deployment.get("readyState"),
          deployment.get("readySubstate"), deployment.get("createdAt")))
-    try:
-        v.promote_deployment(project["id"], deployment_id)
-        log("::notice::requested promotion of existing deployment %s without creating a deployment." % deployment_id)
-    except ApiError as e:
-        detail = json.dumps(e.body).lower()
-        if e.status == 409 and "already" in detail and "promot" in detail:
-            log("::warning::Vercel reports deployment %s is already promoted; checking alias mapping." % deployment_id)
-        else:
-            raise SystemExit("Could not promote existing production deployment %s: %s" % (deployment_id, e)) from e
-    wait_for_promotion_alias(v, project["id"], domain)
+    if deployment.get("readySubstate") == "PROMOTED":
+        log("::notice::deployment is already the current production deployment; no promotion request is needed.")
+    else:
+        try:
+            v.promote_deployment(project["id"], deployment_id)
+            log("::notice::requested promotion of existing deployment %s without creating a deployment." % deployment_id)
+            wait_for_promotion_alias(v, project["id"], domain)
+        except ApiError as e:
+            detail = json.dumps(e.body).lower()
+            if e.status == 409 and "current production deployment" in detail:
+                log("::notice::deployment is already current in production; no promotion request is needed.")
+            else:
+                raise SystemExit("Could not promote existing production deployment %s: %s" % (deployment_id, e)) from e
 
     result = v.assign_alias(deployment_id, domain)
     assigned = result.get("alias")
@@ -634,6 +640,14 @@ def assign_latest_production_alias(v, folder, project_name):
             log("::warning::Vercel accepted alias assignment but global alias listing returned no matching record.")
     except ApiError as e:
         log("::warning::could not read the global alias record: %s" % e)
+
+    try:
+        alias = v.get_alias(domain, project["id"])
+        log("::notice::alias detail lookup: uid=%s project=%s deployment=%s deploymentUrl=%s redirect=%s" %
+            (alias.get("uid"), alias.get("projectId"), alias.get("deploymentId"),
+             (alias.get("deployment") or {}).get("url"), alias.get("redirect")))
+    except ApiError as e:
+        log("::warning::alias detail lookup failed: %s" % e)
     return domain
 
 
