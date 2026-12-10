@@ -165,7 +165,9 @@ def main():
         assert old == {"site_url": "https://old.vercel.app", "vercel_project": "old"}
         assert open(os.path.join(tmp, ".vercelignore")).read().splitlines() == ["/old", "/busy", "/pets-directory"]
         assert "published=busy pets-directory" in open(out_file).read()
-        assert STATE["patched"] and all(p == {"commandForIgnoringBuildStep": "git diff --quiet HEAD^ HEAD -- ."} for p in STATE["patched"])
+        ignore_build_patch = {"commandForIgnoringBuildStep": "git diff --quiet HEAD^ HEAD -- ."}
+        nextjs_patch = {"framework": "nextjs", "rootDirectory": "wonderpath", "buildCommand": "npm run build", "installCommand": "npm ci"}
+        assert STATE["patched"] and all(p == ignore_build_patch for p in STATE["patched"]), STATE["patched"]
         assert "Bearer vtok" in STATE["auth"]
         assert all("teamId=team_1" in u for u in STATE["writes"]), STATE["writes"]
 
@@ -196,6 +198,7 @@ def main():
         rn = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=new_project_env,
                             capture_output=True, text=True, timeout=60)
         assert rn.returncode == 0, rn.stdout + rn.stderr
+        assert nextjs_patch in STATE["patched"]
         assert STATE["projects"]["wonderpath-quest"]["rootDirectory"] == "wonderpath"
         assert STATE["domains"]["prj_wonderpath-quest"] == ["wonderpath-quest.vercel.app"]
         assert STATE["domains"]["prj_wonderpath"] == ["wonderpath-app.vercel.app"], STATE["domains"]
@@ -203,11 +206,23 @@ def main():
         wonderpath = json.load(open(os.path.join(tmp, "wonderpath", "site.json")))
         assert wonderpath["site_url"] == "https://wonderpath-app.vercel.app", wonderpath
 
-        # Refuse to overwrite/reuse an existing project with the requested name.
+        # Re-running the operation reuses the same dedicated project only when its folder matches.
+        project_count = len(STATE["projects"])
         redeploy_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="wonderpath-quest")
         rr = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=redeploy_env,
                             capture_output=True, text=True, timeout=60)
-        assert rr.returncode == 1 and "already exists; refusing to modify" in (rr.stdout + rr.stderr), rr.stdout + rr.stderr
+        assert rr.returncode == 0 and "reusing the separate Vercel project" in rr.stdout, rr.stdout + rr.stderr
+        assert len(STATE["projects"]) == project_count
+        assert STATE["domains"]["prj_wonderpath-quest"] == ["wonderpath-quest.vercel.app"]
+
+        # A project name owned by a different source folder is never modified.
+        wrong_root_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="blocked")
+        patches_before = len(STATE["patched"])
+        rw = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=wrong_root_env,
+                            capture_output=True, text=True, timeout=60)
+        assert rw.returncode == 1 and "different source folder" in (rw.stdout + rw.stderr), rw.stdout + rw.stderr
+        assert len(STATE["patched"]) == patches_before
+        assert STATE["domains"]["prj_blocked"] == ["blocked-old.vercel.app"]
 
         # Explicitly selected published folder: add the requested alias first, then remove the old one.
         alias_env = dict(env, ONLY_FOLDER="wonderpath")
