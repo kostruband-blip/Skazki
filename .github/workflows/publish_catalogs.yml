@@ -47,6 +47,10 @@ on:
         description: 'Read-only inspection of the existing WonderPath deployment metadata'
         type: boolean
         default: false
+      inspect_deployment_files:
+        description: 'Read-only inspection of the existing WonderPath deployment file tree'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -82,6 +86,13 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
         run: python .github/scripts/inspect_vercel_deployment.py
+
+      - name: Inspect existing deployment files (read-only)
+        if: ${{ github.event.inputs.inspect_deployment_files == 'true' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+        run: python .github/scripts/inspect_vercel_deployment_files.py
 
       - name: Compare WonderPath URLs without following redirects
         if: ${{ github.event.inputs.compare_routes == 'true' }}
@@ -145,7 +156,7 @@ jobs:
           rm -f "$direct_body" "$alias_body"
 
       - name: Create Vercel projects, deploy, pick subdomains
-        if: ${{ github.event.inputs.compare_routes != 'true' && github.event.inputs.inspect_project_settings != 'true' && github.event.inputs.inspect_deployment != 'true' }}
+        if: ${{ github.event.inputs.compare_routes != 'true' && github.event.inputs.inspect_project_settings != 'true' && github.event.inputs.inspect_deployment != 'true' && github.event.inputs.inspect_deployment_files != 'true' }}
         id: publish
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
