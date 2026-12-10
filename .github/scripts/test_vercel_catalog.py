@@ -13,16 +13,34 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+NEXTJS_SETTINGS = {
+    "framework": "nextjs",
+    "rootDirectory": "wonderpath",
+    "buildCommand": "npm run build",
+    "installCommand": "npm ci",
+    "outputDirectory": None,
+    "commandForIgnoringBuildStep": None,
+}
 STATE = {
     "projects": {
         "busy": {"id": "prj_busy", "name": "busy", "rootDirectory": "other"},
         "wonderpath": {"id": "prj_wonderpath", "name": "wonderpath", "rootDirectory": "wonderpath"},
+        "little-quest-hero": {
+            "id": "prj_little-quest-hero", "name": "little-quest-hero", "rootDirectory": "questkids",
+            "framework": "nextjs", "buildCommand": "npm run build", "installCommand": "npm ci",
+            "outputDirectory": None, "commandForIgnoringBuildStep": "keep-existing-value",
+        },
         "blocked": {"id": "prj_blocked", "name": "blocked", "rootDirectory": "blocked"},
     },
-    "global_domains": {"busy.vercel.app", "pets.vercel.app", "wonderpath-app.vercel.app", "blocked-old.vercel.app", "taken.vercel.app"},  # taken by other accounts
-    "domains": {"prj_wonderpath": ["wonderpath-app.vercel.app"], "prj_blocked": ["blocked-old.vercel.app"]},
+    "global_domains": {"busy.vercel.app", "pets.vercel.app", "wonderpath-app.vercel.app", "little-quest-hero.vercel.app", "blocked-old.vercel.app", "taken.vercel.app"},  # taken by other accounts
+    "domains": {
+        "prj_wonderpath": ["wonderpath-app.vercel.app"],
+        "prj_little-quest-hero": ["little-quest-hero.vercel.app"],
+        "prj_blocked": ["blocked-old.vercel.app"],
+    },
     "deploy_polls": 0,
     "deployments": [],
+    "deployment_requests": [],
     "aliases_assigned": [],
     "patched": [],
     "metrika": [],
@@ -106,6 +124,14 @@ class Fake(BaseHTTPRequestHandler):
         if path == "/v13/deployments":
             assert "skipAutoDetectionConfirmation=1" in self.path
             assert b["target"] == "production" and b["gitSource"]["repoId"] == 42 and b["gitSource"]["sha"] == "abc"
+            if b["name"] in ("wonderpath-quest", "little-quest-hero"):
+                expected_settings = dict(NEXTJS_SETTINGS)
+                if b["name"] == "little-quest-hero":
+                    expected_settings["rootDirectory"] = "questkids"
+                assert b.get("projectSettings") == expected_settings, b
+            else:
+                assert "projectSettings" not in b, b
+            STATE["deployment_requests"].append(b)
             dep_id = "dpl_%d" % (len(STATE["deployments"]) + 1)
             STATE["deployments"].append({
                 "uid": dep_id, "id": dep_id, "projectId": b["project"], "target": "production",
@@ -157,8 +183,15 @@ class Fake(BaseHTTPRequestHandler):
         self.send(404, {})
 
     def do_PATCH(self):
-        STATE["patched"].append(self.body())
-        self.send(200, {})
+        body = self.body()
+        STATE["patched"].append(body)
+        parts = self.path.split("?")[0].strip("/").split("/")
+        if parts[:2] == ["v9", "projects"] and len(parts) == 3:
+            project = next((p for p in STATE["projects"].values() if p.get("id") == parts[2]), None)
+            if project:
+                project.update(body)
+                return self.send(200, project)
+        self.send(200, body)
 
 
 def main():
@@ -171,13 +204,14 @@ def main():
         os.makedirs(os.path.join(tmp, "old"))
         os.makedirs(os.path.join(tmp, "busy"))
         os.makedirs(os.path.join(tmp, "wonderpath"))
+        os.makedirs(os.path.join(tmp, "questkids"))
         os.makedirs(os.path.join(tmp, "blocked"))
         json.dump({"site_url": "", "title": "PetPals"}, open(os.path.join(tmp, "pets-directory", "site.json"), "w"))
         json.dump({"site_url": "https://old.vercel.app", "vercel_project": "old"}, open(os.path.join(tmp, "old", "site.json"), "w"))
         json.dump({"site_url": "", "metrika_id": "5", "vercel_names": ["busy", "Busy Box"]}, open(os.path.join(tmp, "busy", "site.json"), "w"))
         json.dump({"site_url": "https://wonderpath-app.vercel.app", "vercel_names": ["wonder-path"], "vercel_project": "wonderpath"}, open(os.path.join(tmp, "wonderpath", "site.json"), "w"))
+        json.dump({"site_url": "https://little-quest-hero.vercel.app", "vercel_project": "little-quest-hero"}, open(os.path.join(tmp, "questkids", "site.json"), "w"))
         json.dump({"site_url": "https://blocked-old.vercel.app", "vercel_names": ["taken"], "vercel_project": "blocked"}, open(os.path.join(tmp, "blocked", "site.json"), "w"))
-        open(os.path.join(tmp, ".vercelignore"), "w").write("/old\n")
         out_file = os.path.join(tmp, "out.txt")
         env = dict(os.environ, REPO_ROOT=tmp, VERCEL_API=base, METRIKA_API=base, POLL_SECONDS="0",
                    VERCEL_TOKEN="vtok", YANDEX_METRIKA_TOKEN="ytok", GITHUB_REPOSITORY="o/r",
@@ -202,10 +236,10 @@ def main():
 
         old = json.load(open(os.path.join(tmp, "old", "site.json")))
         assert old == {"site_url": "https://old.vercel.app", "vercel_project": "old"}
-        assert open(os.path.join(tmp, ".vercelignore")).read().splitlines() == ["/old", "/busy", "/pets-directory"]
+        assert not os.path.exists(os.path.join(tmp, ".vercelignore")), "publisher must not create a root .vercelignore"
         assert "published=busy pets-directory" in open(out_file).read()
         ignore_build_patch = {"commandForIgnoringBuildStep": "git diff --quiet HEAD^ HEAD -- ."}
-        nextjs_patch = {"framework": "nextjs", "rootDirectory": "wonderpath", "buildCommand": "npm run build", "installCommand": "npm ci"}
+        nextjs_patch = NEXTJS_SETTINGS
         assert STATE["patched"] and all(p == ignore_build_patch for p in STATE["patched"]), STATE["patched"]
         assert "Bearer vtok" in STATE["auth"]
         assert all("teamId=team_1" in u for u in STATE["writes"]), STATE["writes"]
@@ -232,12 +266,16 @@ def main():
         assert rt.returncode == 0 and "taken.vercel.app is unavailable" in rt.stdout, rt.stdout + rt.stderr
         assert STATE["domains"]["prj_blocked"] == ["blocked-old.vercel.app"], STATE["domains"]
 
-        # Creating a separate project deploys the same source but leaves the old project/config untouched.
+        # Creating a separate project passes explicit Next.js settings to Vercel.
+        patches_before_new_project = len(STATE["patched"])
+        requests_before_new_project = len(STATE["deployment_requests"])
         new_project_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="wonderpath-quest")
         rn = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=new_project_env,
                             capture_output=True, text=True, timeout=60)
         assert rn.returncode == 0, rn.stdout + rn.stderr
-        assert nextjs_patch in STATE["patched"]
+        assert STATE["patched"][patches_before_new_project:] == [nextjs_patch], STATE["patched"]
+        new_project_request = STATE["deployment_requests"][requests_before_new_project]
+        assert new_project_request["projectSettings"] == nextjs_patch, new_project_request
         assert STATE["projects"]["wonderpath-quest"]["rootDirectory"] == "wonderpath"
         assert STATE["domains"]["prj_wonderpath-quest"] == ["wonderpath-quest.vercel.app"]
         assert STATE["domains"]["prj_wonderpath"] == ["wonderpath-app.vercel.app"], STATE["domains"]
@@ -245,14 +283,23 @@ def main():
         wonderpath = json.load(open(os.path.join(tmp, "wonderpath", "site.json")))
         assert wonderpath["site_url"] == "https://wonderpath-app.vercel.app", wonderpath
 
-        # Re-running the operation reuses the same dedicated project only when its folder matches.
+        # Reusing a project never changes its saved settings or aliases.
         project_count = len(STATE["projects"])
+        STATE["domains"]["prj_wonderpath-quest"].append("keep-existing-alias.vercel.app")
+        STATE["global_domains"].add("keep-existing-alias.vercel.app")
+        domains_before_reuse = list(STATE["domains"]["prj_wonderpath-quest"])
+        project_settings_before_reuse = dict(STATE["projects"]["wonderpath-quest"])
+        patches_before_reuse = len(STATE["patched"])
+        domain_writes_before_reuse = [write for write in STATE["writes"] if "/domains" in write]
         redeploy_env = dict(env, ONLY_FOLDER="wonderpath", NEW_PROJECT_NAME="wonderpath-quest")
         rr = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=redeploy_env,
                             capture_output=True, text=True, timeout=60)
         assert rr.returncode == 0 and "reusing the separate Vercel project" in rr.stdout, rr.stdout + rr.stderr
         assert len(STATE["projects"]) == project_count
-        assert STATE["domains"]["prj_wonderpath-quest"] == ["wonderpath-quest.vercel.app"]
+        assert len(STATE["patched"]) == patches_before_reuse, STATE["patched"]
+        assert STATE["projects"]["wonderpath-quest"] == project_settings_before_reuse
+        assert STATE["domains"]["prj_wonderpath-quest"] == domains_before_reuse
+        assert [write for write in STATE["writes"] if "/domains" in write] == domain_writes_before_reuse
 
         # Alias assignment can target the latest ready production deployment without a new deployment.
         assign_env = dict(env, ONLY_FOLDER="wonderpath", ASSIGN_PROJECT_NAME="wonderpath-quest")
@@ -268,6 +315,23 @@ def main():
         assert assigned_alias["deploymentId"] == "dpl_4"
         assert assigned_alias["deployment"]["url"] == "dpl_4.vercel.app"
         assert STATE["domains"]["prj_wonderpath"] == ["wonderpath-app.vercel.app"], STATE["domains"]
+
+        # An existing app project gets explicit deployment settings without persistent setting/domain writes.
+        quest_project_before = dict(STATE["projects"]["little-quest-hero"])
+        quest_domains_before = list(STATE["domains"]["prj_little-quest-hero"])
+        patches_before_quest = len(STATE["patched"])
+        domain_writes_before_quest = [write for write in STATE["writes"] if "/domains" in write]
+        requests_before_quest = len(STATE["deployment_requests"])
+        quest_env = dict(env, ONLY_FOLDER="questkids", NEW_PROJECT_NAME="little-quest-hero")
+        rq = subprocess.run([sys.executable, os.path.join(HERE, "vercel_catalog.py")], env=quest_env,
+                            capture_output=True, text=True, timeout=60)
+        assert rq.returncode == 0 and "leaving existing project settings unchanged" in rq.stdout, rq.stdout + rq.stderr
+        assert STATE["patched"][patches_before_quest:] == [], STATE["patched"]
+        assert STATE["projects"]["little-quest-hero"] == quest_project_before
+        assert STATE["domains"]["prj_little-quest-hero"] == quest_domains_before
+        assert [write for write in STATE["writes"] if "/domains" in write] == domain_writes_before_quest
+        quest_request = STATE["deployment_requests"][requests_before_quest]
+        assert quest_request["projectSettings"] == dict(NEXTJS_SETTINGS, rootDirectory="questkids"), quest_request
 
         # URL-only checks don't touch Vercel or deployment state.
         writes_before = len(STATE["writes"])

@@ -6,11 +6,10 @@ A "catalog" is any top-level folder with a site.json file. A catalog that has no
 
   1. creates a Vercel project (Root Directory = the folder, Framework = Other,
      linked to this GitHub repository) under the first free name from the candidate list;
-  2. starts the first production deployment from the current commit and waits for it;
+  2. starts the first production deployment from the selected commit and waits for it;
   3. picks the first free <name>.vercel.app subdomain from the same candidate list;
   4. optionally creates a Yandex Metrika counter (when YANDEX_METRIKA_TOKEN is set);
-  5. writes site_url / vercel_project / metrika_id back into site.json and adds the folder
-     to the root .vercelignore, so the CreatorDirectory project does not publish it.
+  5. writes site_url / vercel_project / metrika_id back into site.json.
 
 The workflow then rebuilds the catalog pages and commits the result; that push makes Vercel
 redeploy the catalog with correct canonical URLs and sitemap.
@@ -147,13 +146,17 @@ class Vercel:
             "gitRepository": {"type": "github", "repo": repo},
         })
 
-    def deploy(self, project, repo_id, sha):
-        return self.call("POST", "/v13/deployments", {
+    def deploy(self, project, repo_id, sha, project_settings=None):
+        body = {
             "name": project["name"],
             "project": project["id"],
             "target": "production",
             "gitSource": {"type": "github", "repoId": int(repo_id), "ref": "main", "sha": sha},
-        }, skipAutoDetectionConfirmation="1", forceNew="1")
+        }
+        if project_settings is not None:
+            body["projectSettings"] = project_settings
+        return self.call("POST", "/v13/deployments", body,
+                         skipAutoDetectionConfirmation="1", forceNew="1")
 
     def get_deployment(self, dep_id):
         return self.call("GET", "/v13/deployments/" + urllib.parse.quote(dep_id))
@@ -421,6 +424,7 @@ def create_separate_project(v, folder, project_name, repo, repo_id, sha):
     if not project_name or slugify(project_name) != project_name:
         raise SystemExit("NEW_PROJECT_NAME must be a lowercase Vercel project slug, such as wonderpath-quest.")
     project = v.get_project(project_name)
+    reusing_project = project is not None
     if project:
         if (project.get("rootDirectory") or "") != folder:
             raise SystemExit("Vercel project '%s' already exists for a different source folder; refusing to modify it." % project_name)
@@ -435,65 +439,92 @@ def create_separate_project(v, folder, project_name, repo, repo_id, sha):
         log("  created separate Vercel project '%s' for %s/" % (project_name, folder))
 
     project_id = project["id"]
-    try:
-        v.patch_project(project_id, {
-            "framework": "nextjs",
-            "rootDirectory": folder,
-            "buildCommand": "npm run build",
-            "installCommand": "npm ci",
-        })
-        log("  configured the project to build the Next.js app in %s/" % folder)
-    except ApiError as e:
-        raise SystemExit("Could not configure the new project for Next.js: %s" % e) from e
+    project_settings = {
+        "framework": "nextjs",
+        "rootDirectory": folder,
+        "buildCommand": "npm run build",
+        "installCommand": "npm ci",
+        "outputDirectory": None,
+        "commandForIgnoringBuildStep": None,
+    }
+    if reusing_project:
+        log("  leaving existing project settings unchanged; passing Next.js settings with this deployment")
+    else:
+        try:
+            patch_response = v.patch_project(project_id, project_settings)
+            if isinstance(patch_response, dict):
+                mismatches = {
+                    key: {"expected": expected, "actual": patch_response[key]}
+                    for key, expected in project_settings.items()
+                    if key in patch_response and patch_response[key] != expected
+                }
+                if mismatches:
+                    raise SystemExit("Vercel project settings PATCH response did not match the request: %s" %
+                                     json.dumps(mismatches, ensure_ascii=False, sort_keys=True))
+                omitted = [key for key in project_settings if key not in patch_response]
+                if omitted:
+                    log("  ::warning::project settings PATCH response omitted %s; the deployment request will still "
+                        "include the explicit projectSettings" % ", ".join(omitted))
+            else:
+                log("  ::warning::project settings PATCH returned no project object; the deployment request will still "
+                    "include the explicit projectSettings")
+            log("  configured the new project to build the Next.js app in %s/" % folder)
+        except ApiError as e:
+            raise SystemExit("Could not configure the new project for Next.js: %s" % e) from e
 
     requested_domain = project_name + ".vercel.app"
     current = v.domains(project_id)
-    added = False
-    if requested_domain not in current:
+    if reusing_project:
+        if requested_domain not in current:
+            raise SystemExit("Expected domain %s is not attached to existing project '%s'; refusing to change domains." %
+                             (requested_domain, project_name))
+        log("  verified existing project domain %s; leaving all project domains unchanged" % requested_domain)
+    else:
+        added = False
+        if requested_domain not in current:
+            try:
+                v.add_domain(project_id, requested_domain)
+                added = True
+                current.append(requested_domain)
+                log("  attached requested project domain %s" % requested_domain)
+            except ApiError as e:
+                if e.status in (400, 409):
+                    raise SystemExit("Requested domain %s became unavailable; the new project was created but not deployed." %
+                                     requested_domain) from e
+                raise
+
+        removed = []
         try:
-            v.add_domain(project_id, requested_domain)
-            added = True
-            current.append(requested_domain)
-            log("  attached requested project domain %s" % requested_domain)
+            for old in [d for d in current if d and d != requested_domain]:
+                v.remove_domain(project_id, old)
+                removed.append(old)
+                log("  removed temporary/default project alias %s" % old)
         except ApiError as e:
-            if e.status in (400, 409):
-                raise SystemExit("Requested domain %s became unavailable; the new project was created but not deployed." %
-                                 requested_domain) from e
-            raise
+            rollback_failures = []
+            for old in reversed(removed):
+                try:
+                    v.add_domain(project_id, old)
+                except ApiError:
+                    rollback_failures.append(old)
+            if added:
+                try:
+                    v.remove_domain(project_id, requested_domain)
+                except ApiError:
+                    rollback_failures.append(requested_domain)
+            detail = " Rollback could not restore: %s." % ", ".join(rollback_failures) if rollback_failures else ""
+            raise SystemExit("Could not set the new project's requested domain; tried to restore its initial aliases.%s" % detail) from e
 
-    removed = []
-    try:
-        for old in [d for d in current if d and d != requested_domain]:
-            v.remove_domain(project_id, old)
-            removed.append(old)
-            log("  removed temporary/default project alias %s" % old)
-    except ApiError as e:
-        rollback_failures = []
-        for old in reversed(removed):
-            try:
-                v.add_domain(project_id, old)
-            except ApiError:
-                rollback_failures.append(old)
-        if added:
-            try:
-                v.remove_domain(project_id, requested_domain)
-            except ApiError:
-                rollback_failures.append(requested_domain)
-        detail = " Rollback could not restore: %s." % ", ".join(rollback_failures) if rollback_failures else ""
-        raise SystemExit("Could not set the new project's requested domain; tried to restore its initial aliases.%s" % detail) from e
+        remaining = v.domains(project_id)
+        if remaining != [requested_domain]:
+            raise SystemExit("New project domain verification failed; project domains are: %s" % ", ".join(remaining))
 
-    remaining = v.domains(project_id)
-    if remaining != [requested_domain]:
-        raise SystemExit("New project domain verification failed; project domains are: %s" % ", ".join(remaining))
-
-    dep = v.deploy(project, repo_id, sha)
+    dep = v.deploy(project, repo_id, sha, project_settings=project_settings)
     log("  started production deployment %s" % (dep.get("id") or dep.get("uid")))
     wait_ready(v, dep)
-    try:
-        v.patch_project(project_id, {"commandForIgnoringBuildStep": IGNORE_BUILD})
-        log("  builds will be skipped when a commit does not touch %s/" % folder)
-    except ApiError as e:
-        log("  ::warning::could not set the ignored build step: %s" % e)
+    if reusing_project:
+        log("  left the existing project's ignored build step unchanged")
+    else:
+        log("  new project's ignored build step is unset")
     log("  DONE: new project %s -> https://%s" % (project_name, requested_domain))
     return "https://" + requested_domain
 
@@ -548,17 +579,6 @@ def create_metrika(token, title, domain):
     data = request("POST", METRIKA_API + "/management/v1/counters", token,
                    {"counter": {"name": title, "site2": {"site": domain}}}, auth="OAuth")
     return str(data["counter"]["id"])
-
-
-def ensure_vercelignore(folder):
-    path = os.path.join(ROOT, ".vercelignore")
-    lines = open(path, encoding="utf-8").read().splitlines() if os.path.exists(path) else []
-    entry = "/" + folder
-    if entry not in lines:
-        lines.append(entry)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines) + "\n")
-        log("  added %s to the root .vercelignore" % entry)
 
 
 def write_output(key, value):
@@ -743,7 +763,6 @@ def main():
         with open(site_path, "w", encoding="utf-8") as f:
             json.dump(cfg, f, ensure_ascii=False, indent=2)
             f.write("\n")
-        ensure_vercelignore(folder)
         published.append(folder)
         summary.append("| %s | %s | %s | %s |" % (folder, project["name"], cfg["site_url"], cfg.get("metrika_id") or "-"))
         log("  DONE: %s -> %s" % (folder, cfg["site_url"]))

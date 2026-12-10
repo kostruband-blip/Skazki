@@ -71,7 +71,8 @@ jobs:
           VERIFY_URL: ${{ github.event.inputs.verify_url || '' }}
           CHECK_ONLY: ${{ github.event.inputs.check || 'false' }}
         run: |
-          export GITHUB_SHA="$(git rev-parse HEAD)"
+          export GITHUB_SHA="$(git rev-parse --verify 'origin/main^{commit}')"
+          echo "::notice::Using production source SHA $GITHUB_SHA from origin/main (ref main)"
           python .github/scripts/vercel_catalog.py
 
       - name: Verify published Vercel URLs
@@ -112,29 +113,31 @@ jobs:
           NEW_PROJECT_URL: ${{ steps.publish.outputs.new_project_url }}
         run: |
           url="$NEW_PROJECT_URL"
-          echo "Checking new project URL $url"
+          echo "Checking new project URL $url without following redirects"
           ok=0
           last_status=000
           last_curl_rc=0
+          last_vercel_error=""
           for attempt in $(seq 1 24); do
-            if status="$(curl --silent --show-error --location --max-time 10 --dump-header /tmp/new-vercel-url-check.headers --output /tmp/new-vercel-url-check.body --write-out '%{http_code}' "$url" 2>/tmp/new-vercel-url-check.err)"; then
+            : > /tmp/new-vercel-url-check.headers
+            if status="$(curl --disable --silent --show-error --max-time 10 --dump-header /tmp/new-vercel-url-check.headers --output /tmp/new-vercel-url-check.body --write-out '%{http_code}' "$url" 2>/tmp/new-vercel-url-check.err)"; then
               last_curl_rc=0
             else
               last_curl_rc=$?
             fi
             last_status="$status"
-            if [ "$last_curl_rc" -eq 0 ] && [[ "$last_status" =~ ^2[0-9][0-9]$ ]]; then
-              echo "Verified $url returns HTTP $last_status"
+            last_vercel_error="$(awk 'tolower($1) == "x-vercel-error:" { sub(/\r$/, "", $2); value=$2 } END { print value }' /tmp/new-vercel-url-check.headers)"
+            if [ "$last_curl_rc" -eq 0 ] && [ "$last_status" = "200" ] && [ -z "$last_vercel_error" ]; then
+              echo "Verified $url returns HTTP 200 without x-vercel-error (redirects are not followed)"
               ok=1
               break
             fi
-            echo "Attempt $attempt: HTTP $last_status, curl exit $last_curl_rc; retrying shortly"
+            echo "Attempt $attempt: HTTP $last_status, curl exit $last_curl_rc, x-vercel-error=${last_vercel_error:-none}; retrying shortly"
             sleep 5
           done
           if [ "$ok" -ne 1 ]; then
             body_b64="$(head -c 512 /tmp/new-vercel-url-check.body | base64 -w0)"
-            vercel_error="$(awk 'tolower($1) == "x-vercel-error:" { sub(/\r$/, "", $2); value=$2 } END { print value }' /tmp/new-vercel-url-check.headers)"
-            echo "::error::New Vercel project URL check failed: $url (last HTTP status $last_status; curl exit $last_curl_rc; x-vercel-error=${vercel_error:-none}; response-body-base64=${body_b64:-empty})"
+            echo "::error::New Vercel project URL check failed: $url (last HTTP status $last_status; curl exit $last_curl_rc; x-vercel-error=${last_vercel_error:-none}; response-body-base64=${body_b64:-empty})"
             exit 1
           fi
 
@@ -158,7 +161,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A .vercelignore $PUBLISHED
+          git add -A -- $PUBLISHED
           git diff --staged --quiet && { echo "Nothing to commit"; exit 0; }
           git commit -m "chore: publish catalogs to Vercel: $PUBLISHED"
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 5; done

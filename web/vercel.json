@@ -4,6 +4,6 @@
     "api/illustrate.js": { "maxDuration": 60 }
   },
   "git": {
-    "deploymentEnabled": { "arena/**": false }
+    "deploymentEnabled": false
   }
 }
