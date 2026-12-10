@@ -19,6 +19,10 @@ on:
         description: 'Only check that the secrets work (creates nothing)'
         type: boolean
         default: false
+      probe_domain:
+        description: 'Check availability of a Vercel alias without keeping it attached'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -49,6 +53,7 @@ jobs:
           YANDEX_METRIKA_TOKEN: ${{ secrets.YANDEX_METRIKA_TOKEN }}
           GITHUB_REPOSITORY_ID: ${{ github.repository_id }}
           ONLY_FOLDER: ${{ github.event.inputs.folder || '' }}
+          PROBE_DOMAIN: ${{ github.event.inputs.probe_domain || '' }}
           CHECK_ONLY: ${{ github.event.inputs.check || 'false' }}
         run: |
           export GITHUB_SHA="$(git rev-parse HEAD)"

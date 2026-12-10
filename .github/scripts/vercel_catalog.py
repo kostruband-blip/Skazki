@@ -27,6 +27,8 @@ Environment:
   YANDEX_METRIKA_TOKEN   optional OAuth token with metrika:write
   ONLY_FOLDER            optional: process just this folder; for a published catalog,
                          replace its domain with the first vercel_names alias
+  PROBE_DOMAIN           optional: check a *.vercel.app alias on the selected published
+                         catalog, then release the temporary assignment
   VERCEL_API / METRIKA_API / POLL_SECONDS / DEPLOY_TIMEOUT   overrides (used by tests)
 
 Exit code 0 = nothing to do or everything published; 1 = an error (details printed).
@@ -296,6 +298,48 @@ def update_published_domain(v, folder, site_path, cfg):
     return domain
 
 
+def probe_published_domain(v, cfg, value):
+    """Check a Vercel alias by briefly adding then releasing it; preserve existing aliases."""
+    base = value.strip().lower()
+    suffix = ".vercel.app"
+    if base.endswith(suffix):
+        base = base[:-len(suffix)]
+    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,50}[a-z0-9])?", base):
+        raise SystemExit("PROBE_DOMAIN must be a Vercel subdomain name, such as wonderpath-quest.")
+    domain = base + suffix
+
+    project_name = cfg.get("vercel_project")
+    project = v.get_project(project_name) if project_name else None
+    if not project:
+        raise SystemExit("Published Vercel project '%s' was not found; no domain was changed." % (project_name or ""))
+    project_id = project["id"]
+    original = v.domains(project_id)
+    if domain in original:
+        log("::notice::%s is already attached to the selected project." % domain)
+        return "already-attached"
+
+    try:
+        v.add_domain(project_id, domain)
+    except ApiError as e:
+        if e.status in (400, 409):
+            log("::warning::%s is unavailable for this Vercel account (HTTP %s)." % (domain, e.status))
+            return "unavailable"
+        raise
+
+    log("  temporary domain assignment succeeded for %s" % domain)
+    try:
+        v.remove_domain(project_id, domain)
+    except ApiError as e:
+        raise SystemExit("Could not release temporary domain %s (HTTP %s); review the project aliases." %
+                         (domain, e.status)) from e
+
+    remaining = v.domains(project_id)
+    if domain in remaining or set(remaining) != set(original):
+        raise SystemExit("Domain probe cleanup verification failed; project domains are: %s" % ", ".join(remaining))
+    log("::notice::%s is available; temporary assignment was removed and existing aliases were preserved." % domain)
+    return "available"
+
+
 def find_or_create_project(v, folder, names, repo):
     for name in names:
         try:
@@ -439,6 +483,17 @@ def main():
             folder, site_path, cfg = existing
             v = Vercel(token, os.environ.get("VERCEL_TEAM_ID", "").strip())
             v.resolve_scope(known_projects())
+            probe_domain = os.environ.get("PROBE_DOMAIN", "").strip()
+            if probe_domain:
+                result = probe_published_domain(v, cfg, probe_domain)
+                write_output("domain_availability", result)
+                write_output("published", "")
+                step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+                if step_summary:
+                    with open(step_summary, "a", encoding="utf-8") as f:
+                        f.write("## Vercel domain availability check\n\n- %s: %s\n" %
+                                (probe_domain, result))
+                return 0
             domain = update_published_domain(v, folder, site_path, cfg)
             write_output("published", folder)
             step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
