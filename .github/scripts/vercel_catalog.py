@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish new catalog folders to Vercel automatically.
+"""Publish new catalogs and manage the preferred Vercel domain for existing catalogs.
 
 A "catalog" is any top-level folder with a site.json file. A catalog that has no
 "vercel_project" key in site.json is treated as new. For every new catalog this script:
@@ -25,7 +25,8 @@ Environment:
   GITHUB_REPOSITORY_ID   numeric repository id (set by GitHub Actions)
   GITHUB_SHA             commit to deploy (set by GitHub Actions)
   YANDEX_METRIKA_TOKEN   optional OAuth token with metrika:write
-  ONLY_FOLDER            optional: process just this folder
+  ONLY_FOLDER            optional: process just this folder; for a published catalog,
+                         replace its domain with the first vercel_names alias
   VERCEL_API / METRIKA_API / POLL_SECONDS / DEPLOY_TIMEOUT   overrides (used by tests)
 
 Exit code 0 = nothing to do or everything published; 1 = an error (details printed).
@@ -157,6 +158,10 @@ class Vercel:
     def add_domain(self, project_id, domain):
         return self.call("POST", "/v10/projects/%s/domains" % urllib.parse.quote(project_id), {"name": domain})
 
+    def remove_domain(self, project_id, domain):
+        return self.call("DELETE", "/v9/projects/%s/domains/%s" % (
+            urllib.parse.quote(project_id, safe=""), urllib.parse.quote(domain, safe="")))
+
     def patch_project(self, project_id, body):
         return self.call("PATCH", "/v9/projects/" + urllib.parse.quote(project_id), body)
 
@@ -214,6 +219,81 @@ def find_catalogs(only=""):
             continue
         out.append((name, site, cfg))
     return out
+
+
+def find_published_catalog(folder):
+    """Return one explicitly requested, already-published catalog without following path input."""
+    if not folder or folder.startswith(".") or "/" in folder or "\\" in folder:
+        return None
+    directory = os.path.abspath(os.path.join(ROOT, folder))
+    if os.path.dirname(directory) != ROOT:
+        return None
+    site = os.path.join(directory, "site.json")
+    if not os.path.isfile(site):
+        return None
+    with open(site, encoding="utf-8") as f:
+        cfg = json.load(f)
+    return (folder, site, cfg) if cfg.get("vercel_project") else None
+
+
+def update_published_domain(v, folder, site_path, cfg):
+    """Set one preferred *.vercel.app alias and remove the project's other domain aliases."""
+    project_name = cfg.get("vercel_project")
+    project = v.get_project(project_name) if project_name else None
+    if not project:
+        raise SystemExit("Published Vercel project '%s' was not found; no domain was changed." % (project_name or ""))
+    names = candidates(folder, cfg)
+    domain = names[0] + ".vercel.app"
+    current = v.domains(project["id"])
+    added = False
+    if domain not in current:
+        try:
+            v.add_domain(project["id"], domain)
+            added = True
+            log("  attached requested domain %s" % domain)
+        except ApiError as e:
+            if e.status in (400, 409):
+                raise SystemExit("Requested domain %s is unavailable; existing project domains were kept." % domain)
+            raise
+
+    old_domains = [old for old in current if old and old != domain]
+    removed = []
+    try:
+        for old in old_domains:
+            try:
+                v.remove_domain(project["id"], old)
+            except ApiError as e:
+                if e.status == 404:
+                    continue
+                raise
+            removed.append(old)
+            log("  removed previous domain %s" % old)
+    except ApiError as e:
+        rollback_failures = []
+        for old in reversed(removed):
+            try:
+                v.add_domain(project["id"], old)
+            except ApiError:
+                rollback_failures.append(old)
+        if added:
+            try:
+                v.remove_domain(project["id"], domain)
+            except ApiError:
+                rollback_failures.append(domain)
+        detail = " Rollback could not restore: %s." % ", ".join(rollback_failures) if rollback_failures else ""
+        raise SystemExit("Could not remove all previous domains; tried to restore the original aliases.%s" % detail) from e
+
+    remaining = v.domains(project["id"])
+    if domain not in remaining or any(alias != domain for alias in remaining):
+        raise SystemExit("Domain cleanup verification failed; project domains are: %s" % ", ".join(remaining))
+    log("  verified project domains: %s" % domain)
+
+    cfg["site_url"] = "https://" + domain
+    with open(site_path, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    log("  DONE: %s now uses only %s" % (folder, cfg["site_url"]))
+    return domain
 
 
 def find_or_create_project(v, folder, names, repo):
@@ -348,7 +428,24 @@ def main():
     if os.environ.get("CHECK_ONLY", "").strip().lower() in ("1", "true", "yes"):
         return check_secrets()
     token = os.environ.get("VERCEL_TOKEN", "").strip()
-    catalogs = find_catalogs(os.environ.get("ONLY_FOLDER", "").strip())
+    only_folder = os.environ.get("ONLY_FOLDER", "").strip()
+    catalogs = find_catalogs(only_folder)
+    if not catalogs and only_folder:
+        existing = find_published_catalog(only_folder)
+        if existing:
+            if not token:
+                log("::error::Secret VERCEL_TOKEN is missing. Add it in Settings -> Secrets and variables -> Actions.")
+                return 1
+            folder, site_path, cfg = existing
+            v = Vercel(token, os.environ.get("VERCEL_TEAM_ID", "").strip())
+            v.resolve_scope(known_projects())
+            domain = update_published_domain(v, folder, site_path, cfg)
+            write_output("published", folder)
+            step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+            if step_summary:
+                with open(step_summary, "a", encoding="utf-8") as f:
+                    f.write("## Updated Vercel domain\n\n| Folder | Vercel project | URL |\n|---|---|---|\n| %s | %s | https://%s |\n" % (folder, cfg["vercel_project"], domain))
+            return 0
     if not catalogs:
         log("No new catalogs to publish.")
         write_output("published", "")

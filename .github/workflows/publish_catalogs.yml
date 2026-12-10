@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       folder:
-        description: 'Only this folder (empty = every new catalog)'
+        description: 'Only this folder (empty = every new catalog; published folder = replace its Vercel domain)'
         required: false
         default: ''
       check:
@@ -53,6 +53,27 @@ jobs:
         run: |
           export GITHUB_SHA="$(git rev-parse HEAD)"
           python .github/scripts/vercel_catalog.py
+
+      - name: Verify published Vercel URLs
+        if: steps.publish.outputs.published != ''
+        env:
+          PUBLISHED: ${{ steps.publish.outputs.published }}
+        run: |
+          for d in $PUBLISHED; do
+            url="$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['site_url'])" "$d/site.json")"
+            echo "Checking $url"
+            ok=0
+            for attempt in $(seq 1 24); do
+              if curl --fail --silent --show-error --location --max-time 10 --output /dev/null "$url"; then
+                echo "Verified $url returns HTTP success"
+                ok=1
+                break
+              fi
+              echo "Attempt $attempt did not reach $url; retrying shortly"
+              sleep 5
+            done
+            [ "$ok" -eq 1 ] || { echo "::error::Published URL did not become available: $url"; exit 1; }
+          done
 
       - name: Validate and rebuild published catalogs
         if: steps.publish.outputs.published != ''

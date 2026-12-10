@@ -2,10 +2,7 @@
   "site_url": "https://wonderpath-app.vercel.app",
   "title": "Тропа Чудес / WonderPath",
   "vercel_names": [
-    "wonderpath",
-    "wonderpath-app",
-    "wonderpath-stories",
-    "wonderpath-tales"
+    "wonder-path"
   ],
   "contact_email": "",
   "github_issues": "https://github.com/kostruband-blip/Skazki/issues/new",
