@@ -166,7 +166,8 @@ function scaffold({ slug, engine }, app, rootDir = root) {
 }
 
 async function generateSvgs(dir, slug, style, content, engine, deps) {
-  const { askTextImpl, log } = deps;
+  const { log } = deps;
+  const askTextImpl = deps.askTextImpl || askText;
   const out = join(dir, 'public', 'images', slug);
   mkdirSync(out, { recursive: true });
   let created = 0, cached = 0;
@@ -223,7 +224,7 @@ export async function generateApp(opts, deps = {}) {
   const dir = scaffold({ slug, engine }, app, rootDir);
   log(`Каркас apps/${slug} создан`);
 
-  const { created, cached } = await generateSvgs(dir, slug, style, content, engine, { ...deps, env, log });
+  const { created, cached } = await generateSvgs(dir, slug, style, content, engine, { ...deps, askJsonImpl, askTextImpl, env, log });
   log(`SVG: создано ${created}, из кэша ${cached}`);
   return { slug, dir, created, cached, app };
 }
