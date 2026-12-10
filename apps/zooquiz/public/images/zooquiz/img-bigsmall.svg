@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-bigsmall">
+<rect x="0" y="0" width="400" height="300" fill="#EFF6FF"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#BFDBFE"/>
+<ellipse cx="200" cy="274" rx="160" ry="18" fill="#93C5FD"/>
+<ellipse cx="140" cy="216" rx="70" ry="52" fill="#94A3B8"/>
+<circle cx="196" cy="182" r="36" fill="#94A3B8"/>
+<path d="M176 162 q-24 -4 -28 -26 q22 4 36 18 z" fill="#64748B"/>
+<ellipse cx="224" cy="222" rx="20" ry="26" fill="#94A3B8"/>
+<circle cx="182" cy="176" r="6" fill="#2B2B3A"/><circle cx="206" cy="176" r="6" fill="#2B2B3A"/><circle cx="185" cy="173" r="3" fill="#fff"/><circle cx="209" cy="173" r="3" fill="#fff"/>
+<rect x="104" y="252" width="20" height="26" rx="9" fill="#64748B"/><rect x="164" y="252" width="20" height="26" rx="9" fill="#64748B"/>
+<ellipse cx="310" cy="256" rx="34" ry="22" fill="#D1D5DB"/>
+<circle cx="340" cy="242" r="16" fill="#D1D5DB"/>
+<circle cx="346" cy="240" r="4" fill="#2B2B3A"/><circle cx="336" cy="240" r="4" fill="#2B2B3A"/>
+<path d="M282 250 q-16 -4 -14 -20" stroke="#D1D5DB" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M282 140 L282 176 M270 140 h24" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>
+<text x="282" y="132" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#EF4444" text-anchor="middle">VS</text>
+</svg>

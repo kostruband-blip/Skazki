@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="sticker-leaf">
+<rect x="0" y="0" width="400" height="300" fill="#DCFCE7"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#BBF7D0"/>
+<circle cx="200" cy="150" r="120" fill="#FFF7ED" stroke="#EA580C" stroke-width="8"/><path d="M200 96 q56 -20 64 44 q6 52 -64 68 q-70 -16 -64 -68 q8 -64 64 -44" fill="#22C55E" stroke="#16A34A" stroke-width="6"/>
+<path d="M200 112 v84 M200 140 q24 -14 40 -10 M200 164 q-24 -14 -40 -10" stroke="#DCFCE7" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="60" cy="50" r="7" fill="#16A34A"/><circle cx="340" cy="60" r="7" fill="#FBBF24"/><circle cx="90" cy="210" r="7" fill="#16A34A"/><circle cx="320" cy="220" r="7" fill="#FBBF24"/><circle cx="200" cy="34" r="7" fill="#16A34A"/><circle cx="40" cy="130" r="7" fill="#FBBF24"/><circle cx="360" cy="140" r="7" fill="#16A34A"/>
+</svg>

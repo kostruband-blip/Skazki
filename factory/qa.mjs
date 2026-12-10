@@ -43,14 +43,24 @@ export function checkLocales(app) {
   if (!localeBlocks.length) errors.push('app.json: не найдено ни одного блока локалей ru/uk/en');
   for (const { path, node } of localeBlocks) {
     for (const l of ['ru', 'uk', 'en']) {
-      if (typeof node[l] !== 'string' || !node[l].trim()) errors.push(`${path}.${l}: пустой перевод`);
-      if (Array.isArray(node[l])) errors.push(`${path}.${l}: ожидалась строка`);
+      const v = node[l];
+      if (typeof v === 'string') {
+        if (!v.trim()) errors.push(`${path}.${l}: пустой перевод`);
+      } else if (Array.isArray(v)) {
+        if (!v.length || v.some((x) => typeof x !== 'string' || !x.trim())) errors.push(`${path}.${l}: пустой перевод в массиве`);
+      } else {
+        errors.push(`${path}.${l}: ожидалась строка или массив строк`);
+      }
     }
   }
   const ukStrings = [];
   const findUk = (node, path) => {
     if (node && typeof node === 'object' && !Array.isArray(node)) {
       if (typeof node.uk === 'string') { ukStrings.push({ path: path + '.uk', value: node.uk }); return; }
+      if (Array.isArray(node.uk)) {
+        node.uk.forEach((v, i) => { if (typeof v === 'string') ukStrings.push({ path: `${path}.uk[${i}]`, value: v }); });
+        return;
+      }
       Object.entries(node).forEach(([k, v]) => findUk(v, path ? `${path}.${k}` : k));
     } else if (Array.isArray(node)) node.forEach((v, i) => findUk(v, `${path}[${i}]`));
   };

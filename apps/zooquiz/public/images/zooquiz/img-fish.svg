@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-fish">
+<rect x="0" y="0" width="400" height="300" fill="#BAE6FD"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#7DD3FC"/>
+<rect x="0" y="0" width="400" height="300" fill="#BAE6FD"/>
+<circle cx="60" cy="60" r="6" fill="#E0F2FE"/><circle cx="140" cy="115" r="9" fill="#E0F2FE"/><circle cx="300" cy="170" r="12" fill="#E0F2FE"/><circle cx="350" cy="225" r="6" fill="#E0F2FE"/>
+<ellipse cx="210" cy="170" rx="84" ry="56" fill="#F97316"/>
+<path d="M126 170 L74 132 L74 208 Z" fill="#FB923C"/>
+<path d="M210 116 q22 -34 52 -20 q-14 24 -44 34 z" fill="#FB923C"/>
+<circle cx="258" cy="158" r="10" fill="#fff"/><circle cx="260" cy="160" r="5" fill="#2B2B3A"/>
+<path d="M270 186 q-12 10 -26 4" stroke="#7C2D12" stroke-width="4" fill="none" stroke-linecap="round"/>
+<ellipse cx="204" cy="176" rx="34" ry="24" fill="#FDBA74"/>
+<ellipse cx="200" cy="286" rx="150" ry="14" fill="#0EA5E9"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-dog">
+<rect x="0" y="0" width="400" height="300" fill="#FAF5FF"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#E9D5FF"/>
+<ellipse cx="200" cy="270" rx="130" ry="20" fill="#FDE68A" opacity="0.35"/>
+<ellipse cx="200" cy="206" rx="78" ry="50" fill="#D2A679"/>
+<rect x="150" y="242" width="18" height="34" rx="8" fill="#D2A679"/>
+<rect x="234" y="242" width="18" height="34" rx="8" fill="#D2A679"/>
+<circle cx="268" cy="178" r="36" fill="#D2A679"/>
+<path d="M248 154 q-20 -22 -6 -42 q20 12 22 36 z" fill="#8B5E34"/>
+<circle cx="255" cy="176" r="6" fill="#2B2B3A"/><circle cx="281" cy="176" r="6" fill="#2B2B3A"/><circle cx="258" cy="173" r="3" fill="#fff"/><circle cx="284" cy="173" r="3" fill="#fff"/>
+<ellipse cx="294" cy="188" rx="14" ry="10" fill="#2B2B3A"/>
+<path d="M276 202 q10 8 18 0" stroke="#2B2B3A" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M124 200 q-28 -12 -22 -38" stroke="#D2A679" stroke-width="12" fill="none" stroke-linecap="round"/>
+<text x="196" y="120" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#9333EA" text-anchor="middle">С</text>
+</svg>

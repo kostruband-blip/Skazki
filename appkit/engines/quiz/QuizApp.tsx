@@ -14,7 +14,7 @@ export type QuizData = {
   slug: string; engine: 'quiz';
   title: Rec; tagline: Rec; age: string; palette: Record<string, string>;
   images: Record<string, string>;
-  questions: Array<{ id: string; image: string; q: Rec; options: Rec[]; correct: number }>;
+  questions: Array<{ id: string; image: string; q: Rec; options: Record<string, string[]>; correct: number }>;
   freeLevels: number;
   pro: { title: Rec; text: Rec; benefits: Rec[]; image: string };
   diploma: { title: Rec; text: Rec; image: string };
@@ -33,6 +33,7 @@ export default function QuizApp({ data, lang }: { data: QuizData; lang: Lang }) 
   const free = data.freeLevels;
   const total = data.questions.length;
   const q = data.questions[Math.min(i, total - 1)];
+  const opts = q.options[lang] ?? q.options.ru;
 
   const start = () => { setScreen('quiz'); setI(Math.min(done, free - 1)); setPicked(null); setScore(0); };
   const choose = (idx: number) => {
@@ -70,11 +71,11 @@ export default function QuizApp({ data, lang }: { data: QuizData; lang: Lang }) 
           <Mascot src={q.image} alt="" />
           <h2 className="ak-h2">{q.q[lang]}</h2>
           <div className="ak-options">
-            {q.options.map((o, idx) => (
+            {opts.map((o, idx) => (
               <button key={idx} type="button"
                 className={`ak-btn ghost ak-opt ${picked === idx ? (idx === q.correct ? 'right' : 'wrong') : ''} ${picked !== null && idx === q.correct ? 'right' : ''}`}
                 onClick={() => choose(idx)} disabled={picked !== null}>
-                {o[lang]}
+                {o}
               </button>
             ))}
           </div>
