@@ -164,5 +164,6 @@ export async function ask(prompt, opts = {}) {
   );
 }
 
-export const askJson = (prompt, opts) => ask(prompt, { ...opts, json: true });
-export const askText = (prompt, opts) => ask(prompt, { ...opts, json: false, temperature: 0.6 });
+// askJson возвращает сам JSON-объект, askText — строку (без обёртки {value, cell})
+export const askJson = async (prompt, opts) => (await ask(prompt, { ...opts, json: true })).value;
+export const askText = async (prompt, opts) => (await ask(prompt, { ...opts, json: false, temperature: 0.6 })).value;
