@@ -86,7 +86,8 @@ jobs:
           GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
           GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'echo "::error::строка $LINENO: $BASH_COMMAND → код $?"' ERR
           if ! node factory/stacks.mjs > /tmp/stacks.json 2> /tmp/stacks.err; then
             grep -v '^[[:space:]]*$' /tmp/stacks.err | tail -n 12 | sed 's/^/::error::/'
             exit 1
