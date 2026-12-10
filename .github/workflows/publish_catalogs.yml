@@ -117,7 +117,7 @@ jobs:
           last_status=000
           last_curl_rc=0
           for attempt in $(seq 1 24); do
-            if status="$(curl --silent --show-error --location --max-time 10 --output /tmp/new-vercel-url-check.body --write-out '%{http_code}' "$url" 2>/tmp/new-vercel-url-check.err)"; then
+            if status="$(curl --silent --show-error --location --max-time 10 --dump-header /tmp/new-vercel-url-check.headers --output /tmp/new-vercel-url-check.body --write-out '%{http_code}' "$url" 2>/tmp/new-vercel-url-check.err)"; then
               last_curl_rc=0
             else
               last_curl_rc=$?
@@ -132,7 +132,9 @@ jobs:
             sleep 5
           done
           if [ "$ok" -ne 1 ]; then
-            echo "::error::New Vercel project URL check failed: $url (last HTTP status $last_status; curl exit $last_curl_rc)"
+            body_b64="$(head -c 512 /tmp/new-vercel-url-check.body | base64 -w0)"
+            vercel_error="$(awk 'tolower($1) == "x-vercel-error:" { sub(/\r$/, "", $2); value=$2 } END { print value }' /tmp/new-vercel-url-check.headers)"
+            echo "::error::New Vercel project URL check failed: $url (last HTTP status $last_status; curl exit $last_curl_rc; x-vercel-error=${vercel_error:-none}; response-body-base64=${body_b64:-empty})"
             exit 1
           fi
 
