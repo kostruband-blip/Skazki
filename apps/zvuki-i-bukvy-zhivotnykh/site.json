@@ -1,0 +1,14 @@
+{
+  "site_url": "https://zvuki-i-bukvy-zhivotnykh-app.vercel.app",
+  "title": "Звуки и буквы животных / Animal Sounds and Letters",
+  "vercel_names": [
+    "zvuki-i-bukvy-zhivotnykh-app",
+    "zvuki-i-bukvy-zhivotnykh-kids",
+    "zvuki-i-bukvy-zhivotnykh-quest"
+  ],
+  "metrika_id": "",
+  "engine": "trainer",
+  "ages": [
+    "3-5"
+  ]
+}

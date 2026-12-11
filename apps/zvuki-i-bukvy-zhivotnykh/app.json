@@ -1,0 +1,202 @@
+{
+  "slug": "zvuki-i-bukvy-zhivotnykh",
+  "engine": "trainer",
+  "title": {
+    "ru": "Звуки и буквы животных",
+    "uk": "Звуки та букви тварин",
+    "en": "Animal Sounds and Letters"
+  },
+  "tagline": {
+    "ru": "Весело повторяем звуки и учим первые буквы",
+    "uk": "Весело повторюємо звуки та вивчаємо перші букви",
+    "en": "Fun animal sounds and early letter learning"
+  },
+  "age": "4-6",
+  "palette": {
+    "primary": "#F4A261",
+    "bg": "#FFF9EC",
+    "text": "#4A3728"
+  },
+  "images": {
+    "mascot": "/images/zvuki-i-bukvy-zhivotnykh/hero-mascot.svg",
+    "joy": "/images/zvuki-i-bukvy-zhivotnykh/mascot-joy.svg",
+    "support": "/images/zvuki-i-bukvy-zhivotnykh/mascot-support.svg",
+    "celebrate": "/images/zvuki-i-bukvy-zhivotnykh/mascot-celebrate.svg",
+    "pro": "/images/zvuki-i-bukvy-zhivotnykh/pro-card.svg",
+    "sticker": "/images/zvuki-i-bukvy-zhivotnykh/sticker-reward.svg"
+  },
+  "freeLevels": 4,
+  "pro": {
+    "image": "/images/zvuki-i-bukvy-zhivotnykh/pro-card.svg",
+    "title": {
+      "ru": "Полный курс в Telegram-боте",
+      "uk": "Повний курс у Telegram-боті",
+      "en": "Full Course in Telegram Bot"
+    },
+    "text": {
+      "ru": "Откройте расширенные интерактивные уроки с веселыми играми и озвучкой в нашем удобном боте.",
+      "uk": "Відкрийте розширені інтерактивні уроки з веселими іграми та озвученням у нашому зручному боті.",
+      "en": "Unlock extended interactive lessons with fun games and audio in our friendly bot."
+    },
+    "benefits": [
+      {
+        "ru": "Более пятидесяти озвученных персонажей",
+        "uk": "Понад п'ятдесят озвучених персонажів",
+        "en": "Over fifty voiced animal characters"
+      },
+      {
+        "ru": "Игровые задания для развития правильной речи",
+        "uk": "Ігрові завдання для розвитку правильного мовлення",
+        "en": "Playful tasks for developing clear speech"
+      },
+      {
+        "ru": "Удобный доступ в любое время дня",
+        "uk": "Зручний доступ у будь-який час доби",
+        "en": "Convenient access anytime of the day"
+      }
+    ]
+  },
+  "diploma": {
+    "image": "/images/zvuki-i-bukvy-zhivotnykh/diploma-art.svg",
+    "title": {
+      "ru": "Именная грамота юного исследователя",
+      "uk": "Іменна грамота юного дослідника",
+      "en": "Personalized Young Explorer Certificate"
+    },
+    "text": {
+      "ru": "После завершения всех заданий вы сможете распечатать красочную грамоту с именем вашего малыша.",
+      "uk": "Після проходження всіх завдань ви зможете роздрукувати яскраву грамоту з ім'ям вашого малюка.",
+      "en": "Upon completing all activities, you can print a colorful diploma featuring your child's name."
+    }
+  },
+  "cards": [
+    {
+      "id": "cat",
+      "letter": "М",
+      "prompt": {
+        "ru": "Погладь пушистого котенка и помурчи вместе с ним!",
+        "uk": "Погладь пухнасте кошеня та помуркочи разом із ним!",
+        "en": "Pet the fluffy kitten and purr softly together!"
+      },
+      "sound": {
+        "ru": "Мур-мур-мур!",
+        "uk": "Мур-мур-мур!",
+        "en": "Purr-purr-purr!"
+      },
+      "scene": "Пушистый рыжий котенок сладко потягивается на мягкой подушке.",
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-cat.svg"
+    },
+    {
+      "id": "dog",
+      "letter": "Г",
+      "prompt": {
+        "ru": "Улыбнись веселому щенку и звонко потявкай!",
+        "uk": "Посміхнися веселому цуценяті та дзвінко погавкай!",
+        "en": "Smile at the playful puppy and bark happily!"
+      },
+      "sound": {
+        "ru": "Гав-гав-гав!",
+        "uk": "Гав-гав-гав!",
+        "en": "Woof-woof-woof!"
+      },
+      "scene": "Маленький пятнистый щенок виляет хвостиком на зеленой лужайке.",
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-dog.svg"
+    },
+    {
+      "id": "bee",
+      "letter": "Ж",
+      "prompt": {
+        "ru": "Покружись как пчелка над цветами и пожужжи!",
+        "uk": "Покружляй як бджілка над квітами та подзижчи!",
+        "en": "Buzz like a happy little bumblebee over flowers!"
+      },
+      "sound": {
+        "ru": "Ж-ж-ж-ж-ж!",
+        "uk": "Дж-дж-дж-дж!",
+        "en": "Buzzz-buzzz!"
+      },
+      "scene": "Полосатая пчелка собирает сладкую пыльцу с яркого лесного колокольчика.",
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-bee.svg"
+    },
+    {
+      "id": "owl",
+      "letter": "У",
+      "prompt": {
+        "ru": "Похлопай крыльями как мудрая совушка и поухай!",
+        "uk": "Поплескай крильцями як мудра сова та поукай!",
+        "en": "Flap your wings like a wise owl and hoot gently!"
+      },
+      "sound": {
+        "ru": "У-ху, у-ху!",
+        "uk": "У-ху, у-ху!",
+        "en": "Hoot-hoot!"
+      },
+      "scene": "Круглоглазый совенок сидит на ветке старого дуба в вечернем лесу.",
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-owl.svg"
+    },
+    {
+      "id": "sheep",
+      "letter": "Б",
+      "prompt": {
+        "ru": "Попрыгай по мягкой травке и поблеи вместе с овечкой!",
+        "uk": "Пострибай по м'якій травичці та побекай разом із вівцею!",
+        "en": "Hop on the soft grass and baa along with the lamb!"
+      },
+      "sound": {
+        "ru": "Бе-е-е, ме-е-е!",
+        "uk": "Бе-е-е, ме-е-е!",
+        "en": "Baa-baa-baa!"
+      },
+      "scene": "Кудрявый белый ягненок щиплет сочную траву на солнечном холмике.",
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-sheep.svg"
+    },
+    {
+      "id": "duck",
+      "letter": "К",
+      "prompt": {
+        "ru": "Поплавай вместе с уточкой и весело покрякай!",
+        "uk": "Поплавай разом із качечкою та весело покахкай!",
+        "en": "Swim with the duckling and quack happily!"
+      },
+      "sound": {
+        "ru": "Кря-кря-кря!",
+        "uk": "Ках-ках-ках!",
+        "en": "Quack-quack!"
+      },
+      "scene": "Желтый утенок весело плещется в чистом пруду среди кувшинок.",
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-duck.svg"
+    },
+    {
+      "id": "horse",
+      "letter": "И",
+      "prompt": {
+        "ru": "Поцокай копытцами и звонко заржи как лошадка!",
+        "uk": "Поцокай копитцями та дзвінко заіржи як коник!",
+        "en": "Clop your hooves and neigh like a proud pony!"
+      },
+      "sound": {
+        "ru": "И-го-го!",
+        "uk": "І-го-го!",
+        "en": "Neigh-neigh!"
+      },
+      "scene": "Грациозная лошадка с красивой гривой гуляет по просторному полю.",
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-horse.svg"
+    },
+    {
+      "id": "mouse",
+      "letter": "П",
+      "prompt": {
+        "ru": "Спрячься в норку и тихонечко попищи как мышка!",
+        "uk": "Сховайся в нірку та тихесенько попищи як мишка!",
+        "en": "Hide in the burrow and squeak like a little mouse!"
+      },
+      "sound": {
+        "ru": "Пи-пи-пи!",
+        "uk": "Пі-пі-пі!",
+        "en": "Squeak-squeak!"
+      },
+      "scene": "Маленькая серенькая мышка держит в лапках вкусное пшеничное зернышко.",
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-mouse.svg"
+    }
+  ]
+}
