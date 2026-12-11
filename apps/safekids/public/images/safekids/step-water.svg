@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="step-water">
-<rect x="0" y="0" width="400" height="300" fill="#BAE6FD"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#7DD3FC"/>
-<rect x="0" y="180" width="400" height="120" fill="#0EA5E9"/>
-<path d="M0 180 Q50 168 100 180 T200 180 T300 180 T400 180 L400 200 L0 200 Z" fill="#38BDF8"/>
-<path d="M40 230 q14 -10 28 0" stroke="#BAE6FD" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M130 230 q14 -10 28 0" stroke="#BAE6FD" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M250 230 q14 -10 28 0" stroke="#BAE6FD" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M340 230 q14 -10 28 0" stroke="#BAE6FD" stroke-width="5" fill="none" stroke-linecap="round"/>
-<ellipse cx="200" cy="270" rx="120" ry="26" fill="#FDE68A"/>
-<circle cx="200" cy="90" r="40" fill="#FBBF24"/>
-<path d="M176 62 Q200 40 224 62" stroke="#DC2626" stroke-width="10" fill="none" stroke-linecap="round"/>
-<circle cx="186" cy="88" r="7" fill="#2B2B3A"/><circle cx="214" cy="88" r="7" fill="#2B2B3A"/><circle cx="189" cy="85" r="3" fill="#fff"/><circle cx="217" cy="85" r="3" fill="#fff"/><path d="M191 106 Q200 118 209 106" stroke="#2B2B3A" stroke-width="4" fill="none" stroke-linecap="round"/>
-<path d="M300 120 a26 26 0 1 1 0 52 a26 26 0 1 1 0 -52" fill="#38BDF8" opacity="0.6"/>
-<circle cx="308" cy="136" r="5" fill="#fff"/><circle cx="296" cy="152" r="4" fill="#fff"/>
-</svg>
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#FFF7ED"/><path d="M0 220 Q200 200 400 220 L400 300 L0 300 Z" fill="#EA580C" opacity="0.3"/><path d="M50 180 Q100 150 150 180 T250 180 T350 180" stroke="#2B2B3A" stroke-width="4" fill="none"/><circle cx="100" cy="150" r="40" fill="#EA580C" stroke="#2B2B3A" stroke-width="3"/><ellipse cx="85" cy="140" rx="6" ry="8" fill="#2B2B3A"/><ellipse cx="115" cy="140" rx="6" ry="8" fill="#2B2B3A"/><path d="M70 170 Q100 190 130 170" stroke="#2B2B3A" stroke-width="3" fill="none"/><path d="M300 100 L300 250 M290 250 L310 250" stroke="#2B2B3A" stroke-width="4"/><rect x="290" y="70" width="20" height="30" rx="5" fill="#2B2B3A"/><circle cx="300" cy="80" r="6" fill="#EA580C"/><circle cx="300" cy="95" r="6" fill="#2B2B3A"/><path d="M250 200 L280 200 L265 170 Z" fill="#EA580C" stroke="#2B2B3A" stroke-width="2"/><path d="M320 230 L350 230 L335 200 Z" fill="#EA580C" stroke="#2B2B3A" stroke-width="2"/></svg>

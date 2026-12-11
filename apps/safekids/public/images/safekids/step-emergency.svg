@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="step-emergency">
-<rect x="0" y="0" width="400" height="300" fill="#FFEDD5"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#FED7AA"/>
-<rect x="60" y="60" width="280" height="180" rx="20" fill="#FFF7ED" stroke="#EA580C" stroke-width="8"/>
-<rect x="84" y="84" width="232" height="56" rx="12" fill="#1F2937"/>
-<text x="200" y="126" font-family="Arial, sans-serif" font-size="44" font-weight="bold" fill="#fff" text-anchor="middle">112</text>
-<circle cx="130" cy="196" r="26" fill="#EF4444"/><rect x="122" y="174" width="16" height="44" rx="4" fill="#fff"/>
-<rect x="110" y="186" width="40" height="16" rx="4" fill="#fff"/>
-<rect x="180" y="170" width="140" height="52" rx="12" fill="#FED7AA"/>
-<rect x="194" y="184" width="70" height="10" rx="5" fill="#B45309"/><rect x="194" y="200" width="100" height="10" rx="5" fill="#D97706"/>
-<circle cx="330" cy="250" r="30" fill="#22C55E"/><path d="M318 250 l8 8 16 -18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
-</svg>
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#FFF7ED"/><path d="M0 250h400v50H0z" fill="#D1D5DB"/><path d="M50 250h20v50H50zM110 250h20v50H110zM170 250h20v50H170zM230 250h20v50H230zM290 250h20v50H290zM350 250h20v50H350z" fill="#FFF7ED"/><rect x="320" y="100" width="30" height="150" rx="5" fill="#2B2B3A"/><rect x="325" y="110" width="20" height="50" rx="2" fill="#9CA3AF"/><circle cx="335" cy="125" r="7" fill="#EA580C"/><circle cx="335" cy="145" r="7" fill="#22C55E"/><path d="M80 180c-20 0-30 20-30 40s10 40 30 40 30-20 30-40-10-40-30-40z" fill="#FDBA74" stroke="#2B2B3A" stroke-width="3"/><ellipse cx="70" cy="205" rx="4" ry="6" fill="#2B2B3A"/><ellipse cx="90" cy="205" rx="4" ry="6" fill="#2B2B3A"/><path d="M75 220h10" stroke="#2B2B3A" stroke-width="2"/><path d="M150 150c-30 0-40 30-40 60s10 60 40 60 40-30 40-60-10-60-40-60z" fill="#D1D5DB" stroke="#2B2B3A" stroke-width="3"/><ellipse cx="140" cy="185" rx="5" ry="8" fill="#2B2B3A"/><ellipse cx="160" cy="185" rx="5" ry="8" fill="#2B2B3A"/><path d="M145 210h10" stroke="#2B2B3A" stroke-width="2"/><path d="M130 150l-10-30m40 0l-10 30" stroke="#2B2B3A" stroke-width="4" stroke-linecap="round"/><path d="M180 200l20-10" stroke="#2B2B3A" stroke-width="3" stroke-linecap="round"/></svg>
