@@ -1,0 +1,14 @@
+{
+  "site_url": "https://dikie-zhivotnye-app.vercel.app",
+  "title": "Знатоки дикой природы / Wild Animals Explorers",
+  "vercel_names": [
+    "dikie-zhivotnye-app",
+    "dikie-zhivotnye-kids",
+    "dikie-zhivotnye-quest"
+  ],
+  "metrika_id": "",
+  "engine": "quiz",
+  "ages": [
+    "5-7"
+  ]
+}
