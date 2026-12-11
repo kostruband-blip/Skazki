@@ -140,6 +140,11 @@ jobs:
 
           if [ "$BATCH_MADE" = 1 ]; then
             git push -u origin "$BATCH"
+            EXISTING=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --head "$BATCH" \
+              --json number --jq 'if length > 0 then .[0].number else empty end')
+            if [ -n "$EXISTING" ]; then
+              echo "::notice::PR #$EXISTING для $BATCH уже существует — изменения запушены в него"
+            else
             BODY=$(cat <<EOF
           Иллюстрации переделаны фабрикой в правдоподобном детском стиле (правка владельца): животные узнаваемые, светофоры корректные (пешеходный — два огонька с человечком).
 
@@ -153,7 +158,7 @@ jobs:
           3. После слияния: свежая проверка квоты → ручной запуск **Publish approved app** (раздел 6).
           EOF
           )
-            for i in 1 2 3; do
+              for i in 1 2 3; do
               if OUT=$(gh pr create --base main --head "$BATCH" \
                   --title "Фабрика: переделка иллюстраций (${SLUGS})" \
                   --body "$BODY" 2>&1); then
@@ -164,6 +169,7 @@ jobs:
               echo "gh pr create: попытка $i не удалась, повтор через 8 с…" >&2
               sleep 8
             done
+            fi
           fi
 
       - name: Telegram-уведомление
