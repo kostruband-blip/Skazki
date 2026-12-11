@@ -128,6 +128,7 @@ function parseArgs(argv) {
     else if (argv[i] === '--mascot') a.mascot = argv[++i];
     else if (argv[i] === '--only') a.only = (argv[++i] || '').split(',').filter(Boolean);
     else if (argv[i] === '--skip-qa') a.skipQa = true;
+    else if (argv[i] === '--root') a.root = argv[++i];
   }
   return a;
 }
@@ -135,14 +136,15 @@ function parseArgs(argv) {
 async function main() {
   const a = parseArgs(process.argv.slice(2));
   if (!a.slug) {
-    console.error('usage: refresh-images.mjs --slug <slug> [--mascot "медвежонок"] [--only id1,id2] [--skip-qa]');
+    console.error('usage: refresh-images.mjs --slug <slug> [--mascot "медвежонок"] [--only id1,id2] [--skip-qa] [--root <repo>]');
     process.exit(2);
   }
-  const { created } = await refreshImages({ slug: a.slug, mascot: a.mascot, only: a.only });
+  const rootDir = a.root || root;
+  const { created } = await refreshImages({ slug: a.slug, mascot: a.mascot, only: a.only }, { root: rootDir });
   console.log(`ГОТОВО: ${a.slug} — переделано картинок: ${created}`);
   if (!a.skipQa) {
     console.log('QA (включая сборку)…');
-    execFileSync(process.execPath, [join(root, 'factory', 'qa.mjs'), '--app', join('apps', a.slug)], { stdio: 'inherit', cwd: root });
+    execFileSync(process.execPath, [join(root, 'factory', 'qa.mjs'), '--app', join('apps', a.slug)], { stdio: 'inherit', cwd: rootDir });
   }
 }
 

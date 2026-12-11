@@ -79,6 +79,8 @@ jobs:
           trap 'echo "::error::шаг переделки (строка $LINENO): $BASH_COMMAND"' ERR
           git config user.name "factory-bot"
           git config user.email "actions@users.noreply.github.com"
+          # Инструменты фиксируются с текущего запуска (HEAD): ветки старых PR не содержат refresh-images.mjs
+          git worktree add "$RUNNER_TEMP/tooling" HEAD
           DATE=$(date +%Y%m%d)
           BATCH="refresh/illustrations-$DATE"
           BATCH_MADE=0
@@ -109,7 +111,7 @@ jobs:
 
             ARGS=(--slug "$SLUG")
             [ -n "$MASCOT" ] && ARGS+=(--mascot "$MASCOT")
-            if ! OUT=$(node factory/refresh-images.mjs "${ARGS[@]}" 2>&1); then
+            if ! OUT=$(node "$RUNNER_TEMP/tooling/factory/refresh-images.mjs" "${ARGS[@]}" --root "$GITHUB_WORKSPACE" 2>&1); then
               printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 15 | sed 's/^/::error::/'
               exit 1
             fi
