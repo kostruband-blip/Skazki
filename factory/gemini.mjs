@@ -119,14 +119,18 @@ function extractJson(text) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function callModel(cell, prompt, opts) {
-  const { fetchImpl, json, temperature, timeoutMs = 60000 } = opts;
+  const { fetchImpl, json, temperature, timeoutMs = 60000, image } = opts;
   const config = json
     ? { responseMimeType: 'application/json', temperature, maxOutputTokens: 16384 }
     : { temperature, maxOutputTokens: 16384 };
+  // opts.image: { mime, data } (base64) — референс-картинка перед текстом промта
+  const parts = image && image.data
+    ? [{ inlineData: { mimeType: image.mime, data: image.data } }, { text: prompt }]
+    : [{ text: prompt }];
   const res = await fetchImpl(`${API}models/${encodeURIComponent(cell.model)}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cell.key },
-    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: config }),
+    body: JSON.stringify({ contents: [{ parts }], generationConfig: config }),
     signal: AbortSignal.timeout(timeoutMs)
   });
   let body = null;
@@ -170,8 +174,13 @@ export async function ask(prompt, opts = {}) {
     if (gap > 0) await sleepImpl(gap);
     state.lastAt = now();
     let status, body;
+    const cellOpts = { fetchImpl, json, temperature, timeoutMs: Math.max(10000, Math.min(timeoutMs, deadline - now())) };
     try {
-      ({ status, body } = await callModel(cell, prompt, { fetchImpl, json, temperature, timeoutMs: Math.max(10000, Math.min(timeoutMs, deadline - now())) }));
+      ({ status, body } = await callModel(cell, prompt, { ...cellOpts, image: opts.image }));
+      // Модель без поддержки картинок (400) — повторяем тем же ячейке текстом без референса
+      if (status === 400 && opts.image) {
+        ({ status, body } = await callModel(cell, prompt, cellOpts));
+      }
     } catch (e) {
       pauses.set(cell.id, { until: now() + 5000, reason: 'network' });
       reasons.push(`${cell.id} → сеть: ${e.message}`);

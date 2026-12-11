@@ -103,10 +103,10 @@ jobs:
               fi
               printf '%s\n' "$out" | tail -n 4
             }
-            run_one zooquiz img-elephant лев
+            run_one zooquiz img-elephant ""
             run_one pravila-bezopasnosti-na-doro img-red-and-green ""
             run_one stepread img-mama ""
-            run_one chtenie-po-sloham-pervye-slo mascot-joy сова
+            run_one chtenie-po-sloham-pervye-slo img-bunny ""
             git add apps/zooquiz apps/pravila-bezopasnosti-na-doro apps/stepread apps/chtenie-po-sloham-pervye-slo
             git commit -m "Образцы стиля: правдоподобный детский сказочный (4 картинки)"
             git push -u origin "$SBR"
