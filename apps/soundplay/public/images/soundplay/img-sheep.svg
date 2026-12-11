@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-sheep">
-<rect x="0" y="0" width="400" height="300" fill="#FAF5FF"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#E9D5FF"/>
-<ellipse cx="200" cy="270" rx="130" ry="20" fill="#E9D5FF"/>
-<circle cx="176" cy="204" r="40" fill="#fff"/><circle cx="216" cy="196" r="44" fill="#fff"/>
-<circle cx="240" cy="220" r="34" fill="#fff"/><circle cx="160" cy="230" r="32" fill="#fff"/>
-<circle cx="266" cy="186" r="28" fill="#FDE68A"/>
-<circle cx="255" cy="184" r="5" fill="#2B2B3A"/><circle cx="277" cy="184" r="5" fill="#2B2B3A"/><circle cx="258" cy="181" r="3" fill="#fff"/><circle cx="280" cy="181" r="3" fill="#fff"/><path d="M260 198 Q266 210 272 198" stroke="#2B2B3A" stroke-width="4" fill="none" stroke-linecap="round"/>
-<path d="M248 166 q-14 -10 -8 -24" stroke="#FDE68A" stroke-width="7" fill="none" stroke-linecap="round"/>
-<rect x="166" y="252" width="14" height="24" rx="6" fill="#FDE68A"/><rect x="220" y="252" width="14" height="24" rx="6" fill="#FDE68A"/>
-<text x="188" y="120" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#9333EA" text-anchor="middle">О</text>
-</svg>
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#FAF5FF"/><path d="M50 250h300v50H50z" fill="#9333EA"/><path d="M120 180c-20-20-20-60 0-80 20-20 60-20 80 0 20 20 20 60 0 80-20 20-60 20-80 0z" fill="#FFF" stroke="#4C1D95" stroke-width="4"/><path d="M140 130a10 10 0 1 0 20 0 10 10 0 1 0-20 0M200 130a10 10 0 1 0 20 0 10 10 0 1 0-20 0" fill="#4C1D95"/><path d="M110 120c-20-20-10-40 0-40 10 0 20 20 0 40M210 120c20-20 10-40 0-40-10 0-20 20 0 40" fill="#FFF" stroke="#4C1D95" stroke-width="4"/><path d="M160 160c10 10 20 10 30 0" stroke="#4C1D95" stroke-width="3" fill="none"/><path d="M250 100l30-20M250 120l30-10M250 140l30 0" stroke="#4C1D95" stroke-width="4" fill="none"/><path d="M280 80c10-10 20-10 30 0s10 20 0 30-20 10-30 0-10-20 0-30" fill="#FFF" stroke="#4C1D95" stroke-width="3"/><path d="M290 90a5 5 0 1 0 10 0 5 5 0 1 0-10 0M305 90a5 5 0 1 0 10 0 5 5 0 1 0-10 0" fill="#4C1D95"/></svg>
