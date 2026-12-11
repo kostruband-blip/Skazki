@@ -21,11 +21,12 @@ export function pauseFor(status, body, now = Date.now()) {
   const err = (body && body.error) || {};
   const text = JSON.stringify({ message: err.message, details: err.details, code: err.code });
   if (status === 429) {
+    // Суточная квота (в т.ч. "limit 0 per 1d") сбрасывается в тихоокеанскую полночь — раньше общего limit-0
+    if (/per.?day|per\s*1d|daily/i.test(text)) {
+      return { until: carousel.nextPacificMidnight(now), reason: 'per-day-pacific' };
+    }
     if (/limit["']?\s*[:=]\s*["']?0(?:\D|$)/i.test(text) || /quotaLimitValue["']?\s*:\s*0/.test(text)) {
       return { until: now + 24 * 3600 * 1000, reason: 'limit-zero-24h' };
-    }
-    if (/per.?day|daily/i.test(text)) {
-      return { until: carousel.nextPacificMidnight(now), reason: 'per-day-pacific' };
     }
     const details = Array.isArray(err.details) ? err.details : [];
     const d = details.find((x) => x && x['@type'] === 'type.googleapis.com/google.rpc.RetryInfo');
@@ -271,7 +272,8 @@ export async function generateImage(prompt, opts = {}) {
     }
     const pause = pauseFor(status, body, now());
     state.pauses.set(cell.id, pause);
-    reasons.push(`${cell.id} → HTTP ${status}: ${pause.reason}`);
+    const msg = String(body?.error?.message || '').replace(/\s+/g, ' ').slice(0, 240);
+    reasons.push(`${cell.id} → HTTP ${status}: ${pause.reason}${msg ? ` — ${msg}` : ''}`);
     if (status === 401 || status === 403) continue;
   }
   const daily = reasons.filter((r) => r.includes('per-day') || r.includes('limit-zero'));
