@@ -1,0 +1,14 @@
+{
+  "site_url": "https://chtenie-po-sloham-pervye-slo-app.vercel.app",
+  "title": "Чтение по слогам: первые слова / Reading by Syllables: First Words",
+  "vercel_names": [
+    "chtenie-po-sloham-pervye-slo-app",
+    "chtenie-po-sloham-pervye-slo-kids",
+    "chtenie-po-sloham-pervye-slo-quest"
+  ],
+  "metrika_id": "",
+  "engine": "reader",
+  "ages": [
+    "3-5"
+  ]
+}
