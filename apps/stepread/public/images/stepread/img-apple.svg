@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-apple">
-<rect x="0" y="0" width="400" height="300" fill="#F0FDF4"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#BBF7D0"/>
-<ellipse cx="200" cy="272" rx="130" ry="20" fill="#BBF7D0"/>
-<path d="M200 96 q-70 -24 -84 56 q-12 76 84 116 q96 -40 84 -116 q-14 -80 -84 -56" fill="#EF4444"/>
-<path d="M200 96 q-6 -34 24 -48" stroke="#92400E" stroke-width="9" fill="none" stroke-linecap="round"/>
-<path d="M210 66 q34 -22 54 4 q-30 22 -54 -4" fill="#22C55E"/>
-<circle cx="178" cy="168" r="10" fill="#2B2B3A"/><circle cx="222" cy="168" r="10" fill="#2B2B3A"/><circle cx="181" cy="165" r="3" fill="#fff"/><circle cx="225" cy="165" r="3" fill="#fff"/><path d="M185 196 Q200 208 215 196" stroke="#2B2B3A" stroke-width="4" fill="none" stroke-linecap="round"/>
-<circle cx="164" cy="196" r="10" fill="#FCA5A5" opacity="0.8"/><circle cx="236" cy="196" r="10" fill="#FCA5A5" opacity="0.8"/>
-</svg>
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#F0FDF4"/><path d="M150 150c-40-40-40-100 0-120 40-20 80 0 80 60 0 60-40 80-80 60z" fill="#DC2626" stroke="#14532D" stroke-width="4"/><path d="M190 30c-10-20-20-20-30-10 10 10 20 10 30 10z" fill="#16A34A" stroke="#14532D" stroke-width="4"/><path d="M185 30l10-20" stroke="#14532D" stroke-width="4"/><circle cx="175" cy="80" r="12" fill="#FFFFFF" stroke="#14532D" stroke-width="3"/><circle cx="205" cy="80" r="12" fill="#FFFFFF" stroke="#14532D" stroke-width="3"/><circle cx="175" cy="80" r="4" fill="#14532D"/><circle cx="205" cy="80" r="4" fill="#14532D"/><path d="M180 110c10 10 20 10 30 0" stroke="#14532D" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M100 250h200v50H100z" fill="#16A34A"/><path d="M120 250l-20 50M160 250l-20 50M200 250l-20 50M240 250l-20 50M280 250l-20 50" stroke="#14532D" stroke-width="4"/></svg>
