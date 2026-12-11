@@ -1,0 +1,311 @@
+{
+  "slug": "chtenie-po-sloham-pervye-slo",
+  "engine": "reader",
+  "title": {
+    "ru": "Чтение по слогам: первые слова",
+    "uk": "Читання по складах: перші слова",
+    "en": "Reading by Syllables: First Words"
+  },
+  "tagline": {
+    "ru": "Учимся легко соединять слоги и читать первые добрые слова",
+    "uk": "Вчимося легко поєднувати склади та читати перші добрі слова",
+    "en": "Learning to blend syllables easily and read our first kind words"
+  },
+  "age": "4-6",
+  "palette": {
+    "primary": "#E87A54",
+    "secondary": "#5BA890",
+    "accent": "#F2B84B",
+    "soft": "#F4C7C3",
+    "bg": "#FDF8F2",
+    "text": "#3B322C"
+  },
+  "images": {
+    "mascot": "/images/chtenie-po-sloham-pervye-slo/hero-mascot.svg",
+    "joy": "/images/chtenie-po-sloham-pervye-slo/mascot-joy.svg",
+    "support": "/images/chtenie-po-sloham-pervye-slo/mascot-support.svg",
+    "celebrate": "/images/chtenie-po-sloham-pervye-slo/mascot-celebrate.svg",
+    "pro": "/images/chtenie-po-sloham-pervye-slo/pro-card.svg",
+    "sticker": "/images/chtenie-po-sloham-pervye-slo/sticker-reward.svg"
+  },
+  "freeLevels": 4,
+  "pro": {
+    "image": "/images/chtenie-po-sloham-pervye-slo/pro-card.svg",
+    "title": {
+      "ru": "Полный курс чтения",
+      "uk": "Повний курс читання",
+      "en": "Full Reading Course"
+    },
+    "text": {
+      "ru": "Откройте полный платный курс для малышей в Telegram-боте автора: десятки новых слов, весёлые задания на соединение слогов и плавный переход к первым сказкам.",
+      "uk": "Відкрийте повний платний курс для малюків у Telegram-боті автора: десятки нових слів, веселі завдання на поєднання складів і плавний перехід до перших казок.",
+      "en": "Unlock the full paid course for little ones in the author's Telegram bot: dozens of new words, fun syllable blending tasks, and a gentle step toward first stories."
+    },
+    "benefits": [
+      {
+        "ru": "Более пятидесяти простых слов с озвучкой по слогам",
+        "uk": "Понад п'ятдесят простих слів з озвученням по складах",
+        "en": "Over fifty simple words with syllable-by-syllable voiceover"
+      },
+      {
+        "ru": "Игровые тренажёры для закрепления каждого слога",
+        "uk": "Ігрові тренажери для закріплення кожного складу",
+        "en": "Playful practice games to reinforce every syllable"
+      },
+      {
+        "ru": "Удобные подсказки для спокойных занятий с родителями",
+        "uk": "Зручні підказки для спокійних занять із батьками",
+        "en": "Helpful tips for calm learning sessions with parents"
+      }
+    ]
+  },
+  "diploma": {
+    "image": "/images/chtenie-po-sloham-pervye-slo/diploma-art.svg",
+    "title": {
+      "ru": "Именная грамота юного читателя",
+      "uk": "Іменна грамота юного читача",
+      "en": "Personalized Young Reader Certificate"
+    },
+    "text": {
+      "ru": "После прохождения всех слов вы сможете вписать имя ребёнка и распечатать красивую праздничную грамоту за первые успехи в чтении.",
+      "uk": "Після проходження всіх слів ви зможете вписати ім'я дитини та роздрукувати гарну святкову грамоту за перші успіхи в читанні.",
+      "en": "After completing all the words, you can enter your child's name and print a lovely festive certificate celebrating their first reading milestones."
+    }
+  },
+  "items": [
+    {
+      "id": "mama",
+      "word": {
+        "ru": "мама",
+        "uk": "мама",
+        "en": "mama"
+      },
+      "syllables": {
+        "ru": [
+          "ма",
+          "ма"
+        ],
+        "uk": [
+          "ма",
+          "ма"
+        ],
+        "en": [
+          "ma",
+          "ma"
+        ]
+      },
+      "text": {
+        "ru": "Самое тёплое и родное первое слово, с которого начинается утро.",
+        "uk": "Найтепліше й найрідніше перше слово, з якого починається ранок.",
+        "en": "The warmest and dearest first word that starts every bright morning."
+      },
+      "scene": "Улыбающаяся женщина обнимает малыша на солнечной лесной полянке среди ромашек и бабочек.",
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-mama.svg"
+    },
+    {
+      "id": "pony",
+      "word": {
+        "ru": "пони",
+        "uk": "поні",
+        "en": "pony"
+      },
+      "syllables": {
+        "ru": [
+          "по",
+          "ни"
+        ],
+        "uk": [
+          "по",
+          "ні"
+        ],
+        "en": [
+          "po",
+          "ny"
+        ]
+      },
+      "text": {
+        "ru": "Маленькая добрая лошадка с пушистой гривой весело скачет по лугу.",
+        "uk": "Маленька добра конячка з пухнастою гривою весело скаче по лузі.",
+        "en": "A little friendly horse with a fluffy mane happily gallops across the meadow."
+      },
+      "scene": "Милый пятнистый пони с пышной золотистой гривой бежит по зелёной траве среди одуванчиков.",
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-pony.svg"
+    },
+    {
+      "id": "panda",
+      "word": {
+        "ru": "панда",
+        "uk": "панда",
+        "en": "panda"
+      },
+      "syllables": {
+        "ru": [
+          "пан",
+          "да"
+        ],
+        "uk": [
+          "пан",
+          "да"
+        ],
+        "en": [
+          "pan",
+          "da"
+        ]
+      },
+      "text": {
+        "ru": "Пушистый чёрно-белый мишка любит хрустеть свежим зелёным бамбуком.",
+        "uk": "Пухнастий чорно-білий ведмедик любить хрумтіти свіжим зеленим бамбуком.",
+        "en": "A fluffy black-and-white bear loves crunching on fresh green bamboo."
+      },
+      "scene": "Довольный чёрно-белый медвежонок сидит в тенистой бамбуковой роще и держит зелёную веточку.",
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-panda.svg"
+    },
+    {
+      "id": "water",
+      "word": {
+        "ru": "вода",
+        "uk": "вода",
+        "en": "water"
+      },
+      "syllables": {
+        "ru": [
+          "во",
+          "да"
+        ],
+        "uk": [
+          "во",
+          "да"
+        ],
+        "en": [
+          "wa",
+          "ter"
+        ]
+      },
+      "text": {
+        "ru": "Чистая прозрачная капелька дарит свежесть цветам, деревьям и зверятам.",
+        "uk": "Чиста прозора краплинка дарує свіжість квітам, деревам і звірятам.",
+        "en": "A clear sparkling droplet brings freshness to flowers, trees, and animals."
+      },
+      "scene": "Весёлая голубая капля прыгает в прозрачный ручеёк, вокруг распускаются яркие колокольчики.",
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-water.svg"
+    },
+    {
+      "id": "winter",
+      "word": {
+        "ru": "зима",
+        "uk": "зима",
+        "en": "winter"
+      },
+      "syllables": {
+        "ru": [
+          "зи",
+          "ма"
+        ],
+        "uk": [
+          "зи",
+          "ма"
+        ],
+        "en": [
+          "win",
+          "ter"
+        ]
+      },
+      "text": {
+        "ru": "Снежная пора, когда кружатся пушистые снежинки и можно лепить снеговика.",
+        "uk": "Сніжна пора, коли кружляють пухнасті сніжинки й можна ліпити сніговика.",
+        "en": "A snowy season when fluffy snowflakes swirl and children build a snowman."
+      },
+      "scene": "Уютный заснеженный дворик, наряженная ёлочка, улыбающийся снеговик с морковкой вместо носа.",
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-winter.svg"
+    },
+    {
+      "id": "bunny",
+      "word": {
+        "ru": "зайка",
+        "uk": "зайчик",
+        "en": "bunny"
+      },
+      "syllables": {
+        "ru": [
+          "зай",
+          "ка"
+        ],
+        "uk": [
+          "зай",
+          "чик"
+        ],
+        "en": [
+          "bun",
+          "ny"
+        ]
+      },
+      "text": {
+        "ru": "Длинноухий прыгун обожает сладкую морковку и играет в прятки на поляне.",
+        "uk": "Довговухий стрибунець обожнює солодку морквину й грається у хованки на галявині.",
+        "en": "A long-eared jumper adores sweet carrots and plays hide-and-seek on the lawn."
+      },
+      "scene": "Беленький пушистый зверёк с длинными ушками сидит на мягком мху рядом с оранжевой морковкой.",
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-bunny.svg"
+    },
+    {
+      "id": "robot",
+      "word": {
+        "ru": "робот",
+        "uk": "робот",
+        "en": "robot"
+      },
+      "syllables": {
+        "ru": [
+          "ро",
+          "бот"
+        ],
+        "uk": [
+          "ро",
+          "бот"
+        ],
+        "en": [
+          "ro",
+          "bot"
+        ]
+      },
+      "text": {
+        "ru": "Дружелюбный металлический помощник умеет собирать кубики и танцевать.",
+        "uk": "Доброзичливий металевий помічник уміє складати кубики й танцювати.",
+        "en": "A friendly metal helper knows how to stack colorful blocks and dance."
+      },
+      "scene": "Добрый круглый робот с весёлой улыбкой и антенной собирает разноцветную башенку из кубиков.",
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-robot.svg"
+    },
+    {
+      "id": "rainbow",
+      "word": {
+        "ru": "радуга",
+        "uk": "веселка",
+        "en": "rainbow"
+      },
+      "syllables": {
+        "ru": [
+          "ра",
+          "ду",
+          "га"
+        ],
+        "uk": [
+          "ве",
+          "сел",
+          "ка"
+        ],
+        "en": [
+          "rain",
+          "bow"
+        ]
+      },
+      "text": {
+        "ru": "Разноцветная дуга появляется на небе после тёплого летнего дождика.",
+        "uk": "Різнобарвна дуга з'являється на небі після теплого літнього дощику.",
+        "en": "A colorful arc appears across the sky right after a warm summer rain."
+      },
+      "scene": "Яркая разноцветная дуга раскинулась над зелёным холмом между пушистых белых облаков.",
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-rainbow.svg"
+    }
+  ]
+}
