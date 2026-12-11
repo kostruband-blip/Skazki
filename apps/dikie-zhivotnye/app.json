@@ -1,0 +1,245 @@
+{
+  "slug": "dikie-zhivotnye",
+  "engine": "quiz",
+  "title": {
+    "ru": "Знатоки дикой природы",
+    "uk": "Знавці дикої природи",
+    "en": "Wild Animals Explorers"
+  },
+  "tagline": {
+    "ru": "Увлекательная викторина о животных для детей",
+    "uk": "Захоплива вікторина про тварин для дітей",
+    "en": "An exciting animal quiz for kids"
+  },
+  "age": "5-7",
+  "palette": {
+    "primary": "#FFB347",
+    "bg": "#FFF9E3",
+    "text": "#5D4037",
+    "accent1": "#A8D5BA",
+    "accent2": "#FDFD96",
+    "accent3": "#FF8C94"
+  },
+  "images": {
+    "mascot": "/images/dikie-zhivotnye/hero-mascot.svg",
+    "joy": "/images/dikie-zhivotnye/mascot-joy.svg",
+    "support": "/images/dikie-zhivotnye/mascot-support.svg",
+    "celebrate": "/images/dikie-zhivotnye/mascot-celebrate.svg",
+    "pro": "/images/dikie-zhivotnye/pro-card.svg",
+    "sticker": "/images/dikie-zhivotnye/sticker-reward.svg"
+  },
+  "freeLevels": 4,
+  "pro": {
+    "image": "/images/dikie-zhivotnye/pro-card.svg",
+    "title": {
+      "ru": "Полный курс в Telegram-боте",
+      "uk": "Повний курс у Telegram-боті",
+      "en": "Full Course in Telegram Bot"
+    },
+    "text": {
+      "ru": "Узнайте еще больше секретов дикой природы! Вас ждут интерактивные задания, аудиосказки о животных и развивающие игры в нашем боте.",
+      "uk": "Дізнайтеся ще більше секретів дикої природи! На вас чекають інтерактивні завдання, аудіоказки про тварин та розвивальні ігри у нашому боті.",
+      "en": "Learn even more secrets of wild nature! Interactive tasks, audio fairy tales about animals, and educational games await you in our bot."
+    },
+    "benefits": [
+      {
+        "ru": "Развивающие видео и аудиоигры",
+        "uk": "Розвивальні відео та аудіоігри",
+        "en": "Educational video and audio games"
+      },
+      {
+        "ru": "Задания для развития логики и внимания",
+        "uk": "Завдання для розвитку логіки та уваги",
+        "en": "Tasks for logic and attention development"
+      },
+      {
+        "ru": "Доступ к новым темам каждую неделю",
+        "uk": "Доступ до нових тем щотижня",
+        "en": "Access to new topics every week"
+      }
+    ]
+  },
+  "diploma": {
+    "image": "/images/dikie-zhivotnye/diploma-art.svg",
+    "title": {
+      "ru": "Именной диплом знатока природы",
+      "uk": "Іменний диплом знавця природи",
+      "en": "Personalized Nature Expert Diploma"
+    },
+    "text": {
+      "ru": "Пройдите все вопросы викторины и получите красочную грамоту с именем вашего ребёнка, которую можно распечатать и повесить на стену.",
+      "uk": "Пройдіть усі запитання вікторини та отримайте барвисту грамоту з ім'ям вашої дитини, яку можна роздрукувати та повісити на стіну.",
+      "en": "Complete all quiz questions and get a colorful certificate with your child's name, ready to print and hang on the wall."
+    }
+  },
+  "questions": [
+    {
+      "id": "q_bear",
+      "q": {
+        "ru": "Кто из этих лесных жителей любит лакомиться мёдом и спит всю зиму?",
+        "uk": "Хто з цих лісових мешканців любить ласувати медом і спить усю зиму?",
+        "en": "Which of these forest animals loves honey and sleeps all winter?"
+      },
+      "options": {
+        "ru": [
+          "Медведь",
+          "Волк",
+          "Заяц"
+        ],
+        "uk": [
+          "Ведмідь",
+          "Вовк",
+          "Заєць"
+        ],
+        "en": [
+          "Bear",
+          "Wolf",
+          "Hare"
+        ]
+      },
+      "correct": 0,
+      "scene": "Добродушный бурый медвежонок держит бочонок с медом на лесной поляне среди зеленых деревьев.",
+      "image": "/images/dikie-zhivotnye/img-q_bear.svg"
+    },
+    {
+      "id": "q_giraffe",
+      "q": {
+        "ru": "У какого животного самая длинная шея, чтобы доставать листочки с высоких деревьев?",
+        "uk": "Яка тварина має найдовшу шию, щоб діставати листочки з високих дерев?",
+        "en": "Which animal has the longest neck to reach leaves on high trees?"
+      },
+      "options": {
+        "ru": [
+          "Зебра",
+          "Жираф",
+          "Бегемот"
+        ],
+        "uk": [
+          "Зебра",
+          "Жираф",
+          "Бегемот"
+        ],
+        "en": [
+          "Zebra",
+          "Giraffe",
+          "Hippo"
+        ]
+      },
+      "correct": 1,
+      "scene": "Высокий пятнистый жираф тянется к зеленым листьям на вершине высокого дерева в солнечной саванне.",
+      "image": "/images/dikie-zhivotnye/img-q_giraffe.svg"
+    },
+    {
+      "id": "q_penguin",
+      "q": {
+        "ru": "Какая птица не умеет летать, но отлично плавает среди льдин?",
+        "uk": "Який птах не вміє літати, але чудово плаває серед крижин?",
+        "en": "Which bird cannot fly, but swims great among the icebergs?"
+      },
+      "options": {
+        "ru": [
+          "Сова",
+          "Попугай",
+          "Пингвин"
+        ],
+        "uk": [
+          "Сова",
+          "Папуга",
+          "Пінгвін"
+        ],
+        "en": [
+          "Owl",
+          "Parrot",
+          "Penguin"
+        ]
+      },
+      "correct": 2,
+      "scene": "Веселый пингвин в шарфике прыгает с белой льдины в синюю воду.",
+      "image": "/images/dikie-zhivotnye/img-q_penguin.svg"
+    },
+    {
+      "id": "q_kangaroo",
+      "q": {
+        "ru": "Кто носит своего детёныша в тёплом карманчике на животе?",
+        "uk": "Хто носить своє маля у теплій кишеньці на животі?",
+        "en": "Who carries its baby in a warm pouch on its belly?"
+      },
+      "options": {
+        "ru": [
+          "Кенгуру",
+          "Тигр",
+          "Лиса"
+        ],
+        "uk": [
+          "Кенгуру",
+          "Тигр",
+          "Лисиця"
+        ],
+        "en": [
+          "Kangaroo",
+          "Tiger",
+          "Fox"
+        ]
+      },
+      "correct": 0,
+      "scene": "Мама кенгуру стоит на зеленой траве, а из ее сумки выглядывает маленькая мордочка малыша.",
+      "image": "/images/dikie-zhivotnye/img-q_kangaroo.svg"
+    },
+    {
+      "id": "q_hedgehog",
+      "q": {
+        "ru": "У кого на спинке растёт много острых иголочек для защиты?",
+        "uk": "У кого на спинці росте багато гострих колючок для захисту?",
+        "en": "Who has many sharp quills on its back for protection?"
+      },
+      "options": {
+        "ru": [
+          "Белка",
+          "Ёжик",
+          "Енот"
+        ],
+        "uk": [
+          "Білка",
+          "Їжачок",
+          "Єнот"
+        ],
+        "en": [
+          "Squirrel",
+          "Hedgehog",
+          "Raccoon"
+        ]
+      },
+      "correct": 1,
+      "scene": "Милый колючий ежик несет на своей спинке спелое красное яблоко по лесной тропинке.",
+      "image": "/images/dikie-zhivotnye/img-q_hedgehog.svg"
+    },
+    {
+      "id": "q_dolphin",
+      "q": {
+        "ru": "Кто умный и добрый плавает в океане и высоко выпрыгивает из воды?",
+        "uk": "Хто розумний і добрий плаває в океані та високо вистрибує з води?",
+        "en": "Who smart and friendly swims in the ocean and jumps high out of the water?"
+      },
+      "options": {
+        "ru": [
+          "Краб",
+          "Осьминог",
+          "Дельфин"
+        ],
+        "uk": [
+          "Краб",
+          "Восьминіг",
+          "Дельфін"
+        ],
+        "en": [
+          "Crab",
+          "Octopus",
+          "Dolphin"
+        ]
+      },
+      "correct": 2,
+      "scene": "Серый дельфин высоко выпрыгивает из синей морской воды над волнами.",
+      "image": "/images/dikie-zhivotnye/img-q_dolphin.svg"
+    }
+  ]
+}
