@@ -50,28 +50,64 @@ export function buildRing(models, keys) {
   return ring;
 }
 
-async function loadModels(key, deadline, env) {
-  // 1) список моделей у API с кэшем 6 часов (свой файл — переживает рестарты CI)
-  if (existsSync(CACHE)) {
+const nameOf = (m) => String(m.name || '').replace(/^models\//, '');
+const uniq = (list) => [...new Set(list.map(nameOf))];
+
+// Общий стек: запрос списка моделей у API → классификация текст/картинки → кэш 6 ч.
+async function loadStacks(key, deadline, { force = false } = {}) {
+  if (!force && existsSync(CACHE)) {
     try {
       const c = JSON.parse(readFileSync(CACHE, 'utf8'));
-      if (Date.now() - c.at < CACHE_TTL && Array.isArray(c.models) && c.models.length) return c.models;
+      if (Date.now() - c.at < CACHE_TTL && Array.isArray(c.text) && Array.isArray(c.image) && c.text.length) return c;
     } catch { /* кэш битый — перезапрос */ }
   }
-  // переиспользуем архитектуру web/lib/models.js (постраничный список + фолбэк)
+  // переиспользуем архитектуру web/lib/models.js (постраничный список, classify/rank/makeRing, фолбэк)
   const st = await modelsLib.load(key, deadline);
-  let list = modelsLib.rank(st.models, 'text');
-  if (!list.length) {
-    // после фильтрации пусто — любые generateContent, кроме image/tts/audio/embed
-    const banned = /image|tts|audio|embed|veo|lyria|banana|live|video|aqa|robotics|computer|customtools/i;
-    list = st.models.filter((m) =>
+  const text = uniq(
+    (st.rings && st.rings.text && st.rings.text.length) ? st.rings.text : modelsLib.rank(st.models, 'text')
+  );
+  if (!text.length) {
+    const banned = /tts|audio|embed|veo|lyria|live|video|aqa|robotics|computer|customtools/i;
+    text.push(...uniq(st.models.filter((m) =>
       Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent') &&
-      !banned.test(String(m.name || '')));
+      !banned.test(String(m.name || '')))));
   }
-  const names = [...new Set(list.map((m) => String(m.name || '').replace(/^models\//, '')))];
+  // картинки: gemini-модели с выводом изображений + любые, у которых есть generateImage/imagen/image
+  const imageCapable = st.models.filter((m) => {
+    const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+    return methods.includes('generateImage') || /imagen|image|banana|diffusion/i.test(nameOf(m));
+  });
+  const image = uniq([...((st.rings && st.rings.image) || []), ...imageCapable]);
+  const out = { at: Date.now(), source: st.source || 'google', text, image };
   mkdirSync(dirname(CACHE), { recursive: true });
-  writeFileSync(CACHE, JSON.stringify({ at: Date.now(), models: names }, null, 2));
-  return names;
+  writeFileSync(CACHE, JSON.stringify(out, null, 2));
+  return out;
+}
+
+// Принудительный запрос доступных моделей и запись стеков в общий кэш (factory/stacks.mjs)
+export async function refreshStacks(env = process.env) {
+  const keys = keysFromEnv(env);
+  if (!keys.length) throw new Error('нет ключей Gemini: задайте GEMINI_API_KEY (и опционально GEMINI_KEY_2/3) в секретах');
+  modelsLib.invalidate();
+  return loadStacks(keys[0], Date.now() + 60000, { force: true });
+}
+
+// Состояние кольца живёт между запросами в одном процессе:
+// паузы ячеек, курсор последнего успеха, время последнего запроса (пауза ≥7с).
+export function createRingState() {
+  return { pauses: new Map(), cursor: null, lastAt: 0 };
+}
+const ringState = createRingState();
+
+// Добираем ячейки до ≥10 (спецификация), чередуя, без одинаковых подряд, если возможно.
+export function padRing(ring, minCells = 10) {
+  if (!ring.length || ring.length >= minCells) return ring;
+  const out = [...ring];
+  while (out.length < minCells) {
+    const prev = out[out.length - 1].id;
+    out.push(out.find((c) => c.id !== prev) || out[0]);
+  }
+  return out;
 }
 
 function extractJson(text) {
@@ -83,7 +119,7 @@ function extractJson(text) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function callModel(cell, prompt, opts) {
-  const { fetchImpl, json, temperature } = opts;
+  const { fetchImpl, json, temperature, timeoutMs = 60000 } = opts;
   const config = json
     ? { responseMimeType: 'application/json', temperature, maxOutputTokens: 16384 }
     : { temperature, maxOutputTokens: 16384 };
@@ -91,7 +127,7 @@ async function callModel(cell, prompt, opts) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cell.key },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: config }),
-    signal: AbortSignal.timeout(60000)
+    signal: AbortSignal.timeout(timeoutMs)
   });
   let body = null;
   try { body = await res.json(); } catch { body = null; }
@@ -111,28 +147,33 @@ export async function ask(prompt, opts = {}) {
   const {
     env = process.env, json = true, temperature = 0.85,
     fetchImpl = fetch, sleepImpl = sleep, now = () => Date.now(),
-    pauses = new Map(), deadline = now() + 240000, log = () => {}
+    state = ringState, deadline = now() + 600000, log = () => {},
+    timeoutMs = json ? 90000 : 180000
   } = opts;
+  const pauses = opts.pauses || state.pauses;
   const keys = keysFromEnv(env);
   if (!keys.length) throw new Error('нет ключей Gemini: задайте GEMINI_API_KEY (и опционально GEMINI_KEY_2/3) в секретах');
-  const models = await loadModels(keys[0], deadline + 60000, env);
-  const ring = buildRing(models, keys);
+  const stacks = await loadStacks(keys[0], deadline + 60000);
+  log(`стек Gemini (${stacks.source}): текст ${stacks.text.length}, картинки ${stacks.image.length}`);
+  const ring = padRing(buildRing(stacks.text, keys));
   if (!ring.length) throw new Error('список текстовых моделей пуст');
-  let lastAt = 0;
-  const ordered = [...ring.slice(opts.pointer || 0), ...ring.slice(0, opts.pointer || 0)];
+  // липкий круг: если ячейка оказалась доступной — следующий запрос идёт именно в неё
+  let start = state.cursor ? ring.findIndex((c) => c.id === state.cursor) : -1;
+  if (start < 0) start = opts.pointer || 0;
+  const ordered = [...ring.slice(start), ...ring.slice(0, start)];
   const reasons = [];
   for (const cell of ordered) {
     if (now() >= deadline) break;
     const p = pauses.get(cell.id);
     if (p && p.until > now()) { reasons.push(`${cell.id} → пауза до ${new Date(p.until).toISOString()} (${p.reason})`); continue; }
-    const gap = MIN_GAP_MS - (now() - lastAt);
+    const gap = MIN_GAP_MS - (now() - state.lastAt);
     if (gap > 0) await sleepImpl(gap);
-    lastAt = now();
+    state.lastAt = now();
     let status, body;
     try {
-      ({ status, body } = await callModel(cell, prompt, { fetchImpl, json, temperature }));
+      ({ status, body } = await callModel(cell, prompt, { fetchImpl, json, temperature, timeoutMs: Math.max(10000, Math.min(timeoutMs, deadline - now())) }));
     } catch (e) {
-      pauses.set(cell.id, { until: now() + 60000, reason: 'network' });
+      pauses.set(cell.id, { until: now() + 5000, reason: 'network' });
       reasons.push(`${cell.id} → сеть: ${e.message}`);
       continue;
     }
@@ -142,12 +183,12 @@ export async function ask(prompt, opts = {}) {
       const text = textOf(body);
       if (json) {
         const value = extractJson(text);
-        if (value) { log(`Gemini OK: ${cell.model}`); return { value, cell: cell.id }; }
+        if (value) { state.cursor = cell.id; log(`Gemini OK: ${cell.model}`); return { value, cell: cell.id }; }
         pauses.set(cell.id, pauseFor(400, { error: { message: 'invalid json' } }, now()));
         reasons.push(`${cell.id} → невалидный JSON`);
         continue;
       }
-      if (text.trim()) { log(`Gemini OK: ${cell.model}`); return { value: text, cell: cell.id }; }
+      if (text.trim()) { state.cursor = cell.id; log(`Gemini OK: ${cell.model}`); return { value: text, cell: cell.id }; }
       reasons.push(`${cell.id} → пустой ответ`);
       continue;
     }
@@ -164,5 +205,6 @@ export async function ask(prompt, opts = {}) {
   );
 }
 
-export const askJson = (prompt, opts) => ask(prompt, { ...opts, json: true });
-export const askText = (prompt, opts) => ask(prompt, { ...opts, json: false, temperature: 0.6 });
+// askJson возвращает сам JSON-объект, askText — строку (без обёртки {value, cell})
+export const askJson = async (prompt, opts) => (await ask(prompt, { ...opts, json: true })).value;
+export const askText = async (prompt, opts) => (await ask(prompt, { ...opts, json: false, temperature: 0.6 })).value;

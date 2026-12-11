@@ -24,11 +24,13 @@ test('readTopics: 15+ валидных тем, pickTopic пропускает з
 });
 
 test('forbidden: ловит ссылки, телефоны, .ru, ИИ; пропускает чистый текст', () => {
-  assert.ok(forbidden('посмотри на https://example.com').includes('ссылка'));
+  assert.ok(forbidden('посмотри на https://example.com').some((h) => h.includes('ссылка')));
   assert.ok(forbidden('позвони +380501234567').some((h) => h.includes('телефон')));
   assert.ok(forbidden('сайт site.ru').length > 0);
   assert.ok(forbidden('это ИИ придумал').some((h) => h.includes('ИИ')));
   assert.deepEqual(forbidden('Добрый котик помог зайчику найти дорогу домой.'), []);
+  assert.deepEqual(forbidden('Шагай ножками по тротуару и держись за руку.'), []);
+  assert.ok(forbidden('возьми нож в руки').some((h) => h.includes('нож')));
 });
 
 test('validateSvg: принимает валидный, отвергает ломаный', () => {
@@ -75,6 +77,8 @@ test('generateApp с моком Gemini: полный цикл без реаль�
   const app = JSON.parse(readFileSync(join(res.dir, 'app.json'), 'utf8'));
   assert.deepEqual(validateContent(app), []);
   assert.ok(existsSync(join(res.dir, 'site.json')));
+  assert.ok(existsSync(join(res.dir, 'package-lock.json')), 'npm ci требует lock из шаблона');
+  assert.ok(!readFileSync(join(res.dir, 'package-lock.json'), 'utf8').includes('{{SLUG}}'), 'слаг подставлен в lock');
   assert.ok(existsSync(join(res.dir, 'public', 'images', 'testquest', 'hero-mascot.svg')));
   assert.ok(existsSync(join(res.dir, 'app', 'uk', 'page.tsx')));
   // кэш: повторный запуск с существующей папкой падает (защита от дублей)

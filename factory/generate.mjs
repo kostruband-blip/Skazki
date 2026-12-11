@@ -15,6 +15,37 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ENGINES = ['missions', 'reader', 'trainer', 'quiz'];
 const FREE_LEVELS = 4;
 
+// Достаём hex-цвет из строки модели («#a1b2c3», «a1b2c3», «#abc» → #A1B2C3)
+function hexOf(value) {
+  if (typeof value !== 'string') return null;
+  const six = value.match(/#?([0-9A-Fa-f]{6})\b/);
+  if (six) return '#' + six[1];
+  const three = value.match(/#?([0-9A-Fa-f]{3})\b/);
+  if (three) return '#' + three[1].split('').map((c) => c + c).join('');
+  return null;
+}
+
+// Мягкая нормализация ответа стиля: чиним формат цветов, не трогая остальное
+function normalizeStyle(style) {
+  if (!style || typeof style !== 'object') return style;
+  const p = style.palette;
+  if (p && typeof p === 'object') {
+    for (const key of ['primary', 'bg', 'text']) {
+      const hex = hexOf(p[key]);
+      if (hex) p[key] = hex;
+    }
+    if (!/^#[0-9A-Fa-f]{6}$/.test(p.primary || '')) {
+      const any = JSON.stringify(p).match(/#([0-9A-Fa-f]{6})\b/);
+      if (any) p.primary = '#' + any[1];
+    }
+  }
+  return style;
+}
+
+function validStyle(style) {
+  return !!(style && style.palette && /^#[0-9A-Fa-f]{6}$/.test(style.palette.primary || '') && typeof style.styleGuide === 'string' && style.styleGuide.length > 10);
+}
+
 export function readTopics(file = join(root, 'apps', 'topics.txt')) {
   return readFileSync(file, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean)
     .map((line) => {
@@ -38,7 +69,7 @@ export function pickTopic(topics, taken) {
 
 function stylePrompt(topic, age) {
   return `СТИЛЬ. Придумай единый style-guide для плоской дружелюбной детской векторной графики (3-10 лет) к теме «${topic}» (возраст ${age}).
-Ответь ТОЛЬКО JSON: {"styleGuide":"описание стиля на русском, 1-2 предложения: форма, толщина линий, настроение","palette":{"primary":"#RRGGBB","bg":"#RRGGBB","text":"#RRGGBB"},"mascotName":{"ru":"имя маскота","uk":"...","en":"..."},"scenes":{"mascot":"описание главного маскота","joy":"маскот радуется","support":"маскот поддерживает","celebrate":"маскот празднует","pro":"карточка полного доступа","diploma":"грамота","sticker":"наградный стикер"}}
+Ответь ТОЛЬКО JSON (цвета — реальные шестизначные hex в формате #A1B2C3, не плейсхолдеры вроде #RRGGBB): {"styleGuide":"описание стиля на русском, 1-2 предложения: форма, толщина линий, настроение","palette":{"primary":"#RRGGBB","bg":"#RRGGBB","text":"#RRGGBB"},"mascotName":{"ru":"имя маскота","uk":"...","en":"..."},"scenes":{"mascot":"описание главного маскота","joy":"маскот радуется","support":"маскот поддерживает","celebrate":"маскот празднует","pro":"карточка полного доступа","diploma":"грамота","sticker":"наградный стикер"}}
 Правила палитры: 5-6 тёплых мягких цветов, без кислотности, primary насыщенный но не ярко-кислотный, фон светлый. Никаких текстов, букв и цифр в описаниях сцен.`;
 }
 
@@ -65,7 +96,7 @@ function contentPrompt(engine, topic, age) {
 function svgPrompt(styleGuide, scene) {
   return `Нарисуй одну SVG-иллюстрацию в стиле: ${styleGuide}
 Сцена: ${scene}.
-Требования: чистый SVG, viewBox="0 0 400 300", только геометрические фигуры (path/circle/rect/ellipse), минимум 5 примитивов, размер до 20 КБ, без <text>, без <script>, без внешних картинок и ссылок, без градиентов, крупные выразительные глаза у персонажей. Верни ТОЛЬКО содержимое <svg>...</svg> без пояснений.`;
+Требования: чистый SVG, viewBox="0 0 400 300", только геометрические фигуры (path/circle/rect/ellipse), минимум 5 примитивов, размер до 20 КБ, без <text>, без <script>, без внешних картинок и ссылок, без градиентов, крупные выразительные глаза у персонажей. Верни ТОЛЬКО один SVG-документ: открывающий тег <svg ...> и обязательно закрывающий </svg>, без пояснений и без markdown. Код компактный: без отступов, до 60 примитивов, до 4000 символов.`;
 }
 
 function engineImages(engine, content) {
@@ -114,8 +145,10 @@ function scaffold({ slug, engine }, app, rootDir = root) {
   const dir = join(rootDir, 'apps', slug);
   if (existsSync(dir)) throw new Error(`папка apps/${slug} уже существует — тема занята`);
   cpSync(join(rootDir, 'factory', 'template'), dir, { recursive: true });
-  const pkg = join(dir, 'package.json');
-  writeFileSync(pkg, readFileSync(pkg, 'utf8').replace(/\{\{SLUG\}\}/g, slug));
+  for (const f of ['package.json', 'package-lock.json']) {
+    const p = join(dir, f);
+    if (existsSync(p)) writeFileSync(p, readFileSync(p, 'utf8').replace(/\{\{SLUG\}\}/g, slug));
+  }
   writeFileSync(join(dir, 'app.json'), JSON.stringify(app, null, 2) + '\n');
   const names = [`${slug}-app`, `${slug}-kids`, `${slug}-quest`];
   writeFileSync(join(dir, 'site.json'), JSON.stringify({
@@ -135,21 +168,33 @@ function scaffold({ slug, engine }, app, rootDir = root) {
 }
 
 async function generateSvgs(dir, slug, style, content, engine, deps) {
-  const { askTextImpl, log } = deps;
+  const { log } = deps;
+  const askTextImpl = deps.askTextImpl || askText;
   const out = join(dir, 'public', 'images', slug);
   mkdirSync(out, { recursive: true });
   let created = 0, cached = 0;
   for (const job of imageJobs(slug, engine, style, content)) {
     const file = join(out, `${job.id}.svg`);
     if (existsSync(file) && auditImage(file).length === 0) { cached++; continue; }
-    const raw = await askTextImpl(svgPrompt(style.styleGuide || 'плоская детская векторная графика', job.scene), { env: deps.env });
-    const m = String(raw).match(/<svg[\s\S]*<\/svg>/);
-    if (!m) throw new Error(`${job.id}: в ответе нет <svg>`);
-    const errors = validateSvg(m[0]);
-    if (errors.length) throw new Error(`${job.id}: ${errors.join('; ')}`);
-    writeFileSync(file, m[0].trim() + '\n');
-    created++;
-    log(`SVG ${job.id}.svg`);
+    let ok = false;
+    let lastErr = '';
+    for (let attempt = 1; attempt <= 2 && !ok; attempt++) {
+      let prompt = svgPrompt(style.styleGuide || 'плоская детская векторная графика', job.scene);
+      if (attempt > 1) {
+        if (/сеть|недоступны|timeout/i.test(lastErr)) await new Promise((r) => setTimeout(r, 8000));
+        prompt += `\n\nПредыдущий ответ не прошёл проверку (${lastErr}). Верни строго один SVG-документ с закрывающим тегом </svg>, без пояснений.`;
+      }
+      const raw = await askTextImpl(prompt, { env: deps.env });
+      const m = String(raw).match(/<svg[\s\S]*?<\/svg>/i);
+      if (!m) { lastErr = 'в ответе нет <svg>...</svg>'; continue; }
+      const errors = validateSvg(m[0]);
+      if (errors.length) { lastErr = errors.join('; '); continue; }
+      writeFileSync(file, m[0].trim() + '\n');
+      created++;
+      log(`SVG ${job.id}.svg`);
+      ok = true;
+    }
+    if (!ok) throw new Error(`${job.id}: ${lastErr} (после 2 попыток)`);
   }
   return { created, cached };
 }
@@ -168,22 +213,44 @@ export async function generateApp(opts, deps = {}) {
   if (existsSync(join(rootDir, 'apps', slug))) throw new Error(`apps/${slug} уже существует`);
 
   log(`Стиль для «${topic}»…`);
-  const style = await askJsonImpl(stylePrompt(topic, age), { env });
-  if (!style || !style.palette || !/^#[0-9A-Fa-f]{6}$/.test(style.palette.primary || '')) throw new Error('Gemini вернул некорректный стиль');
+  let style = normalizeStyle(await askJsonImpl(stylePrompt(topic, age), { env }));
+  if (!validStyle(style)) {
+    log('Стиль не прошёл проверку — повторный запрос с уточнением…');
+    style = normalizeStyle(await askJsonImpl(
+      stylePrompt(topic, age) +
+        '\n\nПредыдущий ответ был невалиден: ' + JSON.stringify(style).slice(0, 300) +
+        '. Нужен palette.primary/bg/text — реальные hex-цвета вида #A1B2C3.',
+      { env }
+    ));
+  }
+  if (!validStyle(style)) throw new Error('Gemini вернул некорректный стиль: ' + JSON.stringify(style).slice(0, 400));
 
   log(`Контент (${engine})…`);
-  const content = await askJsonImpl(contentPrompt(engine, topic, age), { env });
+  let content = await askJsonImpl(contentPrompt(engine, topic, age), { env });
   if (!content || typeof content !== 'object') throw new Error('Gemini вернул некорректный контент');
 
-  const app = buildAppJson({ slug, engine, style, content });
+  let app = buildAppJson({ slug, engine, style, content });
   app.age = age;
-  const schemaErrors = validateContent(app);
+  let schemaErrors = validateContent(app);
+  if (schemaErrors.length) {
+    log('Контент не прошёл валидацию — повторный запрос с исправлениями…');
+    content = await askJsonImpl(
+      contentPrompt(engine, topic, age) +
+        '\n\nПредыдущий ответ не прошёл валидацию:\n- ' + schemaErrors.join('\n- ') +
+        '. Переформулируй: без пугающих слов (кровь, смерть, ужас и подобные), без ссылок, телефонов, адресов и медицинских обещаний.',
+      { env }
+    );
+    if (!content || typeof content !== 'object') throw new Error('Gemini вернул некорректный контент (повтор)');
+    app = buildAppJson({ slug, engine, style, content });
+    app.age = age;
+    schemaErrors = validateContent(app);
+  }
   if (schemaErrors.length) throw new Error('контент не прошёл валидацию:\n  ' + schemaErrors.join('\n  '));
 
   const dir = scaffold({ slug, engine }, app, rootDir);
   log(`Каркас apps/${slug} создан`);
 
-  const { created, cached } = await generateSvgs(dir, slug, style, content, engine, { ...deps, env, log });
+  const { created, cached } = await generateSvgs(dir, slug, style, content, engine, { ...deps, askJsonImpl, askTextImpl, env, log });
   log(`SVG: создано ${created}, из кэша ${cached}`);
   return { slug, dir, created, cached, app };
 }

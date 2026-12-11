@@ -1,0 +1,14 @@
+{
+  "site_url": "https://pravila-bezopasnosti-na-doro-app.vercel.app",
+  "title": "Школа юного пешехода / Young Pedestrian School",
+  "vercel_names": [
+    "pravila-bezopasnosti-na-doro-app",
+    "pravila-bezopasnosti-na-doro-kids",
+    "pravila-bezopasnosti-na-doro-quest"
+  ],
+  "metrika_id": "",
+  "engine": "missions",
+  "ages": [
+    "3-5"
+  ]
+}

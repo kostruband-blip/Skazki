@@ -8,19 +8,20 @@ const DOMAIN = /\b[a-z0-9-]+\.(?:ru|by|su|рф)\b/i;
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.]+/;
 const ADDRESS = /\b(?:ул\.|улица|проспект|вул\.|вулиця|д\. \d)/i;
 const AI_WORDS = /(?<![а-яёіїєґ])ИИ(?![а-яёіїєґ])|нейросет|\bAI\b/i;
-const SCARY = /кошмар|жесток|кровь|смерт|убий|нож|пистолет|оружи|пугающ|ужас|страшил|злодей держит/i;
+const SCARY = /кошмар|жесток|кровь|смерт|убий|нож(?!к)|пистолет|оружи|пугающ|ужас|страшил|злодей держит/i;
 const MEDICAL = /лечит|вылеч|гарантирует сон|заменяет врача|диагноз/i;
 
 export function forbidden(text) {
   const hits = [];
-  if (PHONE.test(text)) hits.push('телефон/длинное число');
-  if (LINK.test(text)) hits.push('ссылка');
-  if (DOMAIN.test(text)) hits.push('домен .ru/.by');
-  if (EMAIL.test(text)) hits.push('email');
-  if (ADDRESS.test(text)) hits.push('адрес');
-  if (AI_WORDS.test(text)) hits.push('упоминание ИИ/AI');
-  if (SCARY.test(text)) hits.push('пугающий контент');
-  if (MEDICAL.test(text)) hits.push('медицинское обещание');
+  let m;
+  if ((m = PHONE.exec(text))) hits.push(`телефон/длинное число: «${m[0]}»`);
+  if ((m = LINK.exec(text))) hits.push(`ссылка: «${m[0]}»`);
+  if ((m = DOMAIN.exec(text))) hits.push(`домен .ru/.by: «${m[0]}»`);
+  if ((m = EMAIL.exec(text))) hits.push(`email: «${m[0]}»`);
+  if ((m = ADDRESS.exec(text))) hits.push(`адрес: «${m[0]}»`);
+  if ((m = AI_WORDS.exec(text))) hits.push(`упоминание ИИ/AI: «${m[0]}»`);
+  if ((m = SCARY.exec(text))) hits.push(`пугающий контент: «${m[0]}»`);
+  if ((m = MEDICAL.exec(text))) hits.push(`медицинское обещание: «${m[0]}»`);
   return hits;
 }
 

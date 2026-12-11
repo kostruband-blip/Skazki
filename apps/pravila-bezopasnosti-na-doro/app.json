@@ -1,0 +1,167 @@
+{
+  "slug": "pravila-bezopasnosti-na-doro",
+  "engine": "missions",
+  "title": {
+    "ru": "Школа юного пешехода",
+    "uk": "Школа юного пішохода",
+    "en": "Young Pedestrian School"
+  },
+  "tagline": {
+    "ru": "Доброе путешествие в мир дорожных правил для малышей",
+    "uk": "Добра подорож у світ дорожніх правил для малюків",
+    "en": "A gentle journey into road safety rules for little ones"
+  },
+  "age": "4-6",
+  "palette": {
+    "primary": "#E87A3E",
+    "secondary": "#F4B942",
+    "accent": "#4E9F76",
+    "coral": "#E56B6F",
+    "bg": "#FFF9F0",
+    "text": "#3B332E"
+  },
+  "images": {
+    "mascot": "/images/pravila-bezopasnosti-na-doro/hero-mascot.svg",
+    "joy": "/images/pravila-bezopasnosti-na-doro/mascot-joy.svg",
+    "support": "/images/pravila-bezopasnosti-na-doro/mascot-support.svg",
+    "celebrate": "/images/pravila-bezopasnosti-na-doro/mascot-celebrate.svg",
+    "pro": "/images/pravila-bezopasnosti-na-doro/pro-card.svg",
+    "sticker": "/images/pravila-bezopasnosti-na-doro/sticker-reward.svg"
+  },
+  "freeLevels": 4,
+  "pro": {
+    "image": "/images/pravila-bezopasnosti-na-doro/pro-card.svg",
+    "title": {
+      "ru": "Полный интерактивный курс",
+      "uk": "Повний інтерактивний курс",
+      "en": "Full Interactive Course"
+    },
+    "text": {
+      "ru": "Откройте расширенный курс по безопасности в нашем боте Telegram с увлекательными историями, играми и озвученными заданиями.",
+      "uk": "Відкрийте розширений курс із безпеки в нашому боті Telegram із захопливими історіями, іграми та озвученими завданнями.",
+      "en": "Unlock the complete safety course in our Telegram bot featuring engaging stories, interactive games, and voiced tasks."
+    },
+    "benefits": [
+      {
+        "ru": "Красочные аудиосказки о дорожных правилах",
+        "uk": "Барвисті аудіоказки про дорожні правила",
+        "en": "Colorful audio stories about traffic safety"
+      },
+      {
+        "ru": "Весёлые обучающие мини-игры для закрепления",
+        "uk": "Веселі навчальні мініігри для закріплення",
+        "en": "Fun educational mini-games to practice"
+      },
+      {
+        "ru": "Полезные советы и памятки для родителей",
+        "uk": "Корисні поради та пам'ятки для батьків",
+        "en": "Helpful tips and reminders for parents"
+      }
+    ]
+  },
+  "diploma": {
+    "image": "/images/pravila-bezopasnosti-na-doro/diploma-art.svg",
+    "title": {
+      "ru": "Грамота знатока дороги",
+      "uk": "Грамота знавця дороги",
+      "en": "Road Safety Certificate"
+    },
+    "text": {
+      "ru": "Именная памятная грамота для маленького героя, которую легко распечатать и повесить в детской комнате.",
+      "uk": "Іменна пам'ятна грамота для маленького героя, яку легко роздрукувати й повісити в дитячій кімнаті.",
+      "en": "A personalized certificate for the little hero, ready to print and hang proudly in the nursery."
+    }
+  },
+  "steps": [
+    {
+      "id": "traffic-light",
+      "title": {
+        "ru": "Добрый светофор",
+        "uk": "Добрий світлофор",
+        "en": "Friendly Traffic Light"
+      },
+      "text": {
+        "ru": "Светофор помогает машинкам и пешеходам дружить на улице. У него есть волшебные круглые огоньки, которые подсказывают нам, когда безопасно стоять, а когда можно идти. Давай познакомимся с ними поближе!",
+        "uk": "Світлофор допомагає машинкам і пішоходам дружити на вулиці. Він має чарівні круглі вогники, що підказують нам, коли безпечно стояти, а коли можна йти. Нумо познайомимося з ними ближче!",
+        "en": "The traffic light helps cars and pedestrians get along on the street. It has magical round lights that tell us when it is safe to wait and when to walk. Let's get to know them!"
+      },
+      "scene": "Добрый светофор с яркими круглыми огоньками на чистой городской улице возле зеленых деревьев.",
+      "image": "/images/pravila-bezopasnosti-na-doro/img-traffic-light.svg"
+    },
+    {
+      "id": "red-and-green",
+      "title": {
+        "ru": "Красный и зелёный",
+        "uk": "Червоний та зелений",
+        "en": "Red and Green"
+      },
+      "text": {
+        "ru": "Красный огонёк шепчет: остановись и подожди на тротуаре. А весёлый зелёный огонёк улыбается и разрешает переходить дорогу. Запомни это простое правило: красный — стоим, зелёный — шагаем.",
+        "uk": "Червоний вогник шепоче: зупинися й зачекай на тротуарі. А веселий зелений вогник усміхається й дозволяє переходити дорогу. Запам'ятай це просте правило: червоний — стоїмо, зелений — крокуємо.",
+        "en": "The red light whispers: stop and wait on the sidewalk. And the cheerful green light smiles and lets you cross the street. Remember: red means stop, green means walk."
+      },
+      "scene": "Солнечная улица с широким тротуаром, светофор на фоне голубого неба и зеленого парка.",
+      "image": "/images/pravila-bezopasnosti-na-doro/img-red-and-green.svg"
+    },
+    {
+      "id": "zebra-crossing",
+      "title": {
+        "ru": "Полосатая зебра",
+        "uk": "Смугаста зебра",
+        "en": "Striped Zebra"
+      },
+      "text": {
+        "ru": "Белые полоски на тёмном асфальте похожи на добрую полосатую зебру. Это пешеходный переход. Все водители знают этот знак, притормаживают перед ним и аккуратно пропускают пешеходов.",
+        "uk": "Білі смужки на темному асфальті схожі на добру смугасту зебру. Це пішохідний перехід. Усі водії знають цей знак, пригальмовують перед ним та обережно пропускають пішоходів.",
+        "en": "White stripes on the dark asphalt look like a friendly striped zebra. This is a pedestrian crossing. All drivers know it, slow down, and kindly let people pass."
+      },
+      "scene": "Широкий пешеходный переход с белыми полосками на чистой дороге рядом с парком.",
+      "image": "/images/pravila-bezopasnosti-na-doro/img-zebra-crossing.svg"
+    },
+    {
+      "id": "hold-hands",
+      "title": {
+        "ru": "За руку со взрослым",
+        "uk": "За руку з дорослим",
+        "en": "Holding Hands"
+      },
+      "text": {
+        "ru": "Рядом с дорогой нужно всегда крепко держать маму, папу или другого взрослого за руку. Взрослые помогут выбрать правильный момент для шага, а вместе идти всегда весело, спокойно и надёжно.",
+        "uk": "Біля дороги слід завжди міцно тримати маму, тата або іншого дорослого за руку. Дорослі допоможуть обрати правильний момент для кроку, а разом іти завжди весело, спокійно й надійно.",
+        "en": "Near the road, always hold tightly onto mom, dad, or another grown-up's hand. Adults help pick the safest moment to step forward, and walking together is safe and fun."
+      },
+      "scene": "Малыш идет за руку со взрослым по широкому тротуару среди цветущих кустов.",
+      "image": "/images/pravila-bezopasnosti-na-doro/img-hold-hands.svg"
+    },
+    {
+      "id": "look-around",
+      "title": {
+        "ru": "Внимательный взгляд",
+        "uk": "Уважний погляд",
+        "en": "Look Carefully"
+      },
+      "text": {
+        "ru": "Перед тем как сделать шаг на переход, обязательно остановись. Посмотри налево, потом направо, а затем снова налево. Убедись, что все машины остановились и пропускают тебя.",
+        "uk": "Перед тим як ступити на перехід, неодмінно зупинися. Подивися ліворуч, потім праворуч, а тоді знову ліворуч. Переконайся, що всі автомобілі зупинилися та пропускають тебе.",
+        "en": "Before stepping onto the crosswalk, always stop. Look to the left, then to the right, and then left again. Make sure all cars have stopped and are waiting for you."
+      },
+      "scene": "Внимательный сказочный зайчик стоит перед пешеходным переходом на тихой улочке.",
+      "image": "/images/pravila-bezopasnosti-na-doro/img-look-around.svg"
+    },
+    {
+      "id": "safe-walk",
+      "title": {
+        "ru": "Уверенный пешеход",
+        "uk": "Впевнений пішохід",
+        "en": "Confident Pedestrian"
+      },
+      "text": {
+        "ru": "Теперь ты знаешь главные правила! Для игр есть площадка и парк, для ходьбы — тротуар, а дорогу мы переходим спокойно, по зебре и только за руку со взрослыми. Молодец!",
+        "uk": "Тепер ти знаєш головні правила! Для ігор є майданчик і парк, для прогулянок — тротуар, а дорогу ми переходимо спокійно, по зебрі й тільки за руку з дорослими. Молодець!",
+        "en": "Now you know the main rules! Playgrounds and parks are for games, sidewalks are for walking, and we cross roads calmly on zebra stripes holding hands with grownups. Great job!"
+      },
+      "scene": "Дети дружно играют с мячом на огороженной зеленой площадке во дворе дома.",
+      "image": "/images/pravila-bezopasnosti-na-doro/img-safe-walk.svg"
+    }
+  ]
+}
