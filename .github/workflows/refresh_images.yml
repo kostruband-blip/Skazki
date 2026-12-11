@@ -98,7 +98,12 @@ jobs:
             elif [ "$BATCH_MADE" = 1 ]; then
               git checkout "$BATCH"
             else
-              git checkout -b "$BATCH" origin/main
+              # Ветка может уже существовать (повторный запуск в тот же день) — продолжаем её
+              if git ls-remote --exit-code origin "refs/heads/$BATCH" > /dev/null 2>&1; then
+                git checkout -B "$BATCH" "origin/$BATCH"
+              else
+                git checkout -b "$BATCH" origin/main
+              fi
               BATCH_MADE=1
             fi
             if [ ! -d "apps/$SLUG" ]; then

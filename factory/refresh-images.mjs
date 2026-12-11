@@ -2,7 +2,7 @@
 // Переделка иллюстраций СУЩЕСТВУЮЩЕГО приложения в новом стиле:
 // правдоподобный детский — животные узнаваемые, светофоры корректные.
 //   node factory/refresh-images.mjs --slug <slug> [--mascot "медвежонок"] [--only id1,id2] [--skip-qa]
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -67,7 +67,8 @@ function imageJobs(app, mascot) {
   const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
   if (!key) throw new Error(`неизвестный движок: ${app.engine}`);
   for (const x of app[key] || []) {
-    const id = `img-${x.id}`;
+    // Имя файла берём из app.json (у ручных приложений свои имена: img-elephant, step-road)
+    const id = x.image ? fileOf(x.image) : `img-${x.id}`;
     if (seen.has(id)) continue;
     seen.add(id);
     jobs.push({ id, scene: sceneFor(app, x) });
@@ -108,6 +109,23 @@ export async function refreshImages(opts, deps = {}) {
       ok = true;
     }
     if (!ok) throw new Error(`${job.id}: ${lastErr} (после 3 попыток)`);
+  }
+  // Убираем осиротевшие файлы: на которые app.json не ссылается (например, img-q1 при ссылке img-elephant)
+  const referenced = new Set();
+  const collect = (v) => { if (typeof v === 'string' && v.endsWith('.svg')) referenced.add(fileOf(v)); };
+  const walkRefs = (n) => {
+    if (typeof n === 'string') collect(n);
+    else if (Array.isArray(n)) n.forEach(walkRefs);
+    else if (n && typeof n === 'object') Object.values(n).forEach(walkRefs);
+  };
+  walkRefs(app.images); walkRefs(app.pro); walkRefs(app.diploma);
+  const keyRefs = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
+  walkRefs(app[keyRefs] || []);
+  for (const f of readdirSync(out)) {
+    if (!f.endsWith('.svg')) continue;
+    if (referenced.has(f.replace(/\.svg$/, ''))) continue;
+    rmSync(join(out, f));
+    log(`удалена осиротевшая картинка ${f}`);
   }
   if (created > 0) {
     const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
