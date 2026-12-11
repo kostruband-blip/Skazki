@@ -18,7 +18,7 @@ export const UI: Record<Lang, Dict> = {
     diplomaSaved: 'Имя хранится только в этом браузере.',
     talenookTitle: 'Ещё игры от TaleNook',
     talenookText: 'Больше бесплатных детских игр и сказок — в каталоге TaleNook.',
-    moreApps: 'Ещё наши игры', welcomeBack: 'С возвращением!'
+    moreApps: 'Ещё наши игры', welcomeBack: 'С возвращением!', replay: 'Пройти заново'
   },
   uk: {
     start: 'Почати', next: 'Далі', back: 'Назад', again: 'Грати знову',
@@ -36,7 +36,7 @@ export const UI: Record<Lang, Dict> = {
     diplomaSaved: 'Ім’я зберігається лише в цьому браузері.',
     talenookTitle: 'Ще ігри від TaleNook',
     talenookText: 'Більше безкоштовних дитячих ігор і казок — у каталозі TaleNook.',
-    moreApps: 'Ще наші ігри', welcomeBack: 'З поверненням!'
+    moreApps: 'Ще наші ігри', welcomeBack: 'З поверненням!', replay: 'Пройти ще раз'
   },
   en: {
     start: 'Start', next: 'Next', back: 'Back', again: 'Play again',
@@ -54,7 +54,7 @@ export const UI: Record<Lang, Dict> = {
     diplomaSaved: 'The name stays only in this browser.',
     talenookTitle: 'More games from TaleNook',
     talenookText: 'More free kids games and stories in the TaleNook catalog.',
-    moreApps: 'More of our games', welcomeBack: 'Welcome back!'
+    moreApps: 'More of our games', welcomeBack: 'Welcome back!', replay: 'Play again'
   }
 };
 export function t(lang: Lang, key: string): string { return UI[lang][key] ?? UI.ru[key] ?? key; }

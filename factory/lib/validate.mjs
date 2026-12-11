@@ -14,14 +14,16 @@ const MEDICAL = /лечит|вылеч|гарантирует сон|замен�
 export function forbidden(text) {
   const hits = [];
   let m;
-  if ((m = PHONE.exec(text))) hits.push(`телефон/длинное число: «${m[0]}»`);
-  if ((m = LINK.exec(text))) hits.push(`ссылка: «${m[0]}»`);
-  if ((m = DOMAIN.exec(text))) hits.push(`домен .ru/.by: «${m[0]}»`);
-  if ((m = EMAIL.exec(text))) hits.push(`email: «${m[0]}»`);
-  if ((m = ADDRESS.exec(text))) hits.push(`адрес: «${m[0]}»`);
-  if ((m = AI_WORDS.exec(text))) hits.push(`упоминание ИИ/AI: «${m[0]}»`);
-  if ((m = SCARY.exec(text))) hits.push(`пугающий контент: «${m[0]}»`);
-  if ((m = MEDICAL.exec(text))) hits.push(`медицинское обещание: «${m[0]}»`);
+  // hex-цвета (#432818) — не текст: вырезаем, чтобы PHONE не считал их телефоном
+  const t = String(text).replace(/#[0-9A-Fa-f]{3,8}\b/g, ' ');
+  if ((m = PHONE.exec(t))) hits.push(`телефон/длинное число: «${m[0]}»`);
+  if ((m = LINK.exec(t))) hits.push(`ссылка: «${m[0]}»`);
+  if ((m = DOMAIN.exec(t))) hits.push(`домен .ru/.by: «${m[0]}»`);
+  if ((m = EMAIL.exec(t))) hits.push(`email: «${m[0]}»`);
+  if ((m = ADDRESS.exec(t))) hits.push(`адрес: «${m[0]}»`);
+  if ((m = AI_WORDS.exec(t))) hits.push(`упоминание ИИ/AI: «${m[0]}»`);
+  if ((m = SCARY.exec(t))) hits.push(`пугающий контент: «${m[0]}»`);
+  if ((m = MEDICAL.exec(t))) hits.push(`медицинское обещание: «${m[0]}»`);
   return hits;
 }
 

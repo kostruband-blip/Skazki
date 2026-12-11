@@ -29,6 +29,9 @@ test('forbidden: ловит ссылки, телефоны, .ru, ИИ; проп�
   assert.ok(forbidden('сайт site.ru').length > 0);
   assert.ok(forbidden('это ИИ придумал').some((h) => h.includes('ИИ')));
   assert.deepEqual(forbidden('Добрый котик помог зайчику найти дорогу домой.'), []);
+  assert.deepEqual(forbidden('#432818'), [], 'hex-цвет — не телефон');
+  assert.deepEqual(forbidden('цвета #16A34A и #F0FDF4'), [], 'hex-цвета в строке — не телефон');
+  assert.ok(forbidden('номер 4328181').some((h) => h.includes('телефон')), 'настоящие длинные числа ловим');
   assert.deepEqual(forbidden('Шагай ножками по тротуару и держись за руку.'), []);
   assert.ok(forbidden('возьми нож в руки').some((h) => h.includes('нож')));
 });

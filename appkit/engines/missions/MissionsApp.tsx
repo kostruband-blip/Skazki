@@ -43,6 +43,11 @@ export default function MissionsApp({ data, lang }: { data: MissionsData; lang: 
     if (completed >= total) { go('intro', 0); return; }
     go('step', completed);
   };
+  const restart = () => {
+    setDone(0);
+    save(data.slug + ':done', 0);
+    go('step', 0);
+  };
   const step = data.steps[Math.min(i, total - 1)];
 
   return (
@@ -58,6 +63,21 @@ export default function MissionsApp({ data, lang }: { data: MissionsData; lang: 
           <button type="button" className="ak-btn wide" onClick={() => go('step', Math.min(done, free - 1))}>
             {done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
           </button>
+          {done > 0 && (
+            <>
+              <div className="ak-rows" aria-label="steps">
+                {data.steps.slice(0, done).map((s, k) => (
+                  <button key={s.id} type="button" className="ak-chip" onClick={() => go('step', k)}>
+                    <span aria-hidden="true">✔️</span>
+                    <span>{k + 1}. {s.title[lang]}</span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="ak-btn ghost wide" onClick={restart}>
+                {t(lang, 'replay')}
+              </button>
+            </>
+          )}
         </section>
       )}
 

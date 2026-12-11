@@ -81,12 +81,12 @@
         "en": "Friendly Traffic Light"
       },
       "text": {
-        "ru": "Светофор помогает машинкам и пешеходам дружить на улице. У него есть волшебные круглые огоньки, которые подсказывают нам, когда безопасно стоять, а когда можно идти. Давай познакомимся с ними поближе!",
-        "uk": "Світлофор допомагає машинкам і пішоходам дружити на вулиці. Він має чарівні круглі вогники, що підказують нам, коли безпечно стояти, а коли можна йти. Нумо познайомимося з ними ближче!",
-        "en": "The traffic light helps cars and pedestrians get along on the street. It has magical round lights that tell us when it is safe to wait and when to walk. Let's get to know them!"
+        "ru": "Светофор помогает машинкам и пешеходам дружить на улице. У автомобильного светофора три огонька — красный, жёлтый и зелёный — их видят водители. А для пешеходов есть свой светофор: у него только два огонька! Давай познакомимся!",
+        "uk": "Світлофор допомагає машинкам і пішоходам дружити на вулиці. У автомобільного світлофора три вогники — червоний, жовтий і зелений — їх бачать водії. А для пішоходів є власний світлофор: у нього лише два вогники! Нумо познайомимося!",
+        "en": "The traffic light helps cars and pedestrians get along on the street. A car traffic light has three lights — red, yellow, and green — drivers watch those. And pedestrians have their own traffic light with only two lights! Let’s meet them!"
       },
-      "scene": "Добрый светофор с яркими круглыми огоньками на чистой городской улице возле зеленых деревьев.",
-      "image": "/images/pravila-bezopasnosti-na-doro/img-traffic-light.svg"
+      "scene": "Два светофора стоят рядом на солнечной улице возле деревьев: автомобильный с тремя огоньками и пешеходный с двумя огоньками — красным человечком сверху и зелёным снизу.",
+      "image": "/images/pravila-bezopasnosti-na-doro/img-traffic-light.svg?v=2"
     },
     {
       "id": "red-and-green",
@@ -96,12 +96,12 @@
         "en": "Red and Green"
       },
       "text": {
-        "ru": "Красный огонёк шепчет: остановись и подожди на тротуаре. А весёлый зелёный огонёк улыбается и разрешает переходить дорогу. Запомни это простое правило: красный — стоим, зелёный — шагаем.",
-        "uk": "Червоний вогник шепоче: зупинися й зачекай на тротуарі. А веселий зелений вогник усміхається й дозволяє переходити дорогу. Запам'ятай це просте правило: червоний — стоїмо, зелений — крокуємо.",
-        "en": "The red light whispers: stop and wait on the sidewalk. And the cheerful green light smiles and lets you cross the street. Remember: red means stop, green means walk."
+        "ru": "Пешеходный светофор показывает человечка. Красный человечек — стой на тротуаре. Зелёный человечек — можно переходить дорогу. А на зелёный свет автомобильного светофора пешеходу идти нельзя: там едут машины!",
+        "uk": "Пішохідний світлофор показує чоловічка: червоний чоловічок — стій на тротуарі, зелений чоловічок — можна переходити дорогу. А на зелений сигнал автомобільного світлофора пішоходу йти не можна: там їдуть машини!",
+        "en": "The pedestrian light shows a little person. Red person — wait on the sidewalk. Green person — you may cross the street. And never cross on the green light of a car traffic light: cars are moving there!"
       },
-      "scene": "Солнечная улица с широким тротуаром, светофор на фоне голубого неба и зеленого парка.",
-      "image": "/images/pravila-bezopasnosti-na-doro/img-red-and-green.svg"
+      "scene": "Пешеходный светофор крупно: красный человечек — стоять, зелён — переходить; рядом маленький автомобильный светофор и полосатый переход.",
+      "image": "/images/pravila-bezopasnosti-na-doro/img-red-and-green.svg?v=2"
     },
     {
       "id": "zebra-crossing",

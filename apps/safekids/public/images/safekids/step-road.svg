@@ -10,4 +10,12 @@
 <rect x="262" y="214" width="76" height="34" rx="12" fill="#3B82F6"/>
 <circle cx="280" cy="252" r="12" fill="#1F2937"/><circle cx="322" cy="252" r="12" fill="#1F2937"/>
 <circle cx="300" cy="130" r="40" fill="#FBBF24"/><path d="M282 130 l12 12 22 -24" stroke="#1F2937" stroke-width="6" fill="none" stroke-linecap="round"/>
+<rect x="150" y="76" width="12" height="94" rx="6" fill="#374151"/>
+<rect x="132" y="36" width="48" height="76" rx="12" fill="#1F2937"/>
+<circle cx="156" cy="58" r="12" fill="#EF4444"/>
+<circle cx="156" cy="53" r="3.5" fill="#FFF7ED"/>
+<path d="M156 57 L156 63 M151 59 L161 59 M152 67 L156 63 L160 67" stroke="#FFF7ED" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="156" cy="94" r="12" fill="#22C55E"/>
+<circle cx="156" cy="89" r="3.5" fill="#FFF7ED"/>
+<path d="M156 93 L156 99 M151 95 L161 95 M152 103 L156 99 L160 103" stroke="#FFF7ED" stroke-width="2" fill="none" stroke-linecap="round"/>
 </svg>
