@@ -1,89 +1,297 @@
 {
   "slug": "stepread",
   "engine": "reader",
-  "title": { "ru": "Читаем по слогам", "uk": "Читаємо по складах", "en": "Read by Syllables" },
+  "title": {
+    "ru": "Читаем по слогам",
+    "uk": "Читаємо по складах",
+    "en": "Read by Syllables"
+  },
   "tagline": {
     "ru": "Первые слова с картинками",
     "uk": "Перші слова з картинками",
     "en": "First words with pictures"
   },
   "age": "4-6",
-  "palette": { "primary": "#16A34A", "bg": "#F0FDF4", "text": "#14532D" },
+  "palette": {
+    "primary": "#16A34A",
+    "bg": "#F0FDF4",
+    "text": "#14532D"
+  },
   "images": {
-    "mascot": "/images/stepread/hero-mascot.svg",
-    "joy": "/images/stepread/mascot-joy.svg",
-    "support": "/images/stepread/mascot-support.svg",
-    "celebrate": "/images/stepread/mascot-celebrate.svg",
-    "pro": "/images/stepread/pro-card.svg"
+    "mascot": "/images/stepread/hero-mascot.svg?v=2",
+    "joy": "/images/stepread/mascot-joy.svg?v=2",
+    "support": "/images/stepread/mascot-support.svg?v=2",
+    "celebrate": "/images/stepread/mascot-celebrate.svg?v=2",
+    "pro": "/images/stepread/pro-card.svg?v=2"
   },
   "freeLevels": 4,
   "items": [
     {
-      "id": "mama", "image": "/images/stepread/img-mama.svg",
-      "word": { "ru": "мама", "uk": "мама", "en": "mama" },
-      "syllables": { "ru": ["ма", "ма"], "uk": ["ма", "ма"], "en": ["ma", "ma"] },
-      "text": { "ru": "Ма-ма читает сказку.", "uk": "Ма-ма читає казку.", "en": "Mama reads a story." }
+      "id": "mama",
+      "image": "/images/stepread/img-mama.svg?v=2",
+      "word": {
+        "ru": "мама",
+        "uk": "мама",
+        "en": "mama"
+      },
+      "syllables": {
+        "ru": [
+          "ма",
+          "ма"
+        ],
+        "uk": [
+          "ма",
+          "ма"
+        ],
+        "en": [
+          "ma",
+          "ma"
+        ]
+      },
+      "text": {
+        "ru": "Ма-ма читает сказку.",
+        "uk": "Ма-ма читає казку.",
+        "en": "Mama reads a story."
+      }
     },
     {
-      "id": "papa", "image": "/images/stepread/img-papa.svg",
-      "word": { "ru": "папа", "uk": "тато", "en": "papa" },
-      "syllables": { "ru": ["па", "па"], "uk": ["та", "то"], "en": ["pa", "pa"] },
-      "text": { "ru": "Па-па строит башню.", "uk": "Тато будує вежу.", "en": "Papa builds a tower." }
+      "id": "papa",
+      "image": "/images/stepread/img-papa.svg?v=2",
+      "word": {
+        "ru": "папа",
+        "uk": "тато",
+        "en": "papa"
+      },
+      "syllables": {
+        "ru": [
+          "па",
+          "па"
+        ],
+        "uk": [
+          "та",
+          "то"
+        ],
+        "en": [
+          "pa",
+          "pa"
+        ]
+      },
+      "text": {
+        "ru": "Па-па строит башню.",
+        "uk": "Тато будує вежу.",
+        "en": "Papa builds a tower."
+      }
     },
     {
-      "id": "cat", "image": "/images/stepread/img-cat.svg",
-      "word": { "ru": "кот", "uk": "кіт", "en": "cat" },
-      "syllables": { "ru": ["кот"], "uk": ["кіт"], "en": ["cat"] },
-      "text": { "ru": "Кот спит на ковре.", "uk": "Кіт спить на килимі.", "en": "The cat sleeps on the rug." }
+      "id": "cat",
+      "image": "/images/stepread/img-cat.svg?v=2",
+      "word": {
+        "ru": "кот",
+        "uk": "кіт",
+        "en": "cat"
+      },
+      "syllables": {
+        "ru": [
+          "кот"
+        ],
+        "uk": [
+          "кіт"
+        ],
+        "en": [
+          "cat"
+        ]
+      },
+      "text": {
+        "ru": "Кот спит на ковре.",
+        "uk": "Кіт спить на килимі.",
+        "en": "The cat sleeps on the rug."
+      }
     },
     {
-      "id": "hen", "image": "/images/stepread/img-hen.svg",
-      "word": { "ru": "курица", "uk": "курка", "en": "hen" },
-      "syllables": { "ru": ["ку", "ри", "ца"], "uk": ["кур", "ка"], "en": ["hen"] },
-      "text": { "ru": "Ку-рица курлычет.", "uk": "Курка курличе.", "en": "The hen clucks." }
+      "id": "hen",
+      "image": "/images/stepread/img-hen.svg?v=2",
+      "word": {
+        "ru": "курица",
+        "uk": "курка",
+        "en": "hen"
+      },
+      "syllables": {
+        "ru": [
+          "ку",
+          "ри",
+          "ца"
+        ],
+        "uk": [
+          "кур",
+          "ка"
+        ],
+        "en": [
+          "hen"
+        ]
+      },
+      "text": {
+        "ru": "Ку-рица курлычет.",
+        "uk": "Курка курличе.",
+        "en": "The hen clucks."
+      }
     },
     {
-      "id": "dog", "image": "/images/stepread/img-dog.svg",
-      "word": { "ru": "собака", "uk": "собака", "en": "dog" },
-      "syllables": { "ru": ["со", "ба", "ка"], "uk": ["со", "ба", "ка"], "en": ["dog"] },
-      "text": { "ru": "Со-ба-ка гавкает.", "uk": "Собака гавкає.", "en": "The dog barks." }
+      "id": "dog",
+      "image": "/images/stepread/img-dog.svg?v=2",
+      "word": {
+        "ru": "собака",
+        "uk": "собака",
+        "en": "dog"
+      },
+      "syllables": {
+        "ru": [
+          "со",
+          "ба",
+          "ка"
+        ],
+        "uk": [
+          "со",
+          "ба",
+          "ка"
+        ],
+        "en": [
+          "dog"
+        ]
+      },
+      "text": {
+        "ru": "Со-ба-ка гавкает.",
+        "uk": "Собака гавкає.",
+        "en": "The dog barks."
+      }
     },
     {
-      "id": "moon", "image": "/images/stepread/img-moon.svg",
-      "word": { "ru": "луна", "uk": "місяць", "en": "moon" },
-      "syllables": { "ru": ["лу", "на"], "uk": ["мі", "сять"], "en": ["moon"] },
-      "text": { "ru": "Лу-на светит в окно.", "uk": "Місяць світить у вікно.", "en": "The moon shines in the window." }
+      "id": "moon",
+      "image": "/images/stepread/img-moon.svg?v=2",
+      "word": {
+        "ru": "луна",
+        "uk": "місяць",
+        "en": "moon"
+      },
+      "syllables": {
+        "ru": [
+          "лу",
+          "на"
+        ],
+        "uk": [
+          "мі",
+          "сять"
+        ],
+        "en": [
+          "moon"
+        ]
+      },
+      "text": {
+        "ru": "Лу-на светит в окно.",
+        "uk": "Місяць світить у вікно.",
+        "en": "The moon shines in the window."
+      }
     },
     {
-      "id": "tree", "image": "/images/stepread/img-tree.svg",
-      "word": { "ru": "дерево", "uk": "дерево", "en": "tree" },
-      "syllables": { "ru": ["де", "ре", "во"], "uk": ["де", "ре", "во"], "en": ["tree"] },
-      "text": { "ru": "Де-ре-во растёт во дворе.", "uk": "Дерево росте у дворі.", "en": "The tree grows in the yard." }
+      "id": "tree",
+      "image": "/images/stepread/img-tree.svg?v=2",
+      "word": {
+        "ru": "дерево",
+        "uk": "дерево",
+        "en": "tree"
+      },
+      "syllables": {
+        "ru": [
+          "де",
+          "ре",
+          "во"
+        ],
+        "uk": [
+          "де",
+          "ре",
+          "во"
+        ],
+        "en": [
+          "tree"
+        ]
+      },
+      "text": {
+        "ru": "Де-ре-во растёт во дворе.",
+        "uk": "Дерево росте у дворі.",
+        "en": "The tree grows in the yard."
+      }
     },
     {
-      "id": "apple", "image": "/images/stepread/img-apple.svg",
-      "word": { "ru": "яблоко", "uk": "яблуко", "en": "apple" },
-      "syllables": { "ru": ["я", "бло", "ко"], "uk": ["я", "бло", "ко"], "en": ["ap", "ple"] },
-      "text": { "ru": "Я-бло-ко красное и сладкое.", "uk": "Яблуко червоне й солодке.", "en": "The apple is red and sweet." }
+      "id": "apple",
+      "image": "/images/stepread/img-apple.svg?v=2",
+      "word": {
+        "ru": "яблоко",
+        "uk": "яблуко",
+        "en": "apple"
+      },
+      "syllables": {
+        "ru": [
+          "я",
+          "бло",
+          "ко"
+        ],
+        "uk": [
+          "я",
+          "бло",
+          "ко"
+        ],
+        "en": [
+          "ap",
+          "ple"
+        ]
+      },
+      "text": {
+        "ru": "Я-бло-ко красное и сладкое.",
+        "uk": "Яблуко червоне й солодке.",
+        "en": "The apple is red and sweet."
+      }
     }
   ],
   "pro": {
-    "image": "/images/stepread/pro-card.svg",
-    "title": { "ru": "Полная читалка", "uk": "Повна читанка", "en": "The full reading set" },
+    "image": "/images/stepread/pro-card.svg?v=2",
+    "title": {
+      "ru": "Полная читалка",
+      "uk": "Повна читанка",
+      "en": "The full reading set"
+    },
     "text": {
       "ru": "Ещё слова, первые сказки по слогам и PDF-книжка для печати — в Telegram.",
       "uk": "Ще слова, перші казки по складах і PDF-книжка для друку — у Telegram.",
       "en": "More words, first syllable stories and a printable PDF book wait in Telegram."
     },
     "benefits": [
-      { "ru": "Все слова и первые сказки", "uk": "Усі слова й перші казки", "en": "All words and first stories" },
-      { "ru": "PDF-книжка для печати", "uk": "PDF-книжка для друку", "en": "A printable PDF book" },
-      { "ru": "Грамота «Я читаю» с именем", "uk": "Грамота «Я читаю» з ім'ям", "en": "A “I can read” certificate with a name" }
+      {
+        "ru": "Все слова и первые сказки",
+        "uk": "Усі слова й перші казки",
+        "en": "All words and first stories"
+      },
+      {
+        "ru": "PDF-книжка для печати",
+        "uk": "PDF-книжка для друку",
+        "en": "A printable PDF book"
+      },
+      {
+        "ru": "Грамота «Я читаю» с именем",
+        "uk": "Грамота «Я читаю» з ім'ям",
+        "en": "A “I can read” certificate with a name"
+      }
     ]
   },
   "diploma": {
-    "image": "/images/stepread/diploma-art.svg",
-    "title": { "ru": "Ты читаешь по слогам!", "uk": "Ти читаєш по складах!", "en": "You read by syllables!" },
-    "text": { "ru": "Введи имя — и забери грамоту для печати.", "uk": "Введи ім'я — і забери грамоту для друку.", "en": "Type a name to get the printable certificate." }
+    "image": "/images/stepread/diploma-art.svg?v=2",
+    "title": {
+      "ru": "Ты читаешь по слогам!",
+      "uk": "Ти читаєш по складах!",
+      "en": "You read by syllables!"
+    },
+    "text": {
+      "ru": "Введи имя — и забери грамоту для печати.",
+      "uk": "Введи ім'я — і забери грамоту для друку.",
+      "en": "Type a name to get the printable certificate."
+    }
   }
 }
