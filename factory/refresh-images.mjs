@@ -31,8 +31,11 @@ const fileOf = (p) => String(p).split('?')[0].split('/').pop().replace(/\.svg$/,
 
 // Сброс кэша браузера/прокси: после переделки поднимаем ?v=N в путях app.json
 function bumpV(p) {
-  if (typeof p !== 'string' || !p.endsWith('.svg')) return p;
-  return p.includes('?v=') ? p.replace(/\?v=(\d+)/, (_, n) => `?v=${Number(n) + 1}`) : p + '?v=2';
+  if (typeof p !== 'string') return p;
+  const base = p.split('?')[0];
+  if (!base.endsWith('.svg')) return p;
+  const m = p.match(/[?&]v=(\d+)/);
+  return m ? `${base}?v=${Number(m[1]) + 1}` : `${base}?v=2`;
 }
 
 // Сцена для контентной картинки: берём сохранённое описание, иначе собираем из полей предмета
@@ -112,7 +115,11 @@ export async function refreshImages(opts, deps = {}) {
   }
   // Убираем осиротевшие файлы: на которые app.json не ссылается (например, img-q1 при ссылке img-elephant)
   const referenced = new Set();
-  const collect = (v) => { if (typeof v === 'string' && v.endsWith('.svg')) referenced.add(fileOf(v)); };
+  const collect = (v) => {
+    if (typeof v !== 'string') return;
+    const clean = v.split('?')[0]; // пути с ?v=2 тоже считаются ссылками
+    if (clean.endsWith('.svg')) referenced.add(fileOf(clean));
+  };
   const walkRefs = (n) => {
     if (typeof n === 'string') collect(n);
     else if (Array.isArray(n)) n.forEach(walkRefs);
