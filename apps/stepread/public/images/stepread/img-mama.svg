@@ -1,13 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-mama">
-<rect x="0" y="0" width="400" height="300" fill="#F0FDF4"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#BBF7D0"/>
-<rect x="70" y="90" width="120" height="160" rx="16" fill="#fff" stroke="#86EFAC" stroke-width="6"/>
-<rect x="88" y="112" width="84" height="60" rx="8" fill="#BFDBFE"/>
-
-<circle cx="250" cy="184" r="26" fill="#FDE68A"/>
-<path d="M224 174 a26 26 0 0 1 52 0 q-26 -14 -52 0" fill="#7C2D12"/>
-<rect x="226" y="210" width="48" height="56" rx="16" fill="#F472B6"/>
-<circle cx="241" cy="182" r="4" fill="#2B2B3A"/><circle cx="259" cy="182" r="4" fill="#2B2B3A"/>
-<path d="M243 194 Q250 200 257 194" stroke="#2B2B3A" stroke-width="3" fill="none" stroke-linecap="round"/>
-<rect x="236" y="150" width="56" height="40" rx="6" fill="#FDE68A" stroke="#F59E0B" stroke-width="4"/>
-<path d="M264 150 v40" stroke="#F59E0B" stroke-width="3"/>
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#F0FDF4"/>
+<stop offset="100%" stop-color="#DCF5DC"/>
+</linearGradient>
+<linearGradient id="bearGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#A0522D"/>
+<stop offset="100%" stop-color="#5D2E17"/>
+</linearGradient>
+<linearGradient id="babyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#CD853F"/>
+<stop offset="100%" stop-color="#8B4513"/>
+</linearGradient>
+<radialGradient id="redGlow">
+<stop offset="0%" stop-color="#FF6B6B"/>
+<stop offset="100%" stop-color="#B22222"/>
+</radialGradient>
+<radialGradient id="greenGlow">
+<stop offset="0%" stop-color="#B7E4C7"/>
+<stop offset="100%" stop-color="#16A34A"/>
+</radialGradient>
+</defs>
+<rect width="400" height="300" fill="url(#bgGrad)"/>
+<path d="M0 250 Q200 220 400 250 V300 H0 Z" fill="#16A34A" opacity="0.3"/>
+<path d="M0 270 Q200 240 400 270 V300 H0 Z" fill="#14532D" opacity="0.2"/>
+<g id="motherBear">
+<ellipse cx="130" cy="200" rx="60" ry="70" fill="url(#bearGrad)"/>
+<circle cx="130" cy="130" r="40" fill="url(#bearGrad)"/>
+<circle cx="100" cy="100" r="12" fill="url(#bearGrad)"/>
+<circle cx="160" cy="100" r="12" fill="url(#bearGrad)"/>
+<ellipse cx="130" cy="140" rx="15" ry="10" fill="#D2B48C"/>
+<circle cx="120" cy="125" r="6" fill="white"/>
+<circle cx="120" cy="125" r="3" fill="#14532D"/>
+<circle cx="140" cy="125" r="6" fill="white"/>
+<circle cx="140" cy="125" r="3" fill="#14532D"/>
+<path d="M170 180 Q200 180 210 210" stroke="url(#bearGrad)" stroke-width="20" stroke-linecap="round" fill="none"/>
+</g>
+<g id="babyBear">
+<ellipse cx="180" cy="220" rx="30" ry="35" fill="url(#babyGrad)"/>
+<circle cx="180" cy="180" r="25" fill="url(#babyGrad)"/>
+<circle cx="160" cy="165" r="8" fill="url(#babyGrad)"/>
+<circle cx="200" cy="165" r="8" fill="url(#babyGrad)"/>
+<circle cx="172" cy="175" r="4" fill="white"/>
+<circle cx="172" cy="175" r="2" fill="#14532D"/>
+<circle cx="188" cy="175" r="4" fill="white"/>
+<circle cx="188" cy="175" r="2" fill="#14532D"/>
+</g>
+<g id="book">
+<path d="M160 160 L220 150 L220 190 L160 200 Z" fill="#FFFDD0" stroke="#D2B48C" stroke-width="2"/>
+<path d="M190 155 L190 195" stroke="#D2B48C" stroke-width="1"/>
+</g>
+<g id="trafficLight">
+<rect x="280" y="150" width="12" height="120" rx="6" fill="#333"/>
+<rect x="260" y="60" width="60" height="110" rx="15" fill="#333"/>
+<circle cx="290" cy="90" r="20" fill="url(#redGlow)"/>
+<path d="M287 95 L293 95 M290 92 L290 98 M288 98 L292 98" stroke="#800" stroke-width="2" stroke-linecap="round"/>
+<circle cx="290" cy="135" r="20" fill="url(#greenGlow)"/>
+<path d="M287 140 L293 140 M290 137 L290 143 M288 143 L292 143" stroke="#14532D" stroke-width="2" stroke-linecap="round"/>
+<circle cx="280" cy="75" r="3" fill="white"/>
+<circle cx="300" cy="75" r="3" fill="white"/>
+<path d="M285 82 Q290 87 295 82" stroke="white" stroke-width="1" fill="none"/>
+<path d="M260 110 Q240 110 230 130" stroke="#333" stroke-width="8" stroke-linecap="round" fill="none"/>
+<path d="M320 110 Q340 110 350 130" stroke="#333" stroke-width="8" stroke-linecap="round" fill="none"/>
+</g>
 </svg>
