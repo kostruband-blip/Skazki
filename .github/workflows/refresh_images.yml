@@ -6,14 +6,20 @@ on:
   workflow_dispatch:
     inputs:
       slugs:
-        description: 'Слаги приложений через запятую (обязательно)'
-        required: true
+        description: 'Слаги приложений через запятую (обязательно, кроме режима samples)'
+        required: false
         type: string
+        default: ''
       mascots:
         description: 'Вид маскота: slug=вид зверя, через запятую (необязательно)'
         required: false
         type: string
         default: ''
+      samples:
+        description: 'true — только4 образца стиля на ветке style-samples-* (без PR), slugs не нужен'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -60,6 +66,7 @@ jobs:
           jq -r '"::notice::стек текста (\(.text | length)) моделей"' /tmp/stacks.json
 
       - name: Playwright (скриншоты после переделки)
+        if: ${{ inputs.samples != true }}
         run: |
           set -euo pipefail
           npm init -y > /dev/null 2>&1 || true
@@ -81,9 +88,39 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           # Инструменты фиксируются с текущего запуска (HEAD): ветки старых PR не содержат refresh-images.mjs
           git worktree add "$RUNNER_TEMP/tooling" HEAD
+
+          if [ "${{ inputs.samples }}" = "true" ]; then
+            # РЕЖИМ ОБРАЗЦОВ:4 картинки нового стиля на утверждение владельцу — ветка, без PR
+            SBR="style-samples-$(date +%Y%m%d%H%M%S)"
+            git checkout -b "$SBR" HEAD
+            run_one() {
+              local slug=$1 only=$2 mascot=$3 out
+              local args=(--slug "$slug" --only "$only" --root "$GITHUB_WORKSPACE" --skip-qa)
+              [ -n "$mascot" ] && args+=(--mascot "$mascot")
+              if ! out=$(node "$RUNNER_TEMP/tooling/factory/refresh-images.mjs" "${args[@]}" 2>&1); then
+                printf '%s\n' "$out" | grep -v '^[[:space:]]*$' | tail -n 15 | sed 's/^/::error::/'
+                exit 1
+              fi
+              printf '%s\n' "$out" | tail -n 4
+            }
+            run_one zooquiz img-elephant лев
+            run_one pravila-bezopasnosti-na-doro img-red-and-green ""
+            run_one stepread img-mama ""
+            run_one zvuki-i-bukvy-zhivotnykh hero-mascot лисёнок
+            git add apps/zooquiz apps/pravila-bezopasnosti-na-doro apps/stepread apps/zvuki-i-bukvy-zhivotnykh
+            git commit -m "Образцы стиля: правдоподобный детский сказочный (4 картинки)"
+            git push -u origin "$SBR"
+            echo "::notice::образцы стиля на ветке $SBR"
+            exit 0
+          fi
+
           DATE=$(date +%Y%m%d)
           BATCH="refresh/illustrations-$DATE"
           BATCH_MADE=0
+          if [ -z "$SLUGS" ]; then
+            echo "::error::slugs обязателен (в режиме samples=true slugs не нужен)"
+            exit 1
+          fi
           IFS=',' read -ra RAW_SLUGS <<< "$SLUGS"
           for RAW in "${RAW_SLUGS[@]}"; do
             SLUG=$(echo "$RAW" | tr -d ' ')
