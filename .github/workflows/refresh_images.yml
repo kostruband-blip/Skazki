@@ -88,6 +88,9 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           # Инструменты фиксируются с текущего запуска (HEAD): ветки старых PR не содержат refresh-images.mjs
           git worktree add "$RUNNER_TEMP/tooling" HEAD
+          # sharp — сжатие живописных PNG (импорт из модулей worktree → ставим в worktree)
+          (cd "$RUNNER_TEMP/tooling" && npm i sharp --no-audit --no-fund > /tmp/sharp.log 2>&1) \
+            || { tail -n 8 /tmp/sharp.log | sed 's/^/::error::/'; exit 1; }
 
           if [ "${{ inputs.samples }}" = "true" ]; then
             # РЕЖИМ ОБРАЗЦОВ:4 картинки нового стиля на утверждение владельцу — ветка, без PR

@@ -1,47 +1,68 @@
 #!/usr/bin/env node
-// Переделка иллюстраций СУЩЕСТВУЮЩЕГО приложения в новом стиле:
-// правдоподобный детский — животные узнаваемые, светофоры корректные.
+// Переделка иллюстраций СУЩЕСТВУЮЩЕГО приложения в утверждённом живописном стиле
+// (assets/illustration_style_prompt.txt — единственный источник стиля, утверждён 2026-12-11).
+// Картинки — растровые PNG (водяные краски/гуашь): папка public/images/<slug>/, ссылки в app.json.
 //   node factory/refresh-images.mjs --slug <slug> [--mascot "медвежонок"] [--only id1,id2] [--skip-qa]
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { askText } from './gemini.mjs';
-import { validateSvg } from './lib/validate.mjs';
+import { generateImage } from './gemini.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// Референс стиля (фото книжной иллюстрации от владельца) — передаётся модели картинкой
-function styleReference() {
-  try {
-    const buf = readFileSync(join(root, 'factory', 'assets', 'style-reference.png'));
-    return buf.length ? { mime: 'image/png', data: buf.toString('base64') } : undefined;
-  } catch { return undefined; }
+// Референсы стиля (эталоны владельца) — передаются модели картинками
+function styleRefs() {
+  const out = [];
+  for (const f of ['style-reference.png', 'style-ref-1.png', 'style-ref-2.png']) {
+    try {
+      const buf = readFileSync(join(root, 'factory', 'assets', f));
+      if (buf.length) out.push({ mime: 'image/png', data: buf.toString('base64') });
+    } catch { /* нет файла — генерация без референса */ }
+  }
+  return out;
 }
 
-// Единый стиль переделки (правки владельца: «правдоподобный детский» → «сказочный как в лунных сказках», референс — фото книжной иллюстрации)
-const STYLE_GUIDE = 'детская сказочная книжная иллюстрация — как в добрых старых книжках с картинками: мягкие объёмные формы, плавные цветовые переходы, лёгкие тени и тёплые света, насыщенные тёплые оттенки, уютное доброе настроение; персонажи живые и выразительные — у предметов могут быть лицо, руки, ноги (как у доброго светофора), большие тёплые глаза; при этом формы правдоподобны: животные и люди узнаваемы, реалистичные пропорции и характерные черты вида (мордочка, уши, окрас, пятна, рога, хобот) — сказочность через свет, тепло и характер, не через искажение силуэтов';
-const ANIMAL_RULE = 'Животные — правдоподобные и узнаваемые: характерные черты вида и реалистичные пропорции; ребёнок должен сразу назвать, кто это. Сказочность не должна скрывать вид животного.';
-const ROAD_RULE = 'Светофор на картинке — только пешеходный (правдоподобный: тёмный корпус на столбе, два огонька — красный человечек сверху и зелёный снизу, человечек-сигнал). Автомобильный трёхцветный светофор НЕ рисуй и не ставь рядом второй светофор. Переходить можно только на зелёный пешеходного.';
+// Утверждённый промт стиля — единственный источник (assets/illustration_style_prompt.txt)
+function loadStylePrompt() {
+  const fallback = {
+    style: "classic children's storybook illustration, hand-painted watercolor and gouache, visible brush strokes and paper texture, soft warm pastel palette, gentle diffused lighting, cozy detailed background, charming character design in the tradition of classic picture books, painterly, soft edges",
+    negative: 'flat vector, flat cartoon, geometric shapes, solid color fills, uniform thick outlines, clipart, flat digital shading, 3D render, anime'
+  };
+  try {
+    const txt = readFileSync(join(root, 'assets', 'illustration_style_prompt.txt'), 'utf8');
+    const style = (txt.match(/STYLE:\s*\n?"([^"]+)"/) || [])[1];
+    const negative = (txt.match(/NEGATIVE:\s*\n?"([^"]+)"/) || [])[1];
+    if (style && negative) return { style, negative };
+  } catch { /* файла нет — fallback */ }
+  return fallback;
+}
 
-function svgPrompt(scene, palette) {
+const ANIMAL_RULE = 'Животные — правдоподобные и узнаваемые: характерные черты вида и реалистичные пропорции; ребёнок должен сразу назвать, кто это. Сказочность не должна скрывать вид животного.';
+const ROAD_RULE = 'Светофор на картинке — только пешеходный (тёмный корпус на столбе, два огонька — красный человечек сверху и зелёный снизу, человечек-сигнал). Автомобильный трёхцветный светофор НЕ рисуй и не ставь рядом второй светофор. Переходить можно только на зелёный пешеходного.';
+
+function rasterPrompt(scene, palette, stylePack) {
+  const { style: styleText, negative } = stylePack;
   const pal = palette && /^#[0-9A-Fa-f]{6}$/.test(palette.primary || '')
     ? `\nПалитра приложения: primary ${palette.primary}, фон ${palette.bg || ''}, текст ${palette.text || ''} — используй как основу.`
     : '';
-  return `Нарисуй одну SVG-иллюстрацию в стиле: ${STYLE_GUIDE}
+  return `Нарисуй одну детскую иллюстрацию СТРОГО в этом стиле (дословно, без отклонений): "${styleText}"
 Сцена: ${scene}.
 ${ANIMAL_RULE}
 ${ROAD_RULE}${pal}
-Требования: чистый SVG, viewBox="0 0 400 300", геометрические фигуры (path/circle/rect/ellipse/polygon/line), можно градиенты (linearGradient/radialGradient) для мягкого объёма, теней и света, минимум 10 примитивов, размер до 24 КБ, без <text>, без <script>, без внешних картинок и ссылок, крупные выразительные глаза у персонажей, мягкие скруглённые формы. Верни ТОЛЬКО один SVG-документ: открывающий тег <svg ...> и обязательно закрывающий </svg>, без пояснений и без markdown. Код компактный: без отступов, до 150 примитивов, до 14000 символов.`;
+На картинке НИКАКИХ надписей, букв, цифр, логотипов и водяных знаков.
+Избегай полностью: ${negative}.
+Композиция — горизонтальная, персонаж целиком в кадре, фон живописный и уютный.`;
 }
 
-const fileOf = (p) => String(p).split('?')[0].split('/').pop().replace(/\.svg$/, '');
+const fileOf = (p) => String(p).split('?')[0].split('/').pop().replace(/\.(svg|png|jpe?g)$/i, '');
+const IMG_EXT = /\.(svg|png|jpe?g)$/i;
 
 // Сброс кэша браузера/прокси: после переделки поднимаем ?v=N в путях app.json
 function bumpV(p) {
   if (typeof p !== 'string') return p;
   const base = p.split('?')[0];
-  if (!base.endsWith('.svg')) return p;
+  if (!IMG_EXT.test(base)) return p;
   const m = p.match(/[?&]v=(\d+)/);
   return m ? `${base}?v=${Number(m[1]) + 1}` : `${base}?v=2`;
 }
@@ -87,46 +108,93 @@ function imageJobs(app, mascot) {
   return jobs;
 }
 
+// Сжатие до веб-разума:800×600 (4:3), PNG-палитра — живопись держит цвет, вес ≤ ~300 КБ
+async function encodePng(buf) {
+  const sharp = (await import('sharp')).default;
+  return sharp(buf)
+    .rotate()
+    .resize(800, 600, { fit: 'cover', position: 'attention' })
+    .png({ palette: true, quality: 75, compressionLevel: 9, effort: 7 })
+    .toBuffer();
+}
+
+function validatePngBuf(buf) {
+  const errors = [];
+  if (!buf || buf.length < 8 || buf[0] !== 0x89 || buf[1] !== 0x50 || buf[2] !== 0x4e || buf[3] !== 0x47) {
+    errors.push('это не PNG');
+  }
+  if (buf && buf.length < 10 * 1024) errors.push(`слишком маленький файл: ${buf?.length ?? 0}B (похоже на пустую/ошибочную картинку)`);
+  if (buf && buf.length > 1.5 * 1024 * 1024) errors.push(`слишком большой файл: ${buf.length}B`);
+  return errors;
+}
+
 export async function refreshImages(opts, deps = {}) {
   const { slug, mascot = 'дружелюбный зверь-маскот', only = null } = opts;
   const log = deps.log || ((m) => console.log(m));
-  const askTextImpl = deps.askTextImpl || askText;
+  const genImage = deps.generateImageImpl || generateImage;
   const rootDir = deps.root || root;
   if (!/^[a-z][a-z0-9-]{2,28}$/.test(slug)) throw new Error(`некорректный слаг: ${slug}`);
   const app = JSON.parse(readFileSync(join(rootDir, 'apps', slug, 'app.json'), 'utf8'));
   const out = join(rootDir, 'apps', slug, 'public', 'images', slug);
   mkdirSync(out, { recursive: true });
   const filter = only ? new Set(only) : null;
+  const style = loadStylePrompt();
+  const refs = styleRefs();
   let created = 0;
+  const createdIds = new Set();
   for (const job of imageJobs(app, mascot)) {
     if (filter && !filter.has(job.id)) continue;
-    const file = join(out, `${job.id}.svg`);
+    const file = join(out, `${job.id}.png`);
     let ok = false;
     let lastErr = '';
     for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
-      let prompt = svgPrompt(job.scene, app.palette || {});
+      let prompt = rasterPrompt(job.scene, app.palette || {}, style);
       if (attempt > 1) {
         if (/сеть|недоступны|timeout|quota|429/i.test(lastErr)) await new Promise((r) => setTimeout(r, 8000));
-        prompt += `\n\nПредыдущий ответ не прошёл проверку (${lastErr}). Верни строго один SVG-документ с закрывающим тегом </svg>, без пояснений.`;
+        prompt += `\n\nПредыдущая картинка не прошла проверку (${lastErr}). Сделай иначе, сохранив тот же стиль и сцену.`;
       }
-      const raw = await askTextImpl(prompt, { env: deps.env, image: styleReference() });
-      const m = String(raw).match(/<svg[\s\S]*?<\/svg>/i);
-      if (!m) { lastErr = 'в ответе нет <svg>...</svg>'; continue; }
-      const errors = validateSvg(m[0]);
-      if (errors.length) { lastErr = errors.join('; '); continue; }
-      writeFileSync(file, m[0].trim() + '\n');
-      created++;
-      log(`SVG ${job.id}.svg`);
-      ok = true;
+      try {
+        const raw = await genImage(prompt, { env: deps.env, images: refs, log });
+        const png = await encodePng(raw);
+        const errors = validatePngBuf(png);
+        if (errors.length) { lastErr = errors.join('; '); continue; }
+        writeFileSync(file, png);
+        created++;
+        createdIds.add(job.id);
+        log(`PNG ${job.id}.png (${png.length}B)`);
+        ok = true;
+      } catch (e) {
+        lastErr = e.message;
+        if (/сеть|недоступны|timeout|quota|429|квота/i.test(e.message)) await new Promise((r) => setTimeout(r, 8000));
+      }
     }
     if (!ok) throw new Error(`${job.id}: ${lastErr} (после 3 попыток)`);
   }
-  // Убираем осиротевшие файлы: на которые app.json не ссылается (например, img-q1 при ссылке img-elephant)
+
+  // app.json: для переделанных картинок .svg → .png (?v=1), остальным — обычный bumpV
+  const upd = (v) => {
+    if (typeof v !== 'string' || !IMG_EXT.test(v.split('?')[0])) return v;
+    const id = fileOf(v);
+    if (!createdIds.has(id)) return bumpV(v);
+    const base = v.split('?')[0];
+    if (/\.svg$/i.test(base)) return `${base.slice(0, -4)}.png?v=1`;
+    return bumpV(v);
+  };
+  const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
+  if (created > 0) {
+    for (const x of app[key] || []) x.image = upd(x.image);
+    if (app.images) for (const k of Object.keys(app.images)) app.images[k] = upd(app.images[k]);
+    if (app.pro) app.pro.image = upd(app.pro.image);
+    if (app.diploma) app.diploma.image = upd(app.diploma.image);
+  }
+
+  // Убираем осиротевшие файлы: на которые app.json не ссылается —
+  // сравниваем ИМЯ ФАЙЛА с расширением (иначе старый svg с тем же id переживёт png)
   const referenced = new Set();
   const collect = (v) => {
     if (typeof v !== 'string') return;
-    const clean = v.split('?')[0]; // пути с ?v=2 тоже считаются ссылками
-    if (clean.endsWith('.svg')) referenced.add(fileOf(clean));
+    const clean = v.split('?')[0];
+    if (IMG_EXT.test(clean)) referenced.add(clean.split('/').pop());
   };
   const walkRefs = (n) => {
     if (typeof n === 'string') collect(n);
@@ -134,22 +202,16 @@ export async function refreshImages(opts, deps = {}) {
     else if (n && typeof n === 'object') Object.values(n).forEach(walkRefs);
   };
   walkRefs(app.images); walkRefs(app.pro); walkRefs(app.diploma);
-  const keyRefs = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
-  walkRefs(app[keyRefs] || []);
+  walkRefs(app[key] || []);
   for (const f of readdirSync(out)) {
-    if (!f.endsWith('.svg')) continue;
-    if (referenced.has(f.replace(/\.svg$/, ''))) continue;
+    if (!IMG_EXT.test(f)) continue;
+    if (referenced.has(f)) continue;
     rmSync(join(out, f));
     log(`удалена осиротевшая картинка ${f}`);
   }
   if (created > 0) {
-    const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
-    for (const x of app[key] || []) x.image = bumpV(x.image);
-    if (app.images) for (const k of Object.keys(app.images)) app.images[k] = bumpV(app.images[k]);
-    if (app.pro) app.pro.image = bumpV(app.pro.image);
-    if (app.diploma) app.diploma.image = bumpV(app.diploma.image);
     writeFileSync(join(rootDir, 'apps', slug, 'app.json'), JSON.stringify(app, null, 2) + '\n');
-    log('app.json: пути картинок обновлены (?v= сброшен) — кэш не помешает');
+    log('app.json: пути картинок обновлены (.png, ?v=1) — кэш не помешает');
   }
   return { created };
 }

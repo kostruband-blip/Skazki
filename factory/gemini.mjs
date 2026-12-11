@@ -214,6 +214,74 @@ export async function ask(prompt, opts = {}) {
   );
 }
 
+/**
+ * Генерация РАСТРОВОЙ картинки (водяные краски/гуашь) через стек image-моделей.
+ * opts.images: [{mime,data}] — референсы стиля (inlineData до текста).
+ * Возвращает Buffer (PNG).
+ */
+export async function generateImage(prompt, opts = {}) {
+  const {
+    env = process.env, images = [], sleepImpl = sleep, now = () => Date.now(),
+    state = ringState, deadline = now() + 600000, log = () => {}, fetchImpl = fetch,
+    timeoutMs = 180000, temperature = 0.9
+  } = opts;
+  const keys = keysFromEnv(env);
+  if (!keys.length) throw new Error('нет ключей Gemini: задайте GEMINI_API_KEY (и опционально GEMINI_KEY_2/3)');
+  const stacks = await loadStacks(keys[0], deadline + 60000);
+  const ring = padRing(buildRing(stacks.image, keys));
+  if (!ring.length) throw new Error('список image-моделей пуст');
+  const reasons = [];
+  for (const cell of ring) {
+    if (now() >= deadline) break;
+    const p = state.pauses.get(cell.id);
+    if (p && p.until > now()) { reasons.push(`${cell.id} → пауза до ${new Date(p.until).toISOString()} (${p.reason})`); continue; }
+    const gap = MIN_GAP_MS - (now() - state.lastAt);
+    if (gap > 0) await sleepImpl(gap);
+    state.lastAt = now();
+    const parts = [
+      ...(images || []).filter((i) => i && i.data).map((i) => ({ inlineData: { mimeType: i.mime, data: i.data } })),
+      { text: prompt }
+    ];
+    let status, body;
+    try {
+      const res = await fetchImpl(`${API}models/${encodeURIComponent(cell.model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cell.key },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'], temperature }
+        }),
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      status = res.status;
+      try { body = await res.json(); } catch { body = null; }
+    } catch (e) {
+      state.pauses.set(cell.id, { until: now() + 5000, reason: 'network' });
+      reasons.push(`${cell.id} → сеть: ${e.message}`);
+      continue;
+    }
+    if (status === 200) {
+      const partsOut = body?.candidates?.[0]?.content?.parts || [];
+      const img = partsOut.find((x) => x.inlineData?.data || x.inline_data?.data);
+      const b64 = img?.inlineData?.data || img?.inline_data?.data;
+      if (b64) { log(`image OK: ${cell.model}`); return Buffer.from(b64, 'base64'); }
+      state.pauses.set(cell.id, pauseFor(400, { error: { message: 'no image part' } }, now()));
+      reasons.push(`${cell.id} → в ответе нет изображения`);
+      continue;
+    }
+    const pause = pauseFor(status, body, now());
+    state.pauses.set(cell.id, pause);
+    reasons.push(`${cell.id} → HTTP ${status}: ${pause.reason}`);
+    if (status === 401 || status === 403) continue;
+  }
+  const daily = reasons.filter((r) => r.includes('per-day') || r.includes('limit-zero'));
+  throw new Error(
+    'все image-модели недоступны' +
+    (daily.length ? ' (похоже, дневная квота — сброс ~10:00 Киева)' : '') +
+    ':\n  ' + reasons.slice(0, 12).join('\n  ')
+  );
+}
+
 // askJson возвращает сам JSON-объект, askText — строку (без обёртки {value, cell})
 export const askJson = async (prompt, opts) => (await ask(prompt, { ...opts, json: true })).value;
 export const askText = async (prompt, opts) => (await ask(prompt, { ...opts, json: false, temperature: 0.6 })).value;

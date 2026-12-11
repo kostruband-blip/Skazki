@@ -99,6 +99,16 @@ export function auditImage(file) {
   const errors = [];
   if (!existsSync(file)) return [`${basename(file)}: файл не существует`];
   const size = statSync(file).size;
+  // Растровые иллюстрации (живописный стиль): PNG/JPEG
+  if (/\.(png|jpe?g)$/i.test(basename(file))) {
+    const buf = readFileSync(file);
+    const isPng = buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e;
+    const isJpg = buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8;
+    if (!isPng && !isJpg) errors.push(`${basename(file)}: не PNG/JPEG (битый файл)`);
+    if (size < 10 * 1024) errors.push(`${basename(file)} размер ${size}B < 10KB (пустая картинка?)`);
+    if (size > 1.5 * 1024 * 1024) errors.push(`${basename(file)} размер ${size}B > 1.5MB`);
+    return errors;
+  }
   if (size <= 500) errors.push(`${basename(file)} размер ${size}B ≤ 500B`);
   if (size > 25600) errors.push(`${basename(file)} размер ${size}B > 25KB`);
   const svg = readFileSync(file, 'utf8');
@@ -115,7 +125,7 @@ function referencedImages(app) {
   const add = (v) => {
     if (typeof v !== 'string') return;
     const clean = v.split('?')[0]; // ?v=2 — сброс кэша браузера, файл один
-    if (clean.endsWith('.svg')) refs.add(clean);
+    if (/\.(svg|png|jpe?g)$/i.test(clean)) refs.add(clean);
   };
   const walk = (node) => {
     if (typeof node === 'string') add(node);

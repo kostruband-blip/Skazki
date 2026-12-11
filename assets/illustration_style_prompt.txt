@@ -1,0 +1,14 @@
+УТВЕРЖДЁННЫЙ СТИЛЬ ИЛЛЮСТРАЦИЙ (единственный источник стиля для всех будущих генераций).
+Утверждено владельцем 2026-12-11 по итогам пилота (4 образца одобрены).
+
+STYLE:
+"classic children's storybook illustration, hand-painted watercolor and gouache, visible brush strokes and paper texture, soft warm pastel palette, gentle diffused lighting, cozy detailed background, charming character design in the tradition of classic picture books, painterly, soft edges"
+
+NEGATIVE:
+"flat vector, flat cartoon, geometric shapes, solid color fills, uniform thick outlines, clipart, flat digital shading, 3D render, anime"
+
+ДОПОЛНИТЕЛЬНЫЕ ПРАВИЛА:
+- на картинке никаких надписей, букв, цифр и логотипов;
+- светофор — только пешеходный, два огонька (красный человечек сверху, зелёный снизу), без автомобильного и без второго светофора рядом;
+- животные и люди — узнаваемые, правдоподобные пропорции, характерные черты вида;
+- референсы-эталоны: factory/assets/style-reference.png, factory/assets/style-ref-1.png, factory/assets/style-ref-2.png
