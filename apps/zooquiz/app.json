@@ -18,18 +18,18 @@
     "text": "#1E3A8A"
   },
   "images": {
-    "mascot": "/images/zooquiz/hero-mascot.svg?v=2",
-    "joy": "/images/zooquiz/mascot-joy.svg?v=2",
-    "support": "/images/zooquiz/mascot-support.svg?v=2",
-    "celebrate": "/images/zooquiz/mascot-celebrate.svg?v=2",
-    "pro": "/images/zooquiz/pro-card.svg?v=2",
-    "sticker": "/images/zooquiz/sticker-leaf.svg?v=2"
+    "mascot": "/images/zooquiz/hero-mascot.svg?v=3",
+    "joy": "/images/zooquiz/mascot-joy.svg?v=3",
+    "support": "/images/zooquiz/mascot-support.svg?v=3",
+    "celebrate": "/images/zooquiz/mascot-celebrate.svg?v=3",
+    "pro": "/images/zooquiz/pro-card.svg?v=3",
+    "sticker": "/images/zooquiz/sticker-leaf.svg?v=3"
   },
   "freeLevels": 4,
   "questions": [
     {
       "id": "q1",
-      "image": "/images/zooquiz/img-elephant.svg?v=2",
+      "image": "/images/zooquiz/img-elephant.svg?v=3",
       "q": {
         "ru": "Кто это?",
         "uk": "Хто це?",
@@ -56,7 +56,7 @@
     },
     {
       "id": "q2",
-      "image": "/images/zooquiz/img-fish.svg?v=2",
+      "image": "/images/zooquiz/img-fish.svg?v=3",
       "q": {
         "ru": "Где живёт рыба?",
         "uk": "Де живе риба?",
@@ -83,7 +83,7 @@
     },
     {
       "id": "q3",
-      "image": "/images/zooquiz/img-hen.svg?v=2",
+      "image": "/images/zooquiz/img-hen.svg?v=3",
       "q": {
         "ru": "Кто несёт яйца?",
         "uk": "Хто несе яйця?",
@@ -110,7 +110,7 @@
     },
     {
       "id": "q4",
-      "image": "/images/zooquiz/img-cow.svg?v=2",
+      "image": "/images/zooquiz/img-cow.svg?v=3",
       "q": {
         "ru": "Кто говорит «Му»?",
         "uk": "Хто каже «Му»?",
@@ -137,7 +137,7 @@
     },
     {
       "id": "q5",
-      "image": "/images/zooquiz/img-bigsmall.svg?v=2",
+      "image": "/images/zooquiz/img-bigsmall.svg?v=3",
       "q": {
         "ru": "Кто больше: слон или мышка?",
         "uk": "Хто більший: слон чи мишка?",
@@ -164,7 +164,7 @@
     },
     {
       "id": "q6",
-      "image": "/images/zooquiz/img-forest.svg?v=2",
+      "image": "/images/zooquiz/img-forest.svg?v=3",
       "q": {
         "ru": "Кто живёт в лесу?",
         "uk": "Хто живе в лісі?",
@@ -191,7 +191,7 @@
     }
   ],
   "pro": {
-    "image": "/images/zooquiz/pro-card.svg?v=2",
+    "image": "/images/zooquiz/pro-card.svg?v=3",
     "title": {
       "ru": "Полная викторина",
       "uk": "Повна вікторина",
@@ -221,7 +221,7 @@
     ]
   },
   "diploma": {
-    "image": "/images/zooquiz/diploma-art.svg?v=2",
+    "image": "/images/zooquiz/diploma-art.svg?v=3",
     "title": {
       "ru": "Ты знаток животных!",
       "uk": "Ти знавець тварин!",
