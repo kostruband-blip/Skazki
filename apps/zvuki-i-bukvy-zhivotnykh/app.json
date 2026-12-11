@@ -18,16 +18,16 @@
     "text": "#4A3728"
   },
   "images": {
-    "mascot": "/images/zvuki-i-bukvy-zhivotnykh/hero-mascot.svg",
-    "joy": "/images/zvuki-i-bukvy-zhivotnykh/mascot-joy.svg",
-    "support": "/images/zvuki-i-bukvy-zhivotnykh/mascot-support.svg",
-    "celebrate": "/images/zvuki-i-bukvy-zhivotnykh/mascot-celebrate.svg",
-    "pro": "/images/zvuki-i-bukvy-zhivotnykh/pro-card.svg",
-    "sticker": "/images/zvuki-i-bukvy-zhivotnykh/sticker-reward.svg"
+    "mascot": "/images/zvuki-i-bukvy-zhivotnykh/hero-mascot.svg?v=2",
+    "joy": "/images/zvuki-i-bukvy-zhivotnykh/mascot-joy.svg?v=2",
+    "support": "/images/zvuki-i-bukvy-zhivotnykh/mascot-support.svg?v=2",
+    "celebrate": "/images/zvuki-i-bukvy-zhivotnykh/mascot-celebrate.svg?v=2",
+    "pro": "/images/zvuki-i-bukvy-zhivotnykh/pro-card.svg?v=2",
+    "sticker": "/images/zvuki-i-bukvy-zhivotnykh/sticker-reward.svg?v=2"
   },
   "freeLevels": 4,
   "pro": {
-    "image": "/images/zvuki-i-bukvy-zhivotnykh/pro-card.svg",
+    "image": "/images/zvuki-i-bukvy-zhivotnykh/pro-card.svg?v=2",
     "title": {
       "ru": "Полный курс в Telegram-боте",
       "uk": "Повний курс у Telegram-боті",
@@ -57,7 +57,7 @@
     ]
   },
   "diploma": {
-    "image": "/images/zvuki-i-bukvy-zhivotnykh/diploma-art.svg",
+    "image": "/images/zvuki-i-bukvy-zhivotnykh/diploma-art.svg?v=2",
     "title": {
       "ru": "Именная грамота юного исследователя",
       "uk": "Іменна грамота юного дослідника",
@@ -84,7 +84,7 @@
         "en": "Purr-purr-purr!"
       },
       "scene": "Пушистый рыжий котенок сладко потягивается на мягкой подушке.",
-      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-cat.svg"
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-cat.svg?v=2"
     },
     {
       "id": "dog",
@@ -100,7 +100,7 @@
         "en": "Woof-woof-woof!"
       },
       "scene": "Маленький пятнистый щенок виляет хвостиком на зеленой лужайке.",
-      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-dog.svg"
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-dog.svg?v=2"
     },
     {
       "id": "bee",
@@ -116,7 +116,7 @@
         "en": "Buzzz-buzzz!"
       },
       "scene": "Полосатая пчелка собирает сладкую пыльцу с яркого лесного колокольчика.",
-      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-bee.svg"
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-bee.svg?v=2"
     },
     {
       "id": "owl",
@@ -132,7 +132,7 @@
         "en": "Hoot-hoot!"
       },
       "scene": "Круглоглазый совенок сидит на ветке старого дуба в вечернем лесу.",
-      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-owl.svg"
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-owl.svg?v=2"
     },
     {
       "id": "sheep",
@@ -148,7 +148,7 @@
         "en": "Baa-baa-baa!"
       },
       "scene": "Кудрявый белый ягненок щиплет сочную траву на солнечном холмике.",
-      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-sheep.svg"
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-sheep.svg?v=2"
     },
     {
       "id": "duck",
@@ -164,7 +164,7 @@
         "en": "Quack-quack!"
       },
       "scene": "Желтый утенок весело плещется в чистом пруду среди кувшинок.",
-      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-duck.svg"
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-duck.svg?v=2"
     },
     {
       "id": "horse",
@@ -180,7 +180,7 @@
         "en": "Neigh-neigh!"
       },
       "scene": "Грациозная лошадка с красивой гривой гуляет по просторному полю.",
-      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-horse.svg"
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-horse.svg?v=2"
     },
     {
       "id": "mouse",
@@ -196,7 +196,7 @@
         "en": "Squeak-squeak!"
       },
       "scene": "Маленькая серенькая мышка держит в лапках вкусное пшеничное зернышко.",
-      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-mouse.svg"
+      "image": "/images/zvuki-i-bukvy-zhivotnykh/img-mouse.svg?v=2"
     }
   ]
 }
