@@ -164,22 +164,34 @@ jobs:
           git add "apps/$SLUG"
           git commit -m "Фабрика: ${SLUG} (${ENGINE}, ${AGE})"
           git push -u origin "$BR"
-          gh pr create --base main --head "$BR" \
-            --title "Фабрика: ${SLUG} — ${TOPIC} (${ENGINE}, ${AGE})" \
-            --body "$(cat <<EOF
-          Приложение сгенерировано фабрикой детских приложений.
+          BODY=$(cat <<EOF
+          Приложение сгенерировано фабрикой детских приложений (генерация → QA PASS → скриншоты).
 
           - **Слаг:** \`${SLUG}\` (движок: ${ENGINE}, возраст: ${AGE})
           - **Тема:** ${TOPIC}
-          - **QA-гейт:** PASS (4 группы: заглушки, языки, иллюстрации, HTML/Метрика)
+          - **QA-гейт:** PASS (заглушки, языки, иллюстрации, HTML/Метрика)
           - **Скриншоты:** \`apps/${SLUG}/public/images/${SLUG}/screenshots/\`
 
           **Чек-лист владельца:**
-          1. Посмотреть содержимое \`apps/${SLUG}/app.json\` (языки ru/uk/en, PRO, грамота).
+          1. Посмотреть \`apps/${SLUG}/app.json\` (языки ru/uk/en, PRO, грамота).
           2. Слить PR.
-          3. Запустить **Publish approved app** (раздел 6) — только после свежей проверки квоты.
+          3. После слияния: свежая проверка квоты → ручной запуск **Publish approved app** (раздел 6).
           EOF
-          )"
+          )
+          for i in 1 2 3; do
+            if OUT=$(gh pr create --base main --head "$BR" \
+                --title "Фабрика: ${SLUG} — ${TOPIC} (${ENGINE}, ${AGE})" \
+                --body "$BODY" 2>&1); then
+              printf '%s\n' "$OUT" | tail -n 2
+              exit 0
+            fi
+            if [ "$i" -eq 3 ]; then
+              printf '%s\n' "$OUT" | sed 's/^/::error::/'
+              exit 1
+            fi
+            echo "gh pr create: попытка $i не удалась, повтор через 8 с…" >&2
+            sleep 8
+          done
 
       - name: Telegram-уведомление о новом PR
         if: steps.fuse.outputs.skip != 'true' && success()
