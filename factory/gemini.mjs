@@ -20,13 +20,14 @@ export function keysFromEnv(env = process.env) {
 export function pauseFor(status, body, now = Date.now()) {
   const err = (body && body.error) || {};
   const text = JSON.stringify({ message: err.message, details: err.details, code: err.code });
+  const detail = String(err.message || '').replace(/\s+/g, ' ').slice(0, 240);
   if (status === 429) {
     // Суточная квота (в т.ч. "limit 0 per 1d") сбрасывается в тихоокеанскую полночь — раньше общего limit-0
     if (/per.?day|per\s*1d|daily/i.test(text)) {
-      return { until: carousel.nextPacificMidnight(now), reason: 'per-day-pacific' };
+      return { until: carousel.nextPacificMidnight(now), reason: 'per-day-pacific', detail };
     }
     if (/limit["']?\s*[:=]\s*["']?0(?:\D|$)/i.test(text) || /quotaLimitValue["']?\s*:\s*0/.test(text)) {
-      return { until: now + 24 * 3600 * 1000, reason: 'limit-zero-24h' };
+      return { until: now + 24 * 3600 * 1000, reason: 'limit-zero-24h', detail };
     }
     const details = Array.isArray(err.details) ? err.details : [];
     const d = details.find((x) => x && x['@type'] === 'type.googleapis.com/google.rpc.RetryInfo');
@@ -170,7 +171,7 @@ export async function ask(prompt, opts = {}) {
   for (const cell of ordered) {
     if (now() >= deadline) break;
     const p = pauses.get(cell.id);
-    if (p && p.until > now()) { reasons.push(`${cell.id} → пауза до ${new Date(p.until).toISOString()} (${p.reason})`); continue; }
+    if (p && p.until > now()) { reasons.push(`${cell.id} → пауза до ${new Date(p.until).toISOString()} (${p.reason}${p.detail ? ': ' + p.detail : ''})`); continue; }
     const gap = MIN_GAP_MS - (now() - state.lastAt);
     if (gap > 0) await sleepImpl(gap);
     state.lastAt = now();
@@ -235,7 +236,7 @@ export async function generateImage(prompt, opts = {}) {
   for (const cell of ring) {
     if (now() >= deadline) break;
     const p = state.pauses.get(cell.id);
-    if (p && p.until > now()) { reasons.push(`${cell.id} → пауза до ${new Date(p.until).toISOString()} (${p.reason})`); continue; }
+    if (p && p.until > now()) { reasons.push(`${cell.id} → пауза до ${new Date(p.until).toISOString()} (${p.reason}${p.detail ? ': ' + p.detail : ''})`); continue; }
     const gap = MIN_GAP_MS - (now() - state.lastAt);
     if (gap > 0) await sleepImpl(gap);
     state.lastAt = now();

@@ -3,7 +3,7 @@
 // (assets/illustration_style_prompt.txt — единственный источник стиля, утверждён 2026-12-11).
 // Картинки — растровые PNG (водяные краски/гуашь): папка public/images/<slug>/, ссылки в app.json.
 //   node factory/refresh-images.mjs --slug <slug> [--mascot "медвежонок"] [--only id1,id2] [--skip-qa]
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -129,7 +129,7 @@ function validatePngBuf(buf) {
 }
 
 export async function refreshImages(opts, deps = {}) {
-  const { slug, mascot = 'дружелюбный зверь-маскот', only = null } = opts;
+  const { slug, mascot = 'дружелюбный зверь-маскот', only = null, force = false } = opts;
   const log = deps.log || ((m) => console.log(m));
   const genImage = deps.generateImageImpl || generateImage;
   const rootDir = deps.root || root;
@@ -140,13 +140,28 @@ export async function refreshImages(opts, deps = {}) {
   const filter = only ? new Set(only) : null;
   const style = loadStylePrompt();
   const refs = styleRefs();
+  // Возобновление: id, на которые app.json уже ссылается как на .png с существующим файлом
+  const doneIds = new Set();
+  if (!force) {
+    const key0 = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
+    const scan = (n) => {
+      if (typeof n === 'string') {
+        const clean = n.split('?')[0];
+        if (/\.png$/i.test(clean)) doneIds.add(fileOf(clean));
+      } else if (Array.isArray(n)) n.forEach(scan);
+      else if (n && typeof n === 'object') Object.values(n).forEach(scan);
+    };
+    scan(app.images); scan(app.pro); scan(app.diploma); scan(app[key0] || []);
+  }
   let created = 0;
   const createdIds = new Set();
   for (const job of imageJobs(app, mascot)) {
     if (filter && !filter.has(job.id)) continue;
     const file = join(out, `${job.id}.png`);
+    if (doneIds.has(job.id) && existsSync(file)) { log(`пропуск ${job.id} — уже переделан`); continue; }
     let ok = false;
     let lastErr = '';
+    let firstErr = '';
     for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
       let prompt = rasterPrompt(job.scene, app.palette || {}, style);
       if (attempt > 1) {
@@ -165,10 +180,12 @@ export async function refreshImages(opts, deps = {}) {
         ok = true;
       } catch (e) {
         lastErr = e.message;
+        if (!firstErr) firstErr = e.message;
         if (/сеть|недоступны|timeout|quota|429|квота/i.test(e.message)) await new Promise((r) => setTimeout(r, 8000));
       }
+      if (!firstErr) firstErr = lastErr;
     }
-    if (!ok) throw new Error(`${job.id}: ${lastErr} (после 3 попыток)`);
+    if (!ok) throw new Error(`${job.id}: ${firstErr}${firstErr !== lastErr ? `\n[последняя попытка: ${lastErr}]` : ''} (после 3 попыток)`);
   }
 
   // app.json: для переделанных картинок .svg → .png (?v=1), остальным — обычный bumpV
@@ -223,6 +240,7 @@ function parseArgs(argv) {
     else if (argv[i] === '--mascot') a.mascot = argv[++i];
     else if (argv[i] === '--only') a.only = (argv[++i] || '').split(',').filter(Boolean);
     else if (argv[i] === '--skip-qa') a.skipQa = true;
+    else if (argv[i] === '--force') a.force = true;
     else if (argv[i] === '--root') a.root = argv[++i];
   }
   return a;
@@ -235,7 +253,7 @@ async function main() {
     process.exit(2);
   }
   const rootDir = a.root || root;
-  const { created } = await refreshImages({ slug: a.slug, mascot: a.mascot, only: a.only }, { root: rootDir });
+  const { created } = await refreshImages({ slug: a.slug, mascot: a.mascot, only: a.only, force: a.force }, { root: rootDir });
   console.log(`ГОТОВО: ${a.slug} — переделано картинок: ${created}`);
   if (!a.skipQa) {
     console.log('QA (включая сборку)…');
