@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+// Переделка иллюстраций СУЩЕСТВУЮЩЕГО приложения в новом стиле:
+// правдоподобный детский — животные узнаваемые, светофоры корректные.
+//   node factory/refresh-images.mjs --slug <slug> [--mascot "медвежонок"] [--only id1,id2] [--skip-qa]
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { askText } from './gemini.mjs';
+import { validateSvg } from './lib/validate.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// Единый стиль переделки (правка владельца: «поменять стиль на более правдоподобный детский»)
+const STYLE_GUIDE = 'правдоподобный детский стиль: аккуратная векторная графика с толстыми тёплыми контурами, мягкие цвета, доброе настроение; предметы и звери узнаваемые — у животных реалистичные пропорции и характерные черты их вида (мордочка, уши, окрас, пятна, рога, хобот), без чрезмерной стилизации, чтобы ребёнок сразу назвал, кто изображён; крупные выразительные глаза';
+const ANIMAL_RULE = 'Животные — правдоподобные и узнаваемые: характерные черты вида и реалистичные пропорции, мультяшность не должна скрывать, кто это.';
+const ROAD_RULE = 'Если сцена про дорогу, переход или светофор: показывай пешеходный светофор с двумя огоньками (красный и зелёный человечек), рядом с автомобильным (три огонька) если уместно; переходить можно только на зелёный пешеходного.';
+
+function svgPrompt(scene, palette) {
+  const pal = palette && /^#[0-9A-Fa-f]{6}$/.test(palette.primary || '')
+    ? `\nПалитра приложения: primary ${palette.primary}, фон ${palette.bg || ''}, текст ${palette.text || ''} — используй как основу.`
+    : '';
+  return `Нарисуй одну SVG-иллюстрацию в стиле: ${STYLE_GUIDE}
+Сцена: ${scene}.
+${ANIMAL_RULE}
+${ROAD_RULE}${pal}
+Требования: чистый SVG, viewBox="0 0 400 300", только геометрические фигуры (path/circle/rect/ellipse), минимум 5 примитивов, размер до 20 КБ, без <text>, без <script>, без внешних картинок и ссылок, без градиентов, крупные выразительные глаза у персонажей. Верни ТОЛЬКО один SVG-документ: открывающий тег <svg ...> и обязательно закрывающий </svg>, без пояснений и без markdown. Код компактный: без отступов, до 60 примитивов, до 4000 символов.`;
+}
+
+const fileOf = (p) => String(p).split('/').pop().replace(/\.svg$/, '');
+
+// Сцена для контентной картинки: берём сохранённое описание, иначе собираем из полей предмета
+function sceneFor(app, x) {
+  if (typeof x.scene === 'string' && x.scene.trim()) return x.scene.trim();
+  if (app.engine === 'quiz') return `Узнаваемая иллюстрация: ${x.options?.ru?.[x.correct] ?? x.id} — ${x.q?.ru ?? ''}`.trim();
+  if (app.engine === 'reader') return `Узнаваемая иллюстрация к слову «${x.word?.ru ?? x.id}»: ${x.text?.ru ?? ''}`.trim();
+  if (app.engine === 'trainer') return `Иллюстрация к вопросу «${x.prompt?.ru ?? ''}»: ${x.sound?.ru ?? ''}`.trim();
+  return `Узнаваемая иллюстрация: ${x.title?.ru ?? x.id}`;
+}
+
+function imageJobs(app, mascot) {
+  const im = app.images || {};
+  const base = [
+    [im.mascot, `главный маскот приложения — ${mascot}, дружелюбный, стоит и машет лапой`],
+    [im.joy, `${mascot} радуется и подпрыгивает от радости`],
+    [im.support, `${mascot} ободряюще кивает и улыбается`],
+    [im.celebrate, `${mascot} празднует среди конфетти`],
+    [im.pro, 'праздничная карточка полного доступа: подарок со звездой и лентой'],
+    [app.diploma && app.diploma.image, 'грамота: раскрытый свиток с медалью и лентами'],
+    [im.sticker, 'наградный стикер: медаль с золотой звездой']
+  ];
+  const jobs = [];
+  const seen = new Set();
+  for (const [file, scene] of base) {
+    if (!file) continue;
+    const id = fileOf(file);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    jobs.push({ id, scene });
+  }
+  const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
+  if (!key) throw new Error(`неизвестный движок: ${app.engine}`);
+  for (const x of app[key] || []) {
+    const id = `img-${x.id}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    jobs.push({ id, scene: sceneFor(app, x) });
+  }
+  return jobs;
+}
+
+export async function refreshImages(opts, deps = {}) {
+  const { slug, mascot = 'дружелюбный зверь-маскот', only = null } = opts;
+  const log = deps.log || ((m) => console.log(m));
+  const askTextImpl = deps.askTextImpl || askText;
+  const rootDir = deps.root || root;
+  if (!/^[a-z][a-z0-9-]{2,28}$/.test(slug)) throw new Error(`некорректный слаг: ${slug}`);
+  const app = JSON.parse(readFileSync(join(rootDir, 'apps', slug, 'app.json'), 'utf8'));
+  const out = join(rootDir, 'apps', slug, 'public', 'images', slug);
+  mkdirSync(out, { recursive: true });
+  const filter = only ? new Set(only) : null;
+  let created = 0;
+  for (const job of imageJobs(app, mascot)) {
+    if (filter && !filter.has(job.id)) continue;
+    const file = join(out, `${job.id}.svg`);
+    let ok = false;
+    let lastErr = '';
+    for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
+      let prompt = svgPrompt(job.scene, app.palette || {});
+      if (attempt > 1) {
+        if (/сеть|недоступны|timeout|quota|429/i.test(lastErr)) await new Promise((r) => setTimeout(r, 8000));
+        prompt += `\n\nПредыдущий ответ не прошёл проверку (${lastErr}). Верни строго один SVG-документ с закрывающим тегом </svg>, без пояснений.`;
+      }
+      const raw = await askTextImpl(prompt, { env: deps.env });
+      const m = String(raw).match(/<svg[\s\S]*?<\/svg>/i);
+      if (!m) { lastErr = 'в ответе нет <svg>...</svg>'; continue; }
+      const errors = validateSvg(m[0]);
+      if (errors.length) { lastErr = errors.join('; '); continue; }
+      writeFileSync(file, m[0].trim() + '\n');
+      created++;
+      log(`SVG ${job.id}.svg`);
+      ok = true;
+    }
+    if (!ok) throw new Error(`${job.id}: ${lastErr} (после 3 попыток)`);
+  }
+  return { created };
+}
+
+function parseArgs(argv) {
+  const a = {};
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--slug') a.slug = argv[++i];
+    else if (argv[i] === '--mascot') a.mascot = argv[++i];
+    else if (argv[i] === '--only') a.only = (argv[++i] || '').split(',').filter(Boolean);
+    else if (argv[i] === '--skip-qa') a.skipQa = true;
+  }
+  return a;
+}
+
+async function main() {
+  const a = parseArgs(process.argv.slice(2));
+  if (!a.slug) {
+    console.error('usage: refresh-images.mjs --slug <slug> [--mascot "медвежонок"] [--only id1,id2] [--skip-qa]');
+    process.exit(2);
+  }
+  const { created } = await refreshImages({ slug: a.slug, mascot: a.mascot, only: a.only });
+  console.log(`ГОТОВО: ${a.slug} — переделано картинок: ${created}`);
+  if (!a.skipQa) {
+    console.log('QA (включая сборку)…');
+    execFileSync(process.execPath, [join(root, 'factory', 'qa.mjs'), '--app', join('apps', a.slug)], { stdio: 'inherit', cwd: root });
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((e) => { console.error('FAIL: ' + e.message); process.exit(1); });
+}
