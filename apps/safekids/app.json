@@ -18,11 +18,11 @@
     "text": "#2B2B3A"
   },
   "images": {
-    "mascot": "/images/safekids/hero-mascot.svg",
-    "joy": "/images/safekids/mascot-joy.svg",
-    "support": "/images/safekids/mascot-support.svg",
-    "celebrate": "/images/safekids/mascot-celebrate.svg",
-    "pro": "/images/safekids/pro-card.svg"
+    "mascot": "/images/safekids/hero-mascot.svg?v=2",
+    "joy": "/images/safekids/mascot-joy.svg?v=2",
+    "support": "/images/safekids/mascot-support.svg?v=2",
+    "celebrate": "/images/safekids/mascot-celebrate.svg?v=2",
+    "pro": "/images/safekids/pro-card.svg?v=2"
   },
   "freeLevels": 4,
   "steps": [
@@ -42,7 +42,7 @@
     },
     {
       "id": "stranger",
-      "image": "/images/safekids/step-stranger.svg",
+      "image": "/images/safekids/step-stranger.svg?v=2",
       "title": {
         "ru": "Незнакомцы",
         "uk": "Незнайомці",
@@ -56,7 +56,7 @@
     },
     {
       "id": "home",
-      "image": "/images/safekids/step-home.svg",
+      "image": "/images/safekids/step-home.svg?v=2",
       "title": {
         "ru": "Дома",
         "uk": "Вдома",
@@ -70,7 +70,7 @@
     },
     {
       "id": "store",
-      "image": "/images/safekids/step-store.svg",
+      "image": "/images/safekids/step-store.svg?v=2",
       "title": {
         "ru": "В магазине",
         "uk": "У магазині",
@@ -84,7 +84,7 @@
     },
     {
       "id": "water",
-      "image": "/images/safekids/step-water.svg",
+      "image": "/images/safekids/step-water.svg?v=2",
       "title": {
         "ru": "У воды",
         "uk": "Біля води",
@@ -98,7 +98,7 @@
     },
     {
       "id": "emergency",
-      "image": "/images/safekids/step-emergency.svg",
+      "image": "/images/safekids/step-emergency.svg?v=2",
       "emergency": true,
       "title": {
         "ru": "Если нужна помощь",
@@ -113,7 +113,7 @@
     }
   ],
   "pro": {
-    "image": "/images/safekids/pro-card.svg",
+    "image": "/images/safekids/pro-card.svg?v=2",
     "title": {
       "ru": "Полный курс «Безопасный ребёнок»",
       "uk": "Повний курс «Безпечна дитина»",
@@ -143,7 +143,7 @@
     ]
   },
   "diploma": {
-    "image": "/images/safekids/diploma-art.svg",
+    "image": "/images/safekids/diploma-art.svg?v=2",
     "title": {
       "ru": "Молодец! Ты знаешь правила безопасности",
       "uk": "Молодець! Ти знаєш правила безпеки",
