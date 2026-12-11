@@ -21,16 +21,16 @@
     "text": "#3B322C"
   },
   "images": {
-    "mascot": "/images/chtenie-po-sloham-pervye-slo/hero-mascot.svg",
-    "joy": "/images/chtenie-po-sloham-pervye-slo/mascot-joy.svg",
-    "support": "/images/chtenie-po-sloham-pervye-slo/mascot-support.svg",
-    "celebrate": "/images/chtenie-po-sloham-pervye-slo/mascot-celebrate.svg",
-    "pro": "/images/chtenie-po-sloham-pervye-slo/pro-card.svg",
-    "sticker": "/images/chtenie-po-sloham-pervye-slo/sticker-reward.svg"
+    "mascot": "/images/chtenie-po-sloham-pervye-slo/hero-mascot.svg?v=2",
+    "joy": "/images/chtenie-po-sloham-pervye-slo/mascot-joy.svg?v=2",
+    "support": "/images/chtenie-po-sloham-pervye-slo/mascot-support.svg?v=2",
+    "celebrate": "/images/chtenie-po-sloham-pervye-slo/mascot-celebrate.svg?v=2",
+    "pro": "/images/chtenie-po-sloham-pervye-slo/pro-card.svg?v=2",
+    "sticker": "/images/chtenie-po-sloham-pervye-slo/sticker-reward.svg?v=2"
   },
   "freeLevels": 4,
   "pro": {
-    "image": "/images/chtenie-po-sloham-pervye-slo/pro-card.svg",
+    "image": "/images/chtenie-po-sloham-pervye-slo/pro-card.svg?v=2",
     "title": {
       "ru": "Полный курс чтения",
       "uk": "Повний курс читання",
@@ -60,7 +60,7 @@
     ]
   },
   "diploma": {
-    "image": "/images/chtenie-po-sloham-pervye-slo/diploma-art.svg",
+    "image": "/images/chtenie-po-sloham-pervye-slo/diploma-art.svg?v=2",
     "title": {
       "ru": "Именная грамота юного читателя",
       "uk": "Іменна грамота юного читача",
@@ -100,7 +100,7 @@
         "en": "The warmest and dearest first word that starts every bright morning."
       },
       "scene": "Улыбающаяся женщина обнимает малыша на солнечной лесной полянке среди ромашек и бабочек.",
-      "image": "/images/chtenie-po-sloham-pervye-slo/img-mama.svg"
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-mama.svg?v=2"
     },
     {
       "id": "pony",
@@ -129,7 +129,7 @@
         "en": "A little friendly horse with a fluffy mane happily gallops across the meadow."
       },
       "scene": "Милый пятнистый пони с пышной золотистой гривой бежит по зелёной траве среди одуванчиков.",
-      "image": "/images/chtenie-po-sloham-pervye-slo/img-pony.svg"
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-pony.svg?v=2"
     },
     {
       "id": "panda",
@@ -158,7 +158,7 @@
         "en": "A fluffy black-and-white bear loves crunching on fresh green bamboo."
       },
       "scene": "Довольный чёрно-белый медвежонок сидит в тенистой бамбуковой роще и держит зелёную веточку.",
-      "image": "/images/chtenie-po-sloham-pervye-slo/img-panda.svg"
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-panda.svg?v=2"
     },
     {
       "id": "water",
@@ -187,7 +187,7 @@
         "en": "A clear sparkling droplet brings freshness to flowers, trees, and animals."
       },
       "scene": "Весёлая голубая капля прыгает в прозрачный ручеёк, вокруг распускаются яркие колокольчики.",
-      "image": "/images/chtenie-po-sloham-pervye-slo/img-water.svg"
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-water.svg?v=2"
     },
     {
       "id": "winter",
@@ -216,7 +216,7 @@
         "en": "A snowy season when fluffy snowflakes swirl and children build a snowman."
       },
       "scene": "Уютный заснеженный дворик, наряженная ёлочка, улыбающийся снеговик с морковкой вместо носа.",
-      "image": "/images/chtenie-po-sloham-pervye-slo/img-winter.svg"
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-winter.svg?v=2"
     },
     {
       "id": "bunny",
@@ -245,7 +245,7 @@
         "en": "A long-eared jumper adores sweet carrots and plays hide-and-seek on the lawn."
       },
       "scene": "Беленький пушистый зверёк с длинными ушками сидит на мягком мху рядом с оранжевой морковкой.",
-      "image": "/images/chtenie-po-sloham-pervye-slo/img-bunny.svg"
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-bunny.svg?v=2"
     },
     {
       "id": "robot",
@@ -274,7 +274,7 @@
         "en": "A friendly metal helper knows how to stack colorful blocks and dance."
       },
       "scene": "Добрый круглый робот с весёлой улыбкой и антенной собирает разноцветную башенку из кубиков.",
-      "image": "/images/chtenie-po-sloham-pervye-slo/img-robot.svg"
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-robot.svg?v=2"
     },
     {
       "id": "rainbow",
@@ -305,7 +305,7 @@
         "en": "A colorful arc appears across the sky right after a warm summer rain."
       },
       "scene": "Яркая разноцветная дуга раскинулась над зелёным холмом между пушистых белых облаков.",
-      "image": "/images/chtenie-po-sloham-pervye-slo/img-rainbow.svg"
+      "image": "/images/chtenie-po-sloham-pervye-slo/img-rainbow.svg?v=2"
     }
   ]
 }
