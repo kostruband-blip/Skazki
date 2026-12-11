@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-cat">
-<rect x="0" y="0" width="400" height="300" fill="#F0FDF4"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#BBF7D0"/>
-<ellipse cx="200" cy="240" rx="110" ry="30" fill="#E5E7EB"/>
-<ellipse cx="200" cy="200" rx="70" ry="44" fill="#FB923C"/>
-<circle cx="268" cy="176" r="34" fill="#FB923C"/>
-<path d="M244 152 L240 128 L264 142 M292 152 L296 128 L272 142" fill="#FB923C"/>
-<circle cx="256" cy="174" r="6" fill="#2B2B3A"/><circle cx="280" cy="174" r="6" fill="#2B2B3A"/><circle cx="259" cy="171" r="3" fill="#fff"/><circle cx="283" cy="171" r="3" fill="#fff"/><path d="M261 190 Q268 202 275 190" stroke="#2B2B3A" stroke-width="4" fill="none" stroke-linecap="round"/>
-<path d="M132 204 q-24 -10 -18 -34" stroke="#FB923C" stroke-width="10" fill="none" stroke-linecap="round"/>
-<ellipse cx="180" cy="236" rx="16" ry="8" fill="#FDBA74"/><ellipse cx="224" cy="236" rx="16" ry="8" fill="#FDBA74"/>
-</svg>
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#F0FDF4"/><path d="M50 220h300v50H50z" fill="#E2E8F0" stroke="#16A34A" stroke-width="4"/><path d="M100 230h200v30H100z" fill="#F8FAFC" stroke="#16A34A" stroke-width="2"/><path d="M120 150c-40 0-60 40-60 80h180c0-40-20-80-60-80z" fill="#CBD5E1" stroke="#16A34A" stroke-width="4"/><path d="M150 120c-30 0-50 20-50 50s20 50 50 50 50-20 50-50-20-50-50-50z" fill="#94A3B8" stroke="#16A34A" stroke-width="4"/><path d="M125 155c5 0 8 5 8 10s-3 10-8 10-8-5-8-10 3-10 8-10zM175 155c5 0 8 5 8 10s-3 10-8 10-8-5-8-10 3-10 8-10z" fill="#14532D"/><path d="M140 175c5 5 15 5 20 0" stroke="#14532D" stroke-width="3" fill="none"/><path d="M110 130l-15-20M190 130l15-20" stroke="#16A34A" stroke-width="4" fill="none"/><path d="M100 110l10-10M190 110l-10-10" fill="#94A3B8" stroke="#16A34A" stroke-width="3"/><path d="M160 200c10 0 20 5 20 15h-40c0-10 10-15 20-15z" fill="#F87171" stroke="#16A34A" stroke-width="2"/></svg>

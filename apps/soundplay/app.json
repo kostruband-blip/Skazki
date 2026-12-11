@@ -1,65 +1,193 @@
 {
   "slug": "soundplay",
   "engine": "trainer",
-  "title": { "ru": "Звуки и буквы", "uk": "Звуки й літери", "en": "Sounds and Letters" },
+  "title": {
+    "ru": "Звуки и буквы",
+    "uk": "Звуки й літери",
+    "en": "Sounds and Letters"
+  },
   "tagline": {
     "ru": "Повторяй звуки вместе с друзьями",
     "uk": "Повторюй звуки разом з друзями",
     "en": "Repeat sounds together with friends"
   },
   "age": "4-6",
-  "palette": { "primary": "#9333EA", "bg": "#FAF5FF", "text": "#4C1D95" },
+  "palette": {
+    "primary": "#9333EA",
+    "bg": "#FAF5FF",
+    "text": "#4C1D95"
+  },
   "images": {
-    "mascot": "/images/soundplay/hero-mascot.svg",
-    "joy": "/images/soundplay/mascot-joy.svg",
-    "support": "/images/soundplay/mascot-support.svg",
-    "celebrate": "/images/soundplay/mascot-celebrate.svg",
-    "pro": "/images/soundplay/pro-card.svg"
+    "mascot": "/images/soundplay/hero-mascot.svg?v=2",
+    "joy": "/images/soundplay/mascot-joy.svg?v=2",
+    "support": "/images/soundplay/mascot-support.svg?v=2",
+    "celebrate": "/images/soundplay/mascot-celebrate.svg?v=2",
+    "pro": "/images/soundplay/pro-card.svg?v=2"
   },
   "freeLevels": 4,
   "cards": [
-    { "id": "cat", "image": "/images/soundplay/img-cat.svg", "letter": "М",
-      "prompt": { "ru": "Как говорит кот?", "uk": "Як каже кіт?", "en": "What does the cat say?" },
-      "sound": { "ru": "Мяу!", "uk": "Мяв!", "en": "Meow!" } },
-    { "id": "dog", "image": "/images/soundplay/img-dog.svg", "letter": "С",
-      "prompt": { "ru": "Как говорит собака?", "uk": "Як каже собака?", "en": "What does the dog say?" },
-      "sound": { "ru": "Гав-гав!", "uk": "Гав-гав!", "en": "Woof-woof!" } },
-    { "id": "cow", "image": "/images/soundplay/img-cow.svg", "letter": "К",
-      "prompt": { "ru": "Как говорит корова?", "uk": "Як каже корова?", "en": "What does the cow say?" },
-      "sound": { "ru": "Му-у!", "uk": "Му-у!", "en": "Moo!" } },
-    { "id": "duck", "image": "/images/soundplay/img-duck.svg", "letter": "У",
-      "prompt": { "ru": "Как говорит утка?", "uk": "Як каже качка?", "en": "What does the duck say?" },
-      "sound": { "ru": "Кря-кря!", "uk": "Квак-квак!", "en": "Quack-quack!" } },
-    { "id": "horse", "image": "/images/soundplay/img-horse.svg", "letter": "Л",
-      "prompt": { "ru": "Как говорит лошадь?", "uk": "Як каже кінь?", "en": "What does the horse say?" },
-      "sound": { "ru": "Иго-го!", "uk": "Іго-го!", "en": "Neigh!" } },
-    { "id": "rooster", "image": "/images/soundplay/img-rooster.svg", "letter": "П",
-      "prompt": { "ru": "Как говорит петух?", "uk": "Як каже півень?", "en": "What does the rooster say?" },
-      "sound": { "ru": "Ку-ка-ре-ку!", "uk": "Ку-ку-рі-ку!", "en": "Cock-a-doodle-doo!" } },
-    { "id": "sheep", "image": "/images/soundplay/img-sheep.svg", "letter": "О",
-      "prompt": { "ru": "Как говорит овца?", "uk": "Як каже вівця?", "en": "What does the sheep say?" },
-      "sound": { "ru": "Бе-е!", "uk": "Бе-е!", "en": "Baa!" } },
-    { "id": "bear", "image": "/images/soundplay/img-bear.svg", "letter": "М",
-      "prompt": { "ru": "Как говорит медведь?", "uk": "Як каже ведмідь?", "en": "What does the bear say?" },
-      "sound": { "ru": "Гру-ру!", "uk": "Грр-рр!", "en": "Grrr!" } }
+    {
+      "id": "cat",
+      "image": "/images/soundplay/img-cat.svg?v=2",
+      "letter": "М",
+      "prompt": {
+        "ru": "Как говорит кот?",
+        "uk": "Як каже кіт?",
+        "en": "What does the cat say?"
+      },
+      "sound": {
+        "ru": "Мяу!",
+        "uk": "Мяв!",
+        "en": "Meow!"
+      }
+    },
+    {
+      "id": "dog",
+      "image": "/images/soundplay/img-dog.svg?v=2",
+      "letter": "С",
+      "prompt": {
+        "ru": "Как говорит собака?",
+        "uk": "Як каже собака?",
+        "en": "What does the dog say?"
+      },
+      "sound": {
+        "ru": "Гав-гав!",
+        "uk": "Гав-гав!",
+        "en": "Woof-woof!"
+      }
+    },
+    {
+      "id": "cow",
+      "image": "/images/soundplay/img-cow.svg?v=2",
+      "letter": "К",
+      "prompt": {
+        "ru": "Как говорит корова?",
+        "uk": "Як каже корова?",
+        "en": "What does the cow say?"
+      },
+      "sound": {
+        "ru": "Му-у!",
+        "uk": "Му-у!",
+        "en": "Moo!"
+      }
+    },
+    {
+      "id": "duck",
+      "image": "/images/soundplay/img-duck.svg?v=2",
+      "letter": "У",
+      "prompt": {
+        "ru": "Как говорит утка?",
+        "uk": "Як каже качка?",
+        "en": "What does the duck say?"
+      },
+      "sound": {
+        "ru": "Кря-кря!",
+        "uk": "Квак-квак!",
+        "en": "Quack-quack!"
+      }
+    },
+    {
+      "id": "horse",
+      "image": "/images/soundplay/img-horse.svg?v=2",
+      "letter": "Л",
+      "prompt": {
+        "ru": "Как говорит лошадь?",
+        "uk": "Як каже кінь?",
+        "en": "What does the horse say?"
+      },
+      "sound": {
+        "ru": "Иго-го!",
+        "uk": "Іго-го!",
+        "en": "Neigh!"
+      }
+    },
+    {
+      "id": "rooster",
+      "image": "/images/soundplay/img-rooster.svg?v=2",
+      "letter": "П",
+      "prompt": {
+        "ru": "Как говорит петух?",
+        "uk": "Як каже півень?",
+        "en": "What does the rooster say?"
+      },
+      "sound": {
+        "ru": "Ку-ка-ре-ку!",
+        "uk": "Ку-ку-рі-ку!",
+        "en": "Cock-a-doodle-doo!"
+      }
+    },
+    {
+      "id": "sheep",
+      "image": "/images/soundplay/img-sheep.svg?v=2",
+      "letter": "О",
+      "prompt": {
+        "ru": "Как говорит овца?",
+        "uk": "Як каже вівця?",
+        "en": "What does the sheep say?"
+      },
+      "sound": {
+        "ru": "Бе-е!",
+        "uk": "Бе-е!",
+        "en": "Baa!"
+      }
+    },
+    {
+      "id": "bear",
+      "image": "/images/soundplay/img-bear.svg?v=2",
+      "letter": "М",
+      "prompt": {
+        "ru": "Как говорит медведь?",
+        "uk": "Як каже ведмідь?",
+        "en": "What does the bear say?"
+      },
+      "sound": {
+        "ru": "Гру-ру!",
+        "uk": "Грр-рр!",
+        "en": "Grrr!"
+      }
+    }
   ],
   "pro": {
-    "image": "/images/soundplay/pro-card.svg",
-    "title": { "ru": "Полный курс звуков", "uk": "Повний курс звуків", "en": "The full sounds course" },
+    "image": "/images/soundplay/pro-card.svg?v=2",
+    "title": {
+      "ru": "Полный курс звуков",
+      "uk": "Повний курс звуків",
+      "en": "The full sounds course"
+    },
     "text": {
       "ru": "Буквы, слоги, песенки и PDF-тетрадь для печати — в Telegram.",
       "uk": "Літери, склади, пісеньки й PDF-тетрадь для друку — у Telegram.",
       "en": "Letters, syllables, songs and a printable PDF workbook wait in Telegram."
     },
     "benefits": [
-      { "ru": "Все звуки и буквы", "uk": "Усі звуки й літери", "en": "All sounds and letters" },
-      { "ru": "PDF-тетрадь для печати", "uk": "PDF-тетрадь для друку", "en": "A printable PDF workbook" },
-      { "ru": "Грамота «Я знаю звуки» с именем", "uk": "Грамота «Я знаю звуки» з ім'ям", "en": "A “I know my sounds” certificate with a name" }
+      {
+        "ru": "Все звуки и буквы",
+        "uk": "Усі звуки й літери",
+        "en": "All sounds and letters"
+      },
+      {
+        "ru": "PDF-тетрадь для печати",
+        "uk": "PDF-тетрадь для друку",
+        "en": "A printable PDF workbook"
+      },
+      {
+        "ru": "Грамота «Я знаю звуки» с именем",
+        "uk": "Грамота «Я знаю звуки» з ім'ям",
+        "en": "A “I know my sounds” certificate with a name"
+      }
     ]
   },
   "diploma": {
-    "image": "/images/soundplay/diploma-art.svg",
-    "title": { "ru": "Ты знаешь звуки!", "uk": "Ти знаєш звуки!", "en": "You know your sounds!" },
-    "text": { "ru": "Введи имя — и забери грамоту для печати.", "uk": "Введи ім'я — і забери грамоту для друку.", "en": "Type a name to get the printable certificate." }
+    "image": "/images/soundplay/diploma-art.svg?v=2",
+    "title": {
+      "ru": "Ты знаешь звуки!",
+      "uk": "Ти знаєш звуки!",
+      "en": "You know your sounds!"
+    },
+    "text": {
+      "ru": "Введи имя — и забери грамоту для печати.",
+      "uk": "Введи ім'я — і забери грамоту для друку.",
+      "en": "Type a name to get the printable certificate."
+    }
   }
 }

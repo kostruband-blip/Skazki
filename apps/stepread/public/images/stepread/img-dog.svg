@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-dog">
-<rect x="0" y="0" width="400" height="300" fill="#F0FDF4"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#BBF7D0"/>
-<ellipse cx="200" cy="238" rx="76" ry="46" fill="#D2A679"/>
-<circle cx="272" cy="196" r="36" fill="#D2A679"/>
-<path d="M252 172 q-18 -24 -4 -40 q18 10 20 34 z" fill="#8B5E34"/>
-<circle cx="259" cy="194" r="6" fill="#2B2B3A"/><circle cx="285" cy="194" r="6" fill="#2B2B3A"/><circle cx="262" cy="191" r="3" fill="#fff"/><circle cx="288" cy="191" r="3" fill="#fff"/>
-<ellipse cx="296" cy="206" rx="14" ry="10" fill="#2B2B3A"/>
-<path d="M282 218 q8 8 16 2" stroke="#2B2B3A" stroke-width="3" fill="none" stroke-linecap="round"/>
-<path d="M128 226 q-26 -14 -20 -40" stroke="#D2A679" stroke-width="12" fill="none" stroke-linecap="round"/>
-<rect x="160" y="268" width="16" height="16" rx="5" fill="#8B5E34"/><rect x="222" y="268" width="16" height="16" rx="5" fill="#8B5E34"/>
-</svg>
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#F0FDF4"/><path d="M100 250h200v50H100z" fill="#16A34A"/><path d="M150 200c-20 0-30 20-30 40s10 40 30 40 30-20 30-40-10-40-30-40z" fill="#D97706" stroke="#14532D" stroke-width="4"/><path d="M250 200c-20 0-30 20-30 40s10 40 30 40 30-20 30-40-10-40-30-40z" fill="#D97706" stroke="#14532D" stroke-width="4"/><path d="M180 150h40v100h-40z" fill="#D97706" stroke="#14532D" stroke-width="4"/><path d="M185 130a20 20 0 0 1 40 0v20h-40z" fill="#D97706" stroke="#14532D" stroke-width="4"/><path d="M195 160a5 5 0 1 0 10 0 5 5 0 1 0-10 0M215 160a5 5 0 1 0 10 0 5 5 0 1 0-10 0" fill="#14532D"/><path d="M205 180a5 5 0 0 0 0 10" stroke="#14532D" stroke-width="3" fill="none"/><path d="M180 165l-20-20M230 165l20-20" stroke="#D97706" stroke-width="6" stroke-linecap="round"/><path d="M200 135c-10 0-15-10-15-20s5-10 15-10 15 10 15 20z" fill="#F0FDF4" stroke="#14532D" stroke-width="2"/><path d="M210 135c10 0 15-10 15-20s-5-10-15-10-15 10-15 20z" fill="#F0FDF4" stroke="#14532D" stroke-width="2"/><path d="M202 125a2 2 0 1 0 4 0 2 2 0 1 0-4 0M213 125a2 2 0 1 0 4 0 2 2 0 1 0-4 0" fill="#14532D"/><path d="M200 210h20" stroke="#14532D" stroke-width="3"/><path d="M280 120l20-20M280 100l20 20" stroke="#14532D" stroke-width="5" stroke-linecap="round"/></svg>

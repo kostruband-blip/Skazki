@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="hero-mascot">
-<rect x="0" y="0" width="400" height="300" fill="#F0FDF4"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#BBF7D0"/>
-<ellipse cx="200" cy="270" rx="140" ry="22" fill="#86EFAC"/>
-<ellipse cx="200" cy="190" rx="76" ry="84" fill="#4ADE80"/>
-<ellipse cx="200" cy="212" rx="48" ry="54" fill="#DCFCE7"/>
-<path d="M130 170 q-24 40 6 76 q22 -30 18 -70 z" fill="#22C55E"/>
-<path d="M270 170 q24 40 -6 76 q-22 -30 -18 -70 z" fill="#22C55E"/>
-<circle cx="176" cy="132" r="26" fill="#fff"/><circle cx="224" cy="132" r="26" fill="#fff"/>
-<circle cx="176" cy="134" r="11" fill="#2B2B3A"/><circle cx="224" cy="134" r="11" fill="#2B2B3A"/>
-<circle cx="180" cy="130" r="4" fill="#fff"/><circle cx="228" cy="130" r="4" fill="#fff"/>
-<path d="M200 148 L188 162 L212 162 Z" fill="#F59E0B"/>
-<path d="M170 96 L158 74 L184 84 M230 96 L242 74 L216 84" stroke="#14532D" stroke-width="5" fill="none" stroke-linecap="round"/>
-<rect x="176" y="266" width="14" height="14" rx="4" fill="#F59E0B"/><rect x="210" y="266" width="14" height="14" rx="4" fill="#F59E0B"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#F0FDF4"/><ellipse cx="200" cy="180" rx="60" ry="80" fill="#16A34A" stroke="#14532D" stroke-width="4"/><ellipse cx="200" cy="190" rx="35" ry="50" fill="#BBF7D0"/><ellipse cx="200" cy="120" rx="55" ry="45" fill="#16A34A" stroke="#14532D" stroke-width="4"/><circle cx="175" cy="115" r="18" fill="white" stroke="#14532D" stroke-width="3"/><circle cx="178" cy="118" r="7" fill="#14532D"/><circle cx="175" cy="112" r="3" fill="white"/><circle cx="225" cy="115" r="18" fill="white" stroke="#14532D" stroke-width="3"/><circle cx="222" cy="118" r="7" fill="#14532D"/><circle cx="225" cy="112" r="3" fill="white"/><path d="M195 125 L205 125 L200 138 Z" fill="#FBBF24" stroke="#14532D" stroke-width="2"/><ellipse cx="140" cy="180" rx="20" ry="45" fill="#16A34A" stroke="#14532D" stroke-width="4" transform="rotate(-15 140 180)"/><ellipse cx="260" cy="130" rx="20" ry="45" fill="#16A34A" stroke="#14532D" stroke-width="4" transform="rotate(40 260 130)"/><ellipse cx="180" cy="260" rx="15" ry="10" fill="#FBBF24" stroke="#14532D" stroke-width="3"/><ellipse cx="220" cy="260" rx="15" ry="10" fill="#FBBF24" stroke="#14532D" stroke-width="3"/></svg>

@@ -1,66 +1,236 @@
 {
   "slug": "zooquiz",
   "engine": "quiz",
-  "title": { "ru": "Кто это?", "uk": "Хто це?", "en": "Who Is It?" },
+  "title": {
+    "ru": "Кто это?",
+    "uk": "Хто це?",
+    "en": "Who Is It?"
+  },
   "tagline": {
     "ru": "Викторина о животных",
     "uk": "Вікторина про тварин",
     "en": "An animal quiz"
   },
   "age": "5-7",
-  "palette": { "primary": "#2563EB", "bg": "#EFF6FF", "text": "#1E3A8A" },
+  "palette": {
+    "primary": "#2563EB",
+    "bg": "#EFF6FF",
+    "text": "#1E3A8A"
+  },
   "images": {
-    "mascot": "/images/zooquiz/hero-mascot.svg",
-    "joy": "/images/zooquiz/mascot-joy.svg",
-    "support": "/images/zooquiz/mascot-support.svg",
-    "celebrate": "/images/zooquiz/mascot-celebrate.svg",
-    "pro": "/images/zooquiz/pro-card.svg",
-    "sticker": "/images/zooquiz/sticker-leaf.svg"
+    "mascot": "/images/zooquiz/hero-mascot.svg?v=2",
+    "joy": "/images/zooquiz/mascot-joy.svg?v=2",
+    "support": "/images/zooquiz/mascot-support.svg?v=2",
+    "celebrate": "/images/zooquiz/mascot-celebrate.svg?v=2",
+    "pro": "/images/zooquiz/pro-card.svg?v=2",
+    "sticker": "/images/zooquiz/sticker-leaf.svg?v=2"
   },
   "freeLevels": 4,
   "questions": [
-    { "id": "q1", "image": "/images/zooquiz/img-elephant.svg",
-      "q": { "ru": "Кто это?", "uk": "Хто це?", "en": "Who is this?" },
-      "options": { "ru": ["Лев", "Слон", "Пингвин"], "uk": ["Лев", "Слон", "Пінгвін"], "en": ["Lion", "Elephant", "Penguin"] },
-      "correct": 1 },
-    { "id": "q2", "image": "/images/zooquiz/img-fish.svg",
-      "q": { "ru": "Где живёт рыба?", "uk": "Де живе риба?", "en": "Where does a fish live?" },
-      "options": { "ru": ["В норе", "В воде", "На дереве"], "uk": ["У норі", "У воді", "На дереві"], "en": ["In a hole", "In water", "In a tree"] },
-      "correct": 1 },
-    { "id": "q3", "image": "/images/zooquiz/img-hen.svg",
-      "q": { "ru": "Кто несёт яйца?", "uk": "Хто несе яйця?", "en": "Who lays eggs?" },
-      "options": { "ru": ["Лошадь", "Кит", "Курочка"], "uk": ["Кінь", "Кит", "Курка"], "en": ["Horse", "Whale", "Hen"] },
-      "correct": 2 },
-    { "id": "q4", "image": "/images/zooquiz/img-cow.svg",
-      "q": { "ru": "Кто говорит «Му»?", "uk": "Хто каже «Му»?", "en": "Who says “Moo”?" },
-      "options": { "ru": ["Овца", "Корова", "Коза"], "uk": ["Вівця", "Корова", "Коза"], "en": ["Sheep", "Cow", "Goat"] },
-      "correct": 1 },
-    { "id": "q5", "image": "/images/zooquiz/img-bigsmall.svg",
-      "q": { "ru": "Кто больше: слон или мышка?", "uk": "Хто більший: слон чи мишка?", "en": "Who is bigger: the elephant or the mouse?" },
-      "options": { "ru": ["Мышка", "Одинаковые", "Слон"], "uk": ["Мишка", "Одинакові", "Слон"], "en": ["Mouse", "They are equal", "Elephant"] },
-      "correct": 2 },
-    { "id": "q6", "image": "/images/zooquiz/img-forest.svg",
-      "q": { "ru": "Кто живёт в лесу?", "uk": "Хто живе в лісі?", "en": "Who lives in the forest?" },
-      "options": { "ru": ["Кит", "Волк", "Рыба"], "uk": ["Кит", "Вовк", "Риба"], "en": ["Whale", "Wolf", "Fish"] },
-      "correct": 1 }
+    {
+      "id": "q1",
+      "image": "/images/zooquiz/img-elephant.svg?v=2",
+      "q": {
+        "ru": "Кто это?",
+        "uk": "Хто це?",
+        "en": "Who is this?"
+      },
+      "options": {
+        "ru": [
+          "Лев",
+          "Слон",
+          "Пингвин"
+        ],
+        "uk": [
+          "Лев",
+          "Слон",
+          "Пінгвін"
+        ],
+        "en": [
+          "Lion",
+          "Elephant",
+          "Penguin"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "id": "q2",
+      "image": "/images/zooquiz/img-fish.svg?v=2",
+      "q": {
+        "ru": "Где живёт рыба?",
+        "uk": "Де живе риба?",
+        "en": "Where does a fish live?"
+      },
+      "options": {
+        "ru": [
+          "В норе",
+          "В воде",
+          "На дереве"
+        ],
+        "uk": [
+          "У норі",
+          "У воді",
+          "На дереві"
+        ],
+        "en": [
+          "In a hole",
+          "In water",
+          "In a tree"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "id": "q3",
+      "image": "/images/zooquiz/img-hen.svg?v=2",
+      "q": {
+        "ru": "Кто несёт яйца?",
+        "uk": "Хто несе яйця?",
+        "en": "Who lays eggs?"
+      },
+      "options": {
+        "ru": [
+          "Лошадь",
+          "Кит",
+          "Курочка"
+        ],
+        "uk": [
+          "Кінь",
+          "Кит",
+          "Курка"
+        ],
+        "en": [
+          "Horse",
+          "Whale",
+          "Hen"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "id": "q4",
+      "image": "/images/zooquiz/img-cow.svg?v=2",
+      "q": {
+        "ru": "Кто говорит «Му»?",
+        "uk": "Хто каже «Му»?",
+        "en": "Who says “Moo”?"
+      },
+      "options": {
+        "ru": [
+          "Овца",
+          "Корова",
+          "Коза"
+        ],
+        "uk": [
+          "Вівця",
+          "Корова",
+          "Коза"
+        ],
+        "en": [
+          "Sheep",
+          "Cow",
+          "Goat"
+        ]
+      },
+      "correct": 1
+    },
+    {
+      "id": "q5",
+      "image": "/images/zooquiz/img-bigsmall.svg?v=2",
+      "q": {
+        "ru": "Кто больше: слон или мышка?",
+        "uk": "Хто більший: слон чи мишка?",
+        "en": "Who is bigger: the elephant or the mouse?"
+      },
+      "options": {
+        "ru": [
+          "Мышка",
+          "Одинаковые",
+          "Слон"
+        ],
+        "uk": [
+          "Мишка",
+          "Одинакові",
+          "Слон"
+        ],
+        "en": [
+          "Mouse",
+          "They are equal",
+          "Elephant"
+        ]
+      },
+      "correct": 2
+    },
+    {
+      "id": "q6",
+      "image": "/images/zooquiz/img-forest.svg?v=2",
+      "q": {
+        "ru": "Кто живёт в лесу?",
+        "uk": "Хто живе в лісі?",
+        "en": "Who lives in the forest?"
+      },
+      "options": {
+        "ru": [
+          "Кит",
+          "Волк",
+          "Рыба"
+        ],
+        "uk": [
+          "Кит",
+          "Вовк",
+          "Риба"
+        ],
+        "en": [
+          "Whale",
+          "Wolf",
+          "Fish"
+        ]
+      },
+      "correct": 1
+    }
   ],
   "pro": {
-    "image": "/images/zooquiz/pro-card.svg",
-    "title": { "ru": "Полная викторина", "uk": "Повна вікторина", "en": "The full quiz" },
+    "image": "/images/zooquiz/pro-card.svg?v=2",
+    "title": {
+      "ru": "Полная викторина",
+      "uk": "Повна вікторина",
+      "en": "The full quiz"
+    },
     "text": {
       "ru": "Ещё вопросы, карточки животных и PDF-награды для печати — в Telegram.",
       "uk": "Ще запитання, картки тварин і PDF-нагороди для друку — у Telegram.",
       "en": "More questions, animal cards and printable PDF rewards wait in Telegram."
     },
     "benefits": [
-      { "ru": "Все вопросы викторины", "uk": "Усі запитання вікторини", "en": "Every quiz question" },
-      { "ru": "PDF-награды для печати", "uk": "PDF-нагороди для друку", "en": "Printable PDF rewards" },
-      { "ru": "Грамота «Знаток животных» с именем", "uk": "Грамота «Знавець тварин» з ім'ям", "en": "An “Animal expert” certificate with a name" }
+      {
+        "ru": "Все вопросы викторины",
+        "uk": "Усі запитання вікторини",
+        "en": "Every quiz question"
+      },
+      {
+        "ru": "PDF-награды для печати",
+        "uk": "PDF-нагороди для друку",
+        "en": "Printable PDF rewards"
+      },
+      {
+        "ru": "Грамота «Знаток животных» с именем",
+        "uk": "Грамота «Знавець тварин» з ім'ям",
+        "en": "An “Animal expert” certificate with a name"
+      }
     ]
   },
   "diploma": {
-    "image": "/images/zooquiz/diploma-art.svg",
-    "title": { "ru": "Ты знаток животных!", "uk": "Ти знавець тварин!", "en": "You are an animal expert!" },
-    "text": { "ru": "Введи имя — и забери грамоту для печати.", "uk": "Введи ім'я — і забери грамоту для друку.", "en": "Type a name to get the printable certificate." }
+    "image": "/images/zooquiz/diploma-art.svg?v=2",
+    "title": {
+      "ru": "Ты знаток животных!",
+      "uk": "Ти знавець тварин!",
+      "en": "You are an animal expert!"
+    },
+    "text": {
+      "ru": "Введи имя — и забери грамоту для печати.",
+      "uk": "Введи ім'я — і забери грамоту для друку.",
+      "en": "Type a name to get the printable certificate."
+    }
   }
 }

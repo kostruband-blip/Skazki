@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-duck">
-<rect x="0" y="0" width="400" height="300" fill="#FAF5FF"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#E9D5FF"/>
-<ellipse cx="200" cy="270" rx="130" ry="20" fill="#BAE6FD"/>
-<ellipse cx="196" cy="212" rx="76" ry="52" fill="#FDE68A"/>
-<circle cx="262" cy="164" r="34" fill="#FDE68A"/>
-<path d="M292 162 l30 10 -30 12 z" fill="#F59E0B"/>
-<circle cx="268" cy="156" r="5" fill="#2B2B3A"/>
-<path d="M132 206 q-28 -4 -34 -28 q26 4 42 14" fill="#FBBF24"/>
-<ellipse cx="196" cy="266" rx="40" ry="8" fill="#F59E0B"/>
-<text x="190" y="126" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#9333EA" text-anchor="middle">У</text>
-</svg>
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#FAF5FF"/><path d="M100 200c-20 0-30 20-30 40s10 40 30 40 30-20 30-40-10-40-30-40z" fill="#FDE68A" stroke="#9333EA" stroke-width="4"/><path d="M120 180c-10-20-30-20-40-10-10-10-30-10-40 10l-10 20 20 10 20-10 20 10 20-10z" fill="#F59E0B" stroke="#9333EA" stroke-width="4"/><circle cx="90" cy="220" r="8" fill="#4C1D95"/><circle cx="93" cy="218" r="2" fill="#FAF5FF"/><path d="M130 220c10-20 30-20 40-10" fill="none" stroke="#9333EA" stroke-width="4"/><path d="M300 50h40v200h-40z" fill="#E9D5FF" stroke="#9333EA" stroke-width="4"/><circle cx="320" cy="90" r="15" fill="#EF4444" stroke="#9333EA" stroke-width="3"/><circle cx="320" cy="140" r="15" fill="#FBBF24" stroke="#9333EA" stroke-width="3"/><circle cx="320" cy="190" r="15" fill="#22C55E" stroke="#9333EA" stroke-width="3"/><path d="M150 280h200" stroke="#4C1D95" stroke-width="6" stroke-linecap="round"/><path d="M160 290h20" stroke="#4C1D95" stroke-width="6" stroke-linecap="round"/><path d="M200 290h20" stroke="#4C1D95" stroke-width="6" stroke-linecap="round"/><path d="M240 290h20" stroke="#4C1D95" stroke-width="6" stroke-linecap="round"/><path d="M280 290h20" stroke="#4C1D95" stroke-width="6" stroke-linecap="round"/></svg>
