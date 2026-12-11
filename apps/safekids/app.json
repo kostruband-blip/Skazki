@@ -28,7 +28,7 @@
   "steps": [
     {
       "id": "road",
-      "image": "/images/safekids/step-road.svg",
+      "image": "/images/safekids/step-road.svg?v=2",
       "title": {
         "ru": "На дороге",
         "uk": "На дорозі",

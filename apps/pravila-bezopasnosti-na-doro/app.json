@@ -86,7 +86,7 @@
         "en": "The traffic light helps cars and pedestrians get along on the street. A car traffic light has three lights — red, yellow, and green — drivers watch those. And pedestrians have their own traffic light with only two lights! Let’s meet them!"
       },
       "scene": "Два светофора стоят рядом на солнечной улице возле деревьев: автомобильный с тремя огоньками и пешеходный с двумя огоньками — красным человечком сверху и зелёным снизу.",
-      "image": "/images/pravila-bezopasnosti-na-doro/img-traffic-light.svg"
+      "image": "/images/pravila-bezopasnosti-na-doro/img-traffic-light.svg?v=2"
     },
     {
       "id": "red-and-green",
@@ -101,7 +101,7 @@
         "en": "The pedestrian light shows a little person. Red person — wait on the sidewalk. Green person — you may cross the street. And never cross on the green light of a car traffic light: cars are moving there!"
       },
       "scene": "Пешеходный светофор крупно: красный человечек — стоять, зелён — переходить; рядом маленький автомобильный светофор и полосатый переход.",
-      "image": "/images/pravila-bezopasnosti-na-doro/img-red-and-green.svg"
+      "image": "/images/pravila-bezopasnosti-na-doro/img-red-and-green.svg?v=2"
     },
     {
       "id": "zebra-crossing",

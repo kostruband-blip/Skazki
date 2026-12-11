@@ -112,7 +112,11 @@ export function auditImage(file) {
 
 function referencedImages(app) {
   const refs = new Set();
-  const add = (v) => { if (typeof v === 'string' && v.endsWith('.svg')) refs.add(v); };
+  const add = (v) => {
+    if (typeof v !== 'string') return;
+    const clean = v.split('?')[0]; // ?v=2 — сброс кэша браузера, файл один
+    if (clean.endsWith('.svg')) refs.add(clean);
+  };
   const walk = (node) => {
     if (typeof node === 'string') add(node);
     else if (Array.isArray(node)) node.forEach(walk);

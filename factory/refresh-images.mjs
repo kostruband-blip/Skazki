@@ -27,7 +27,13 @@ ${ROAD_RULE}${pal}
 Требования: чистый SVG, viewBox="0 0 400 300", только геометрические фигуры (path/circle/rect/ellipse), минимум 5 примитивов, размер до 20 КБ, без <text>, без <script>, без внешних картинок и ссылок, без градиентов, крупные выразительные глаза у персонажей. Верни ТОЛЬКО один SVG-документ: открывающий тег <svg ...> и обязательно закрывающий </svg>, без пояснений и без markdown. Код компактный: без отступов, до 60 примитивов, до 4000 символов.`;
 }
 
-const fileOf = (p) => String(p).split('/').pop().replace(/\.svg$/, '');
+const fileOf = (p) => String(p).split('?')[0].split('/').pop().replace(/\.svg$/, '');
+
+// Сброс кэша браузера/прокси: после переделки поднимаем ?v=N в путях app.json
+function bumpV(p) {
+  if (typeof p !== 'string' || !p.endsWith('.svg')) return p;
+  return p.includes('?v=') ? p.replace(/\?v=(\d+)/, (_, n) => `?v=${Number(n) + 1}`) : p + '?v=2';
+}
 
 // Сцена для контентной картинки: берём сохранённое описание, иначе собираем из полей предмета
 function sceneFor(app, x) {
@@ -102,6 +108,15 @@ export async function refreshImages(opts, deps = {}) {
       ok = true;
     }
     if (!ok) throw new Error(`${job.id}: ${lastErr} (после 3 попыток)`);
+  }
+  if (created > 0) {
+    const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
+    for (const x of app[key] || []) x.image = bumpV(x.image);
+    if (app.images) for (const k of Object.keys(app.images)) app.images[k] = bumpV(app.images[k]);
+    if (app.pro) app.pro.image = bumpV(app.pro.image);
+    if (app.diploma) app.diploma.image = bumpV(app.diploma.image);
+    writeFileSync(join(rootDir, 'apps', slug, 'app.json'), JSON.stringify(app, null, 2) + '\n');
+    log('app.json: пути картинок обновлены (?v= сброшен) — кэш не помешает');
   }
   return { created };
 }
