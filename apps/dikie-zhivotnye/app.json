@@ -21,16 +21,16 @@
     "accent3": "#FF8C94"
   },
   "images": {
-    "mascot": "/images/dikie-zhivotnye/hero-mascot.svg",
-    "joy": "/images/dikie-zhivotnye/mascot-joy.svg",
-    "support": "/images/dikie-zhivotnye/mascot-support.svg",
-    "celebrate": "/images/dikie-zhivotnye/mascot-celebrate.svg",
-    "pro": "/images/dikie-zhivotnye/pro-card.svg",
-    "sticker": "/images/dikie-zhivotnye/sticker-reward.svg"
+    "mascot": "/images/dikie-zhivotnye/hero-mascot.svg?v=2",
+    "joy": "/images/dikie-zhivotnye/mascot-joy.svg?v=2",
+    "support": "/images/dikie-zhivotnye/mascot-support.svg?v=2",
+    "celebrate": "/images/dikie-zhivotnye/mascot-celebrate.svg?v=2",
+    "pro": "/images/dikie-zhivotnye/pro-card.svg?v=2",
+    "sticker": "/images/dikie-zhivotnye/sticker-reward.svg?v=2"
   },
   "freeLevels": 4,
   "pro": {
-    "image": "/images/dikie-zhivotnye/pro-card.svg",
+    "image": "/images/dikie-zhivotnye/pro-card.svg?v=2",
     "title": {
       "ru": "Полный курс в Telegram-боте",
       "uk": "Повний курс у Telegram-боті",
@@ -60,7 +60,7 @@
     ]
   },
   "diploma": {
-    "image": "/images/dikie-zhivotnye/diploma-art.svg",
+    "image": "/images/dikie-zhivotnye/diploma-art.svg?v=2",
     "title": {
       "ru": "Именной диплом знатока природы",
       "uk": "Іменний диплом знавця природи",
@@ -99,7 +99,7 @@
       },
       "correct": 0,
       "scene": "Добродушный бурый медвежонок держит бочонок с медом на лесной поляне среди зеленых деревьев.",
-      "image": "/images/dikie-zhivotnye/img-q_bear.svg"
+      "image": "/images/dikie-zhivotnye/img-q_bear.svg?v=2"
     },
     {
       "id": "q_giraffe",
@@ -127,7 +127,7 @@
       },
       "correct": 1,
       "scene": "Высокий пятнистый жираф тянется к зеленым листьям на вершине высокого дерева в солнечной саванне.",
-      "image": "/images/dikie-zhivotnye/img-q_giraffe.svg"
+      "image": "/images/dikie-zhivotnye/img-q_giraffe.svg?v=2"
     },
     {
       "id": "q_penguin",
@@ -155,7 +155,7 @@
       },
       "correct": 2,
       "scene": "Веселый пингвин в шарфике прыгает с белой льдины в синюю воду.",
-      "image": "/images/dikie-zhivotnye/img-q_penguin.svg"
+      "image": "/images/dikie-zhivotnye/img-q_penguin.svg?v=2"
     },
     {
       "id": "q_kangaroo",
@@ -183,7 +183,7 @@
       },
       "correct": 0,
       "scene": "Мама кенгуру стоит на зеленой траве, а из ее сумки выглядывает маленькая мордочка малыша.",
-      "image": "/images/dikie-zhivotnye/img-q_kangaroo.svg"
+      "image": "/images/dikie-zhivotnye/img-q_kangaroo.svg?v=2"
     },
     {
       "id": "q_hedgehog",
@@ -211,7 +211,7 @@
       },
       "correct": 1,
       "scene": "Милый колючий ежик несет на своей спинке спелое красное яблоко по лесной тропинке.",
-      "image": "/images/dikie-zhivotnye/img-q_hedgehog.svg"
+      "image": "/images/dikie-zhivotnye/img-q_hedgehog.svg?v=2"
     },
     {
       "id": "q_dolphin",
@@ -239,7 +239,7 @@
       },
       "correct": 2,
       "scene": "Серый дельфин высоко выпрыгивает из синей морской воды над волнами.",
-      "image": "/images/dikie-zhivotnye/img-q_dolphin.svg"
+      "image": "/images/dikie-zhivotnye/img-q_dolphin.svg?v=2"
     }
   ]
 }
