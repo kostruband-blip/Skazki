@@ -119,6 +119,13 @@ jobs:
 
           DATE=$(date +%Y%m%d)
           BATCH="refresh/illustrations-$DATE"
+          # Открытый refresh-PR уже есть — продолжаем ЕГО ветку, а не плодим новые PR
+          EXISTING_REFRESH=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("refresh/illustrations-")) | .headRefName] | first // empty')
+          if [ -n "$EXISTING_REFRESH" ]; then
+            BATCH="$EXISTING_REFRESH"
+            echo "::notice::продолжаем ветку существующего refresh-PR: $BATCH"
+          fi
           BATCH_MADE=0
           if [ -z "$SLUGS" ]; then
             echo "::error::slugs обязателен (в режиме samples=true slugs не нужен)"
