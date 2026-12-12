@@ -43,6 +43,8 @@ const EN_SCENES = {
   'img-cow': 'A friendly black and white spotted cow standing on a green meadow with flowers, chewing grass with a calm happy face, a wooden fence and a few trees behind, bright blue sky.',
   'img-bigsmall': 'A huge gray elephant standing next to a tiny little gray mouse on golden savanna grass, the elephant looking down kindly at the mouse, the huge and tiny size difference clearly visible, bright sunny day.',
   'img-forest': 'A gray wolf standing among tall green pine trees in a dense forest, ferns and small mushrooms on the mossy ground, soft sunbeams shining through the trees, a calm friendly look.',
+  // наклейка-листик (zooquiz и др.) — переопределяет медаль из базового набора
+  'sticker-leaf': 'A cheerful glossy reward sticker shaped like a bright green maple leaf with visible veins and a thin white sticker border, fresh vivid colors, against a plain bright background.',
   'img-zebra-crossing': 'A 6-year-old child walking across wide white zebra stripes painted on dark asphalt at a pedestrian crosswalk, a car slowing to a gentle stop before the crosswalk, sunny street with trees and houses, the child smiling confidently.',
   'img-hold-hands': 'A 6-year-old child walking hand in hand with a smiling mother along a sidewalk beside a road, both looking ahead happily, green trees and a wooden fence, warm sunny day.',
   'img-look-around': 'A 6-year-old child standing at the edge of a white zebra crosswalk and turning the head to look carefully to the left, one foot forward, cars waiting quietly behind the crosswalk, trees and houses, bright day.',
@@ -137,7 +139,7 @@ function imageJobs(app, mascot) {
     const id = fileOf(file);
     if (seen.has(id)) continue;
     seen.add(id);
-    jobs.push({ id, scene });
+    jobs.push({ id, scene: EN_SCENES[id] || scene });
   }
   const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
   if (!key) throw new Error(`неизвестный движок: ${app.engine}`);
