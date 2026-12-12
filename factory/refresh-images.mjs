@@ -53,6 +53,11 @@ const EN_SCENES = {
   'img-rooster': 'A proud colorful rooster standing on a wooden fence and crowing with its beak open in the morning, red comb and golden tail feathers, a farm with a red barn behind, warm morning light.',
   'img-sheep': 'A fluffy white sheep standing alone on a green meadow and bleating with its mouth open, soft curly wool, a low stone wall and rolling green hills behind, bright cloudy sky.',
   'img-bear': 'A big friendly brown bear standing in a green forest and calling out with its mouth open, tall pine trees and berry bushes around, soft daylight through the trees.',
+  // soundplay: попугай — везде зелёные крылья, никаких рук
+  'soundplay:hero-mascot': 'A cheerful green parrot standing full body on a green meadow with colorful flowers, both sides have green feathered wings, one green wing raised in a friendly wave, a small red beak and bright curious eyes, soft forest background.',
+  'soundplay:mascot-joy': 'A cheerful green parrot jumping joyfully with both green feathered wings raised up in the air, a happy open beak smile, green meadow with colorful flowers and a bright blue sky.',
+  'soundplay:mascot-support': 'A cheerful green parrot sitting on green grass with colorful flowers and spreading both green feathered wings wide in a warm friendly gesture, a kind happy face with a small red beak.',
+  'soundplay:mascot-celebrate': 'A cheerful green parrot celebrating with both green feathered wings raised high among colorful falling stars and confetti, a huge joyful open-beak smile, festive bright background.',
   'img-zebra-crossing': 'A 6-year-old child walking across wide white zebra stripes painted on dark asphalt at a pedestrian crosswalk, a car slowing to a gentle stop before the crosswalk, sunny street with trees and houses, the child smiling confidently.',
   'img-hold-hands': 'A 6-year-old child walking hand in hand with a smiling mother along a sidewalk beside a road, both looking ahead happily, green trees and a wooden fence, warm sunny day.',
   'img-look-around': 'A 6-year-old child standing at the edge of a white zebra crosswalk and turning the head to look carefully to the left, one foot forward, cars waiting quietly behind the crosswalk, trees and houses, bright day.',
@@ -113,7 +118,7 @@ function bumpV(p) {
 // чтобы картинка точно соответствовала описанию (правка владельца).
 function sceneFor(app, x, id) {
   // Готовое английское описание одного действия — приоритет (правило FLUX: 1 сюжет на картинку)
-  const en = EN_SCENES[id] || EN_SCENES[x.id];
+  const en = EN_SCENES[`${app.slug}:${id}`] || EN_SCENES[id] || EN_SCENES[`${app.slug}:${x.id}`] || EN_SCENES[x.id];
   if (en) return en;
   if (typeof x.scene === 'string' && x.scene.trim()) return x.scene.trim();
   const title = x.title?.ru || x.title?.uk || x.title?.en || '';
@@ -149,8 +154,7 @@ function imageJobs(app, mascot) {
     seen.add(id);
     jobs.push({ id, scene: EN_SCENES[id] || scene });
   }
-  const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
-  if (!key) throw new Error(`неизвестный движок: ${app.engine}`);
+  const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[aror(`неизвестный движок: ${app.engine}`);
   for (const x of app[key] || []) {
     // Имя файла берём из app.json (у ручных приложений свои имена: img-elephant, step-road)
     const id = x.image ? fileOf(x.image) : `img-${x.id}`;
@@ -402,4 +406,6 @@ async function main() {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   main().catch((e) => { console.error('FAIL: ' + e.message); process.exit(1); });
+}
+ e.message); process.exit(1); });
 }
