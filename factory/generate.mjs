@@ -69,7 +69,7 @@ export function pickTopic(topics, taken) {
 
 function stylePrompt(topic, age) {
   return `СТИЛЬ. Придумай единый style-guide для правдоподобной дружелюбной детской векторной графики (3-10 лет) к теме «${topic}» (возраст ${age}): предметы и животные узнаваемы (реалистичные пропорции, характерные черты вида — мордочка, уши, окрас, пятна), без чрезмерной стилизации, чтобы ребёнок сразу назвал, кто изображён.
-Ответь ТОЛЬКО JSON (цвета — реальные шестизначные hex в формате #A1B2C3, не плейсхолдеры вроде #RRGGBB): {"styleGuide":"описание стиля на русском, 1-2 предложения: форма, толщина линий, настроение","palette":{"primary":"#RRGGBB","bg":"#RRGGBB","text":"#RRGGBB"},"mascotName":{"ru":"имя маскота","uk":"...","en":"..."},"scenes":{"mascot":"описание главного маскота","joy":"маскот радуется","support":"маскот поддерживает","celebrate":"маскот празднует","pro":"карточка полного доступа","diploma":"грамота","sticker":"наградный стикер"}}
+Ответь ТОЛЬКО JSON (цвета — реальные шестизначные hex в формате #A1B2C3, не плейсхолдеры вроде #RRGGBB): {"styleGuide":"описание стиля на русском, 1-2 предложения: форма, толщина линий, настроение","palette":{"primary":"#RRGGBB","bg":"#RRGGBB","text":"#RRGGBB"},"mascotName":{"ru":"имя маскота","uk":"...","en":"..."},"scenes":{"mascot":"scene in English 15-30 words: the app mascot, one clear action, setting","joy":"scene in English: the mascot jumping with joy","celebrate":"scene in English: the mascot celebrating among confetti","pro":"scene in English: a happy child and the mascot with a gift box","diploma":"scene in English: a proud child holding a diploma scroll","sticker":"scene in English: a gold award medal with a ribbon"}}
 Правила палитры: 5-6 тёплых мягких цветов, без кислотности, primary насыщенный но не ярко-кислотный, фон светлый. Никаких текстов, букв и цифр в описаниях сцен.`;
 }
 
@@ -81,25 +81,18 @@ function contentPrompt(engine, topic, age) {
 "pro":{"title":{ru,uk,en},"text":{ru,uk,en ≤220},"benefits":[{ru,uk,en},{ru,uk,en},{ru,uk,en}]} — про платный полный курс в Telegram-боте владельца (без цены и без ссылок),
 "diploma":{"title":{ru,uk,en},"text":{ru,uk,en}} — про грамоту с именем ребёнка для печати.`;
   const schemas = {
-    missions: `Шаги квеста: "steps":[6 объектов], каждый {"id":"короткий-latin-id","title":{ru,uk,en ≤60},"text":{ru,uk,en ≤300},"scene":"описание сцены для иллюстрации на русском ≤160 символов, без букв и цифр"}.
+    missions: `Шаги квеста: "steps":[6 объектов], каждый {"id":"короткий-latin-id","title":{ru,uk,en ≤60},"text":{ru,uk,en ≤300},"scene":"English illustration scene 12-25 words: subject, one clear action, setting; no text, letters, or numbers in the picture"}.
 Тема: ${topic}. Шаги идут по нарастанию: познакомиться → освоить → закрепить → применить. Никаких экстренных номеров в текстах (их добавляет движок из своей таблицы).`,
-    reader: `Слова для чтения: "items":[8 объектов], каждый {"id":"latin-id","word":{ru,uk,en},"syllables":{"ru":["сло","ги"],"uk":[...],"en":[...]},"text":{ru,uk,en ≤120},"scene":"описание картинки к слову на русском ≤160 символов, без букв и цифр"}.
+    reader: `Слова для чтения: "items":[8 объектов], каждый {"id":"latin-id","word":{ru,uk,en},"syllables":{"ru":["сло","ги"],"uk":[...],"en":[...]},"text":{ru,uk,en ≤120},"scene":"English illustration scene 12-25 words: subject, one clear action, setting; no text, letters, or numbers in the picture"}.
 Слоги разбей правильно для каждого языка. Тема: ${topic}. Слова простые, знакомые детям.`,
-    trainer: `Карточки тренажёра: "cards":[8 объектов], каждый {"id":"latin-id","letter":"одна буква","prompt":{ru,uk,en ≤80},"sound":{ru,uk,en ≤30},"scene":"описание картинки на русском ≤160 символов, без букв и цифр"}.
+    trainer: `Карточки тренажёра: "cards":[8 объектов], каждый {"id":"latin-id","letter":"одна буква","prompt":{ru,uk,en ≤80},"sound":{ru,uk,en ≤30},"scene":"English illustration scene 12-25 words: subject, one clear action, setting; no text, letters, or numbers in the picture"}.
 Тема: ${topic}. Звук/действие должно быть весело повторять вслух.`,
-    quiz: `Вопросы викторины: "questions":[6 объектов], каждый {"id":"latin-id","q":{ru,uk,en ≤120},"options":{"ru":[3 варианта ≤40],"uk":[3],"en":[3]},"correct":0|1|2,"scene":"описание картинки-вопроса на русском ≤160 символов, без букв и цифр"}.
+    quiz: `Вопросы викторины: "questions":[6 объектов], каждый {"id":"latin-id","q":{ru,uk,en ≤120},"options":{"ru":[3 варианта ≤40],"uk":[3],"en":[3]},"correct":0|1|2,"scene":"English illustration scene 12-25 words: subject, one clear action, setting; no text, letters, or numbers in the picture"}.
 Тема: ${topic}. Ровно 3 варианта, правильный ответ у каждого вопроса разный по индексу (0,1,2 по кругу).`
   };
   return `${common}\n${schemas[engine]}\n${tail}\nJSON имеет вид: {"title":{ru,uk,en},"tagline":{ru,uk,en},"steps|items|cards|questions":[...],"pro":{...},"diploma":{...}}`;
 }
 
-function svgPrompt(styleGuide, scene) {
-  return `Нарисуй одну SVG-иллюстрацию в стиле: ${styleGuide}
-Сцена: ${scene}.
-Животные — правдоподобные и узнаваемые: характерные черты вида и реалистичные пропорции, мультяшность не должна скрывать, кто это.
-Если сцена про дорогу, переход или светофор: показывай пешеходный светофор с двумя огоньками (красный и зелёный человечек), рядом с автомобильным (три огонька) если уместно; переходить можно только на зелёный пешеходного.
-Требования: чистый SVG, viewBox="0 0 400 300", только геометрические фигуры (path/circle/rect/ellipse), минимум 5 примитивов, размер до 20 КБ, без <text>, без <script>, без внешних картинок и ссылок, без градиентов, крупные выразительные глаза у персонажей. Верни ТОЛЬКО один SVG-документ: открывающий тег <svg ...> и обязательно закрывающий </svg>, без пояснений и без markdown. Код компактный: без отступов, до 60 примитивов, до 4000 символов.`;
-}
 
 function engineImages(engine, content) {
   const ids = content[engine === 'missions' ? 'steps' : engine === 'reader' ? 'items' : engine === 'trainer' ? 'cards' : 'questions'];
@@ -114,7 +107,7 @@ export function buildAppJson({ slug, engine, style, content }) {
     age: null, // подставит вызывающая сторона
     palette: style.palette,
     images: {
-      mascot: img('hero-mascot'), joy: img('mascot-joy'), support: img('mascot-support'),
+      mascot: img('hero-mascot'), joy: img('mascot-joy'),
       celebrate: img('mascot-celebrate'), pro: img('pro-card'), sticker: img('sticker-reward')
     },
     freeLevels: FREE_LEVELS,
@@ -123,19 +116,24 @@ export function buildAppJson({ slug, engine, style, content }) {
   };
   const key = engine === 'missions' ? 'steps' : engine === 'reader' ? 'items' : engine === 'trainer' ? 'cards' : 'questions';
   app[key] = (content[key] || []).map((x) => ({ ...x, image: img(`img-${x.id}`) }));
+  // Английские сцены для фабрики FLUX: базовые картинки (маскот, праздник, грамота…)
+  const sc = style.scenes || {};
+  const sceneMap = { 'hero-mascot': sc.mascot, 'mascot-joy': sc.joy, 'mascot-celebrate': sc.celebrate, 'pro-card': sc.pro, 'diploma-art': sc.diploma, 'sticker-reward': sc.sticker };
+  const imageScenes = {};
+  for (const [id, scene] of Object.entries(sceneMap)) if (scene) imageScenes[id] = scene;
+  app.imageScenes = imageScenes;
   return app;
 }
 
 function imageJobs(slug, engine, style, content) {
   const scenes = style.scenes || {};
   const jobs = [
-    { id: 'hero-mascot', scene: scenes.mascot || 'главный маскот приложения' },
-    { id: 'mascot-joy', scene: scenes.joy || 'маскот радуется и аплодирует' },
-    { id: 'mascot-support', scene: scenes.support || 'маскот мягко поддерживает' },
-    { id: 'mascot-celebrate', scene: scenes.celebrate || 'маскот празднует с конфетти' },
-    { id: 'pro-card', scene: scenes.pro || 'красивая карточка полного доступа со звездой' },
-    { id: 'diploma-art', scene: scenes.diploma || 'праздничная грамота с медалью' },
-    { id: 'sticker-reward', scene: scenes.sticker || 'наградный стикер-медаль' }
+    { id: 'hero-mascot', scene: scenes.mascot || 'the app mascot standing full body and waving one paw in a friendly hello, green meadow with colorful flowers' },
+    { id: 'mascot-joy', scene: scenes.joy || 'the app mascot jumping joyfully with both paws up in the air, green meadow and bright sky' },
+    { id: 'mascot-celebrate', scene: scenes.celebrate || 'the app mascot celebrating with both paws raised among colorful falling confetti, festive bright background' },
+    { id: 'pro-card', scene: scenes.pro || 'a cheerful 6-year-old child and the mascot side by side with a small gift box with a bright ribbon on the grass, green lawn with small flowers' },
+    { id: 'diploma-art', scene: scenes.diploma || 'a proud and joyful 6-year-old child holding up high an open rolled diploma scroll tied with colorful ribbons, cozy bright room' },
+    { id: 'sticker-reward', scene: scenes.sticker || 'a gold award medal with a bright five-pointed star and a colorful ribbon, plain bright background' }
   ];
   for (const x of content[engine === 'missions' ? 'steps' : engine === 'reader' ? 'items' : engine === 'trainer' ? 'cards' : 'questions'] || []) {
     jobs.push({ id: `img-${x.id}`, scene: x.scene || `иллюстрация: ${x.id}` });
@@ -169,34 +167,24 @@ function scaffold({ slug, engine }, app, rootDir = root) {
   return dir;
 }
 
+function placeholderSvg(palette) {
+  const bg = (palette && palette.bg) || '#F0FDF4';
+  const primary = (palette && palette.primary) || '#22C55E';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${bg}"/><path d="M0 225 Q100 195 200 220 T400 215 V300 H0 Z" fill="${primary}" opacity="0.35"/><circle cx="330" cy="70" r="38" fill="${primary}" opacity="0.8"/><circle cx="200" cy="170" r="46" fill="${primary}"/><circle cx="182" cy="158" r="7" fill="#fff"/><circle cx="218" cy="158" r="7" fill="#fff"/><path d="M60 260 q20 -30 40 0" stroke="${primary}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M140 270 q20 -30 40 0" stroke="${primary}" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
+}
+
 async function generateSvgs(dir, slug, style, content, engine, deps) {
   const { log } = deps;
-  const askTextImpl = deps.askTextImpl || askText;
   const out = join(dir, 'public', 'images', slug);
   mkdirSync(out, { recursive: true });
   let created = 0, cached = 0;
+  const svg = placeholderSvg(style && style.palette);
   for (const job of imageJobs(slug, engine, style, content)) {
     const file = join(out, `${job.id}.svg`);
     if (existsSync(file) && auditImage(file).length === 0) { cached++; continue; }
-    let ok = false;
-    let lastErr = '';
-    for (let attempt = 1; attempt <= 2 && !ok; attempt++) {
-      let prompt = svgPrompt(style.styleGuide || 'плоская детская векторная графика', job.scene);
-      if (attempt > 1) {
-        if (/сеть|недоступны|timeout/i.test(lastErr)) await new Promise((r) => setTimeout(r, 8000));
-        prompt += `\n\nПредыдущий ответ не прошёл проверку (${lastErr}). Верни строго один SVG-документ с закрывающим тегом </svg>, без пояснений.`;
-      }
-      const raw = await askTextImpl(prompt, { env: deps.env });
-      const m = String(raw).match(/<svg[\s\S]*?<\/svg>/i);
-      if (!m) { lastErr = 'в ответе нет <svg>...</svg>'; continue; }
-      const errors = validateSvg(m[0]);
-      if (errors.length) { lastErr = errors.join('; '); continue; }
-      writeFileSync(file, m[0].trim() + '\n');
-      created++;
-      log(`SVG ${job.id}.svg`);
-      ok = true;
-    }
-    if (!ok) throw new Error(`${job.id}: ${lastErr} (после 2 попыток)`);
+    writeFileSync(file, svg);
+    created++;
+    log(`заготовка ${job.id}.svg (PNG-иллюстрации нарисует фабрика FLUX)`);
   }
   return { created, cached };
 }
