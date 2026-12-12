@@ -217,7 +217,7 @@ export async function runProbes(opts, deps = {}) {
 }
 
 export async function refreshImages(opts, deps = {}) {
-  const { slug, mascot = 'дружелюбный зверь-маскот', only = null, force = false, model = 'schnell', styleRef = null } = opts;
+  const { slug, mascot = 'дружелюбный зверь-маскот', only = null, skip = [], force = false, model = 'schnell', styleRef = null } = opts;
   const log = deps.log || ((m) => console.log(m));
   const genImage = deps.generateImageImpl || generateImage;
   const rootDir = deps.root || root;
@@ -226,6 +226,7 @@ export async function refreshImages(opts, deps = {}) {
   const out = join(rootDir, 'apps', slug, 'public', 'images', slug);
   mkdirSync(out, { recursive: true });
   const filter = only ? new Set(only) : null;
+  const skipSet = new Set(skip); // утверждённые картинки (залиты копией пробы) — не переделывать
   const style = loadStylePrompt();
   const refs = await loadStyleRefs(styleRef, rootDir, log);
   // Возобновление: id, на которые app.json уже ссылается как на .png с существующим файлом
@@ -250,6 +251,7 @@ export async function refreshImages(opts, deps = {}) {
     const num = idx + 1; // «номер картинки» — для детерминированного seed
     if (quotaHit) break;
     if (filter && !filter.has(job.id)) continue;
+    if (skipSet.has(job.id)) { log(`пропуск ${job.id} — утверждённая картинка залита копией`); continue; }
     const file = join(out, `${job.id}.png`);
     if (doneIds.has(job.id) && existsSync(file)) { log(`пропуск ${job.id} — уже переделан`); continue; }
     let ok = false;
@@ -340,6 +342,7 @@ function parseArgs(argv) {
     if (argv[i] === '--slug') a.slug = argv[++i];
     else if (argv[i] === '--mascot') a.mascot = argv[++i];
     else if (argv[i] === '--only') a.only = (argv[++i] || '').split(',').filter(Boolean);
+    else if (argv[i] === '--skip') a.skip = (argv[++i] || '').split(',').filter(Boolean);
     else if (argv[i] === '--skip-qa') a.skipQa = true;
     else if (argv[i] === '--force') a.force = true;
     else if (argv[i] === '--root') a.root = argv[++i];
@@ -354,7 +357,7 @@ function parseArgs(argv) {
 async function main() {
   const a = parseArgs(process.argv.slice(2));
   if (!a.slug) {
-    console.error('usage: refresh-images.mjs --slug <slug> [--model schnell|klein] [--style-ref <картинка>] [--mascot "медвежонок"] [--only id1,id2] [--skip-qa] [--root <repo>] [--probe-scene <id> [--probes 3]]');
+    console.error('usage: refresh-images.mjs --slug <slug> [--model schnell|klein] [--style-ref <картинка>] [--mascot "медвежонок"] [--only id1,id2] [--skip id1,id2] [--force] [--skip-qa] [--root <repo>] [--probe-scene <id> [--probes 3]]');
     process.exit(2);
   }
   const rootDir = a.root || root;
@@ -364,7 +367,7 @@ async function main() {
     return;
   }
   const { created } = await refreshImages(
-    { slug: a.slug, mascot: a.mascot, only: a.only, force: a.force, model: a.model, styleRef: a.styleRef },
+    { slug: a.slug, mascot: a.mascot, only: a.only, skip: a.skip, force: a.force, model: a.model, styleRef: a.styleRef },
     { root: rootDir }
   );
   console.log(`ГОТОВО: ${a.slug} — переделано картинок: ${created}`);

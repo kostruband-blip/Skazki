@@ -40,10 +40,15 @@ on:
         type: string
         default: ''
       style_refs:
-        description: 'Образцы стиля для klein (до 4 файлов через запятую); пусто — factory/assets/style-target.png'
+        description: 'Образцы стиля для klein — для проб и переделки (до 4 файлов через запятую); пусто — factory/assets/style-target.png'
         required: false
         type: string
         default: ''
+      force:
+        description: 'true — переделать все картинки заново (без него готовые пропускаются)'
+        required: false
+        type: boolean
+        default: false
       probe_count:
         description: 'Сколько вариантов на сцену в пробе (по умолчанию 3)'
         required: false
@@ -132,6 +137,8 @@ jobs:
           MASCOTS: ${{ inputs.mascots }}
           ONLY: ${{ inputs.only }}
           SCHEDULED: ${{ inputs.scheduled }}
+          STYLE_REFS: ${{ inputs.style_refs }}
+          FORCE: ${{ inputs.force }}
         run: |
           set -Eeuo pipefail
           trap 'echo "::error::шаг переделки (строка $LINENO): $BASH_COMMAND"' ERR
@@ -223,9 +230,52 @@ jobs:
             (cd "apps/$SLUG" && npm ci --no-audit --no-fund > /tmp/npm-$SLUG.log 2>&1) \
               || { tail -n 10 /tmp/npm-$SLUG.log | sed 's/^/::error::/'; exit 1; }
 
-            ARGS=(--slug "$SLUG")
+            # Утверждённые пробы (показаны и одобрены владельцем) — заливаем копиями, генерацию для них выключаем
+            APPROVED_IDS=""
+            if [ -d "$RUNNER_TEMP/tooling/factory/approved/$SLUG" ]; then
+              mkdir -p "apps/$SLUG/public/images/$SLUG"
+              for F in "$RUNNER_TEMP/tooling/factory/approved/$SLUG/"*.png; do
+                [ -e "$F" ] || continue
+                cp "$F" "apps/$SLUG/public/images/$SLUG/"
+                ID="$(basename "$F" .png)"
+                APPROVED_IDS="${APPROVED_IDS:+$APPROVED_IDS,}$ID"
+              done
+              if [ -n "$APPROVED_IDS" ]; then
+                # app.json: .svg → .png и ?v=+1 (кэш браузера не помешает); журнал: модель и seed из манифеста
+                node -e '
+                  const fs = require("fs");
+                  const [appPath, idsStr, manifestPath, slug, date] = process.argv.slice(1);
+                  const ids = idsStr.split(",");
+                  const app = JSON.parse(fs.readFileSync(appPath, "utf8"));
+                  const bump = (v) => {
+                    if (typeof v !== "string") return v;
+                    const id = v.split("?")[0].split("/").pop().replace(/\.(svg|png|jpe?g)$/i, "");
+                    if (!ids.includes(id)) return v;
+                    let base = v.split("?")[0];
+                    if (/\.svg$/i.test(base)) base = base.slice(0, -4) + ".png";
+                    const num = Number((v.match(/[?&]v=(\d+)/) || [])[1] || 0) + 1;
+                    return base + "?v=" + num;
+                  };
+                  const walk = (n) => typeof n === "string" ? bump(n) : Array.isArray(n) ? n.map(walk) : (n && typeof n === "object" ? Object.fromEntries(Object.entries(n).map(([k, v]) => [k, walk(v)])) : n);
+                  fs.writeFileSync(appPath, JSON.stringify(walk(app), null, 2) + "\n");
+                  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+                  let lines = "";
+                  for (const id of ids) {
+                    const m = manifest[id];
+                    if (!m) continue;
+                    lines += `| ${date} | ${slug} | ${id}.png | ${m.model} | ${m.seed} | 4 (фикс.) |\n`;
+                  }
+                  fs.appendFileSync("factory/illustrations-journal.md", lines);
+                ' "apps/$SLUG/app.json" "$APPROVED_IDS" "$RUNNER_TEMP/tooling/factory/approved/$SLUG/manifest.json" "$SLUG" "$(date +%Y-%m-%d)"
+                echo "::notice::${SLUG}: утверждённые залиты копиями пробы: $APPROVED_IDS"
+              fi
+            fi
+
+            ARGS=(--slug "$SLUG" --model klein --style-ref "${STYLE_REFS:-factory/assets/style-target.png}")
             [ -n "$MASCOT" ] && ARGS+=(--mascot "$MASCOT")
             [ -n "$ONLY" ] && ARGS+=(--only "$ONLY")
+            [ -n "$APPROVED_IDS" ] && ARGS+=(--skip "$APPROVED_IDS")
+            [ "$FORCE" = "true" ] && ARGS+=(--force)
             if ! OUT=$(node "$RUNNER_TEMP/tooling/factory/refresh-images.mjs" "${ARGS[@]}" --root "$GITHUB_WORKSPACE" 2>&1); then
               printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 15 | sed 's/^/::error::/'
               exit 1

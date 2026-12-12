@@ -33,3 +33,6 @@ Seed — детерминированная метка генерации от �
 | 2026-12-12 | pravila-bezopasnosti-na-doro | probes/pravila-bezopasnosti-na-doro--img-red-and-green--klein-v2--seed3645377664.png | @cf/black-forest-labs/flux-2-klein-4b | 3645377664 | 4 (фикс.) |
 | 2026-12-12 | pravila-bezopasnosti-na-doro | probes/pravila-bezopasnosti-na-doro--img-traffic-light--klein-v1--seed1784651120.png | @cf/black-forest-labs/flux-2-klein-4b | 1784651120 | 4 (фикс.) |
 | 2026-12-12 | pravila-bezopasnosti-na-doro | probes/pravila-bezopasnosti-na-doro--img-traffic-light--klein-v2--seed1834983977.png | @cf/black-forest-labs/flux-2-klein-4b | 1834983977 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-store.png | flux-2-klein-4b | 2651021854 | 4 (фикс.) |
+| 2026-12-12 | pravila-bezopasnosti-na-doro | img-traffic-light.png | flux-2-klein-4b | 1834983977 | 4 (фикс.) |
+| 2026-12-12 | pravila-bezopasnosti-na-doro | img-red-and-green.png | flux-2-klein-4b | 3645377664 | 4 (фикс.) |

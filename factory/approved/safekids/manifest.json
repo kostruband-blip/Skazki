@@ -1,0 +1,8 @@
+{
+  "step-store": {
+    "model": "flux-2-klein-4b",
+    "seed": 2651021854,
+    "from": "factory/probes/safekids--step-store--klein-v1--seed2651021854.png",
+    "note": "утверждённый эталон стиля (проба v1, «В магазине»)"
+  }
+}
