@@ -79,3 +79,7 @@
 | 2026-12-12 | soundplay | img-rooster.png | @cf/black-forest-labs/flux-2-klein-4b | 624134874 | 4 (фикс.) |
 | 2026-12-12 | soundplay | img-sheep.png | @cf/black-forest-labs/flux-2-klein-4b | 547741465 | 4 (фикс.) |
 | 2026-12-12 | soundplay | img-bear.png | @cf/black-forest-labs/flux-2-klein-4b | 3222186024 | 4 (фикс.) |
+| 2026-12-12 | soundplay | hero-mascot.png | @cf/black-forest-labs/flux-2-klein-4b | 1862483970 | 4 (фикс.) |
+| 2026-12-12 | soundplay | mascot-joy.png | @cf/black-forest-labs/flux-2-klein-4b | 1332911619 | 4 (фикс.) |
+| 2026-12-12 | soundplay | mascot-support.png | @cf/black-forest-labs/flux-2-klein-4b | 1142143052 | 4 (фикс.) |
+| 2026-12-12 | soundplay | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 3452254501 | 4 (фикс.) |
