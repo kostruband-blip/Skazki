@@ -1,0 +1,116 @@
+name: "Метрика: разовая проверка счётчиков (удалить после запуска)"
+
+# Одноразовый: проверяет4 основных сайта и счётчики Метрики.
+# Итог — одна аннотация. После запуска workflow удаляется из репозитория.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Сайты и счётчики (одна аннотация)
+        env:
+          YANDEX_METRIKA_TOKEN: ${{ secrets.YANDEX_METRIKA_TOKEN }}
+        run: |
+          set -uo pipefail
+          S=/tmp/summary.md
+          : > "$S"
+          say() { printf '%s\n' "$*" >> "$S"; }
+          FAIL=0
+
+          check_site() {
+            local FOLDER="$1" LABEL="$2"
+            local URL MID
+            URL=$(jq -r '.site_url' "$FOLDER/site.json")
+            MID=$(jq -r '.metrika_id' "$FOLDER/site.json")
+            say "■ ${LABEL} — ${URL} — счётчик ${MID}"
+
+            # 1. Главная: 200 без редиректа, без x-vercel-error
+            local code redir xerr
+            code=$(curl -sS -o /tmp/p.html -D /tmp/p.hdr -w '%{http_code}' --max-time 30 "$URL" || echo 000)
+            redir=$(grep -ci '^location:' /tmp/p.hdr || true)
+            xerr=$(grep -ci '^x-vercel-error' /tmp/p.hdr || true)
+            if [ "$code" = "200" ] && [ "$redir" = "0" ] && [ "$xerr" = "0" ]; then
+              say "  главная: 200 без редиректа, без x-vercel-error — ОК"
+            else
+              say "  главная: ОШИБКА http=${code} редирект=${redir} x-vercel-error=${xerr}"
+              FAIL=1
+            fi
+
+            # 2. Код Метрики: сырой HTML (SSR) или runtime-загрузчик metrika.js
+            if grep -q 'mc\.yandex\.ru/metrika/tag\.js' /tmp/p.html && grep -qF "ym(${MID},'init'" /tmp/p.html; then
+              say "  код на странице: ДА (в сырой HTML: tag.js + ym(${MID},'init')"
+            elif grep -q 'src="metrika\.js"' /tmp/p.html; then
+              local load_id
+              load_id=$(curl -sS --max-time 30 "$URL/site.json" | jq -r '.metrika_id // ""')
+              if [ "$load_id" = "$MID" ] && curl -sS --max-time 30 "$URL/metrika.js" | grep -q 'mc\.yandex\.ru/metrika/tag\.js'; then
+                say "  код на странице: ДА (runtime-загрузчик metrika.js, id из /site.json = ${MID})"
+              else
+                say "  код на странице: ОШИБКА (metrika.js или /site.json не сходятся с ${MID})"
+                FAIL=1
+              fi
+            else
+              say "  код на странице: ОШИБКА (нет tag.js + ym(${MID},'init')"
+              FAIL=1
+            fi
+
+            # 3. Языковые страницы /ru /uk — только если есть в проекте
+            local langs
+            langs=$(find "$FOLDER" -maxdepth 4 -type d \( -name ru -o -name uk \) -not -path "*node_modules*" | head -4)
+            if [ -n "$langs" ]; then
+              local d sub
+              while IFS= read -r d; do
+                sub=$(basename "$d")
+                code=$(curl -sS -o /dev/null -D /tmp/s.hdr -w '%{http_code}' --max-time 30 "$URL/$sub/" || echo 000)
+                redir=$(grep -ci '^location:' /tmp/s.hdr || true)
+                say "  /${sub}/: http=${code} редиректов=${redir}"
+                [ "$code" = "200" ] && [ "$redir" = "0" ] || FAIL=1
+              done <<<"$langs"
+            else
+              say "  /ru/, /uk/: страниц в проекте нет (язык переключается на странице)"
+            fi
+
+            # 4. API Метрики: code_status и site (токен никуда не выводится)
+            if [ -n "${YANDEX_METRIKA_TOKEN:-}" ]; then
+              local api cs csite norm_url norm_site
+              api=$(curl -sS --max-time 30 -H "Authorization: OAuth ${YANDEX_METRIKA_TOKEN}" \
+                "https://api-metrika.yandex.net/management/v1/counter/${MID}" || echo '{}')
+              cs=$(jq -r '.counter.code_status // "нет-поля"' <<<"$api")
+              csite=$(jq -r '.counter.site // "нет-поля"' <<<"$api")
+              norm_url="${URL#https://}"; norm_url="${norm_url%/}"
+              norm_site="${csite#https://}"; norm_site="${norm_site%/}"
+              if [ "$cs" = "CS_OK" ] && [ "$norm_site" = "$norm_url" ]; then
+                say "  API Метрики: code_status=CS_OK, сайт совпадает с site_url — ОК"
+              else
+                say "  API Метрики: code_status=${cs}, сайт в счётчике='${csite}' (site_url='${URL}') — проверить"
+                [ "$norm_site" = "$norm_url" ] || FAIL=1
+              fi
+            else
+              say "  API Метрики: НЕ ПРОВЕРЕНО — секрет YANDEX_METRIKA_TOKEN не задан или пуст"
+              FAIL=1
+            fi
+          }
+
+          check_site web "Лунные сказки"
+          check_site lullaby "Сонный Шёпот"
+          check_site questkids "Little Quest Hero"
+          check_site wonderpath "Тропа Чудес / WonderPath"
+
+          say "Примечание: /ru у wonderpath — маршрута нет в проекте, языки переключаются на странице; ссылок на /ru в коде нет (подробности в отчёте)."
+
+          if [ "$FAIL" = "0" ]; then
+            say "ИТОГ: всё проверено, ошибок нет"
+          else
+            say "ИТОГ: есть замечания (см. ОШИБКА выше)"
+          fi
+
+          MSG=$(sed ':a;N;$!ba;s/\n/%0A/g' "$S")
+          echo "::notice::${MSG}"
