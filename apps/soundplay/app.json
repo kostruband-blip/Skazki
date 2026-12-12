@@ -38,10 +38,7 @@
       "sound": { "ru": "Ку-ка-ре-ку!", "uk": "Ку-ку-рі-ку!", "en": "Cock-a-doodle-doo!" } },
     { "id": "sheep", "image": "/images/soundplay/img-sheep.svg", "letter": "О",
       "prompt": { "ru": "Как говорит овца?", "uk": "Як каже вівця?", "en": "What does the sheep say?" },
-      "sound": { "ru": "Бе-е!", "uk": "Бе-е!", "en": "Baa!" } },
-    { "id": "bear", "image": "/images/soundplay/img-bear.svg", "letter": "М",
-      "prompt": { "ru": "Как говорит медведь?", "uk": "Як каже ведмідь?", "en": "What does the bear say?" },
-      "sound": { "ru": "Гру-ру!", "uk": "Грр-рр!", "en": "Grrr!" } }
+      "sound": { "ru": "Бе-е!", "uk": "Бе-е!", "en": "Baa!" } }
   ],
   "pro": {
     "image": "/images/soundplay/pro-card.svg",
