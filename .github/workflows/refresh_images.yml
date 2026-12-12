@@ -222,6 +222,12 @@ jobs:
               exit 1
             fi
 
+            # Слаг может быть уже полностью готов (возобновление) — коммитить нечего
+            if [ -z "$(git status --porcelain -- "apps/$SLUG")" ]; then
+              echo "::notice::${SLUG}: обновлений нет (уже готово) — пропускаем коммит"
+              continue
+            fi
+
             git add "apps/$SLUG"
             git commit -m "Фабрика: переделка иллюстраций ${SLUG} (правдоподобный детский стиль)"
             if [ -n "$FAC" ]; then
