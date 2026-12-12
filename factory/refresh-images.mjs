@@ -17,51 +17,32 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const IMG_EXT = /\.(svg|png|jpe?g)$/i;
 
 // Утверждённый промт стиля — единственный источник (assets/illustration_style_prompt.txt)
-function loadStylePrompt() {
-  const fallback = {
-    style: "classic children's storybook illustration, hand-painted watercolor and gouache, visible brush strokes and paper texture, soft warm pastel palette, gentle diffused lighting, cozy detailed background, charming character design in the tradition of classic picture books, painterly, soft edges",
-    negative: 'flat vector, flat cartoon, geometric shapes, solid color fills, uniform thick outlines, clipart, flat digital shading, 3D render, anime'
-  };
-  try {
-    const txt = readFileSync(join(root, 'assets', 'illustration_style_prompt.txt'), 'utf8');
-    const style = (txt.match(/STYLE:\s*\n?"([^"]+)"/) || [])[1];
-    const negative = (txt.match(/NEGATIVE:\s*\n?"([^"]+)"/) || [])[1];
-    if (style && negative) return { style, negative };
-  } catch { /* файла нет — fallback */ }
-  return fallback;
-}
+// (старый русскоязычный конструктор промта удалён — см. buildPrompt/EN_SCENES)
 
-const ANIMAL_RULE = 'Животные — правдоподобные и узнаваемые: характерные черты вида и реалистичные пропорции зверя (звериная мордочка, лапы и хвост); у зверей НЕТ человеческих ступней, кистей и лица — зверь целиком зверь. На лапках — обычные пять аккуратных пальцев, без лишних и сросшихся. Ребёнок должен сразу назвать, кто это.';
-const ROAD_RULE = 'Светофор на картинке — только пешеходный (тёмный корпус на столбе, два огонька — красный человечек сверху и зелёный снизу), стоит на улице у пешеходного перехода — НЕ в помещении. Автомобильный трёхцветный светофор НЕ рисуй.';
-const NO_ROAD_RULE = 'Светофоры, дорожные знаки и разметку НЕ рисуй — сцена не про дорогу.';
-const TEXT_RULE = 'На картинке НИКАКИХ надписей, букв, цифр, логотипов и водяных знаков. Никаких письмен и каракулей, похожих на буквы, — даже стилизованных и выдуманных. Никаких облачков с речью и диалоговых пузырей. Вывески и этикетки — пустые или с простыми узорами-цветами, без единого штриха, похожего на письмо. Медали, печати, свитки и упаковка — гладкие, без гравировки и письмен.';
+// ── Промт по правилам FLUX (правка владельца, 2026-12-12): ТОЛЬКО английский,
+// ТОЛЬКО позитивное описание (FLUX рисует то, что упомянуто, — даже после «не»),
+// одно действие на картинку. Формула: стиль → герой+действие → окружение → цвета/качество.
+const STYLE_BLOCK = "Classic children's storybook illustration, hand-painted watercolor and gouache, visible brush strokes and textured paper.";
+const FOOTER_BLOCK = 'Rich vibrant colors, expressive facial features, clean composition, no text.';
 
-// Стиль описывается ПЕРВЫМ: промт обрезается до 2048 символов с хвоста, стиль не теряется.
-// Правило про светофор — ТОЛЬКО для дорожных сцен (иначе светофоры «протекают» в магазин и т.п.).
-function rasterPrompt(scene, palette, stylePack) {
-  const { style: styleText, negative } = stylePack;
-  const pal = palette && /^#[0-9A-Fa-f]{6}$/.test(palette.primary || '')
-    ? `\nПалитра приложения: primary ${palette.primary}, фон ${palette.bg || ''}, текст ${palette.text || ''} — используй как основу.`
-    : '';
-  const road = /дорог|переход|светофор|улиц|тротуар|зебр|traffic|road|cross/i.test(scene) ? ROAD_RULE : NO_ROAD_RULE;
-  // Правило про животных — ТОЛЬКО когда сцена о них (иначе само правило зовёт зверей в кадр)
-  const animal = /звер|медвеж|лис|белк|кот|собак|волк|кролик|панд|пони|тигр|лев|слон|жираф|ёж|утк|животн|маскот|squirrel|bear|fox|bunny|cat|dog/i.test(scene)
-    ? `${ANIMAL_RULE} Никаких других животных в кадре, кроме указанных в сцене.`
-    : 'Никаких животных в кадре — ни домашних, ни диких, ни игрушечных, ни на заднем плане.';
-  return `Нарисуй одну детскую иллюстрацию СТРОГО в этом стиле (дословно, без отклонений): "${styleText}"
-Сцена: ${scene}.
-${animal}
-${road}${pal}
-${TEXT_RULE}
-Избегай полностью: ${negative}, гладкая пластиковая заливка, игрушечный 3D-пластик.
-Композиция: только герои, нужные по сцене, — без толп, без случайных зрителей и без лишних животных (если сцена явно о них не говорит). Не смешивай черты людей и животных: никаких людей с звериными ушами, мордами или хвостами и никаких зверей в человеческой одежде. Предметы — в правдоподобном положении и месте: розетки и выключатели — на стене, не в руках. Персонаж и все важные предметы целиком внутри кадра, с запасом 10–15% от каждого края; ничего не обрезано, ничего важного не размещай у самых краёв. Цвета — ЯРКИЕ и насыщенные, как в лучших детских книжках с акварелью: сочная зелень, синие и голубые акценты, алые и жёлтые ягоды и цветы, цветные детали одежды и интерьера. Несмотря на мягкий стиль, держи цвет насыщенным: ни в коем случае не блёклые, не выцветшие и не одноцветно-бежевые. Фон живописный и уютный.`;
-}
+// Английские описания ОДНОГО действия для шагов (сцены строятся из текста шага,
+// но переводятся в одно конкретное действие; никаких отрицаний и вторых сюжетов).
+const EN_SCENES = {
+  'step-road': 'A cheerful 6-year-old child walking across a wide white zebra crosswalk on a city street, glancing at a pedestrian traffic light on a pole with a glowing green light at the bottom and a red light at the top, trees and colorful houses along the street, bright sunny day.',
+  'step-stranger': 'A confident 6-year-old child standing on a sunny sidewalk, holding one hand up in a calm stop gesture toward an unfamiliar adult beside a car, turning toward home, green trees and a wooden fence behind, calm and brave.',
+  'step-home': 'A cheerful 6-year-old child standing in the center of a cozy, brightly lit home living room, stepping back at a safe distance from a wall electrical outlet mounted on the wall, holding one hand up in a friendly stop gesture and smiling knowingly. Warm wooden floor, colorful rug, potted green houseplant, soft sunlight from a window.',
+  'step-store': "A happy 6-year-old child holding the mother's hand and walking together along a bright grocery store aisle, shelves with colorful fruit and boxes around, the child looking up at the mother and smiling, warm shop lighting.",
+  'step-water': 'A 6-year-old child in a bright swimsuit and a yellow life vest standing safely at the sandy edge of a blue lake, a smiling parent standing right beside the child, green trees and warm summer sunlight.',
+  'step-emergency': 'A calm, brave 6-year-old child standing in a bright green park and talking on a smartphone held to the ear, calling for help, a friendly adult rescue worker in a red helmet arriving beside the child, sunny day.',
+  'img-traffic-light': 'A 6-year-old child standing on a city sidewalk and looking up at a tall pedestrian traffic light on a pole, fully visible in the frame, a glowing red light at the top and a green light at the bottom, a white zebra crosswalk nearby, trees and houses behind, bright day.',
+  'img-red-and-green': 'A 6-year-old child stepping onto a white zebra crosswalk with confidence, one hand pointing at a pedestrian traffic light with a glowing green light at the bottom and a red light at the top, city street with trees, bright sunny day.'
+};
 
-// Строка про образцы стиля — в самое начало промта (при обрезке не теряется)
-function refLine(refs) {
-  return refs.length
-    ? 'Стиль строго как на приложенных образцах стиля: сохрани мазки кисти, палитру и фактуру бумаги. Образец — ТОЛЬКО манера живописи: персонажей, предметы и интерьер из образца НЕ переносить в сцену.\n'
-    : '';
+// Сборка промта: стиль в начале → сцена (одно действие) → финал про цвета/качество.
+// Запросов на одну картинку всегда ровно один — иначе сюжеты смешиваются (зебра в магазине).
+function buildPrompt(scene, refs) {
+  const ref = refs && refs.length ? 'Match the painting style of the attached reference images. ' : '';
+  return `${ref}${STYLE_BLOCK} ${scene} ${FOOTER_BLOCK}`;
 }
 
 // Образцы стиля для klein: до 4 картинок через запятую, каждая ужимается до <512×512.
@@ -100,14 +81,17 @@ function bumpV(p) {
 
 // Сцена берётся из ТЕКСТА ШАГА (заголовок + описание), который видит ребёнок, —
 // чтобы картинка точно соответствовала описанию (правка владельца).
-function sceneFor(app, x) {
+function sceneFor(app, x, id) {
+  // Готовое английское описание одного действия — приоритет (правило FLUX: 1 сюжет на картинку)
+  const en = EN_SCENES[id] || EN_SCENES[x.id];
+  if (en) return en;
   if (typeof x.scene === 'string' && x.scene.trim()) return x.scene.trim();
   const title = x.title?.ru || x.title?.uk || x.title?.en || '';
   const text = x.text?.ru || x.text?.uk || x.text?.en || '';
   if (app.engine === 'missions') {
     // Прямую речь из описания («...») убираем: иначе модель рисует облачко с текстом
     const cleanText = String(text).replace(/«[^»]*»/g, '').replace(/\b\d{2,}\b/g, '').replace(/\s*:\s*\./g, '.').replace(/\s{2,}/g, ' ').trim();
-    return `Иллюстрация к правилу «${title}»: ${cleanText} Покажи именно эту ситуацию в действии — с эмоциями и жестами по описанию, а не просто портрет. Главный герой — ребёнок 5–7 лет в центре кадра. Никаких зверей и животных на картинке — только ребёнок и, если сцена требует, один взрослый.`;
+    return `Иллюстрация к правилу «${title}»: ${cleanText} Покажи именно эту ситуацию в действии — с эмоциями и жестами по описанию, а не просто портрет. Главный герой — ребёнок 5–7 лет в центре кадра. Если правило что-то запрещает — покажи жест «стоп/нельзя» и безопасное расстояние, а не запретный предмет в руках. Даже если в описании упомянуты номера телефонов — рисуй звонок или просьбу о помощи, а не цифры, табло и вывески. Никаких зверей и животных на картинке — только ребёнок и, если сцена требует, один взрослый.`;
   }
   if (app.engine === 'quiz') return `Узнаваемая иллюстрация: ${x.options?.ru?.[x.correct] ?? x.id} — ${x.q?.ru ?? ''}`.trim();
   if (app.engine === 'reader') return `Узнаваемая иллюстрация к слову «${x.word?.ru ?? x.id}»: ${x.text?.ru ?? text}`.trim();
@@ -118,13 +102,13 @@ function sceneFor(app, x) {
 function imageJobs(app, mascot) {
   const im = app.images || {};
   const base = [
-    [im.mascot, `главный маскот приложения — ${mascot}, дружелюбный, стоит и машет лапой`],
-    [im.joy, `${mascot} радуется и подпрыгивает от радости`],
-    [im.support, `${mascot} ободряюще кивает и улыбается`],
-    [im.celebrate, `${mascot} празднует среди конфетти`],
-    [im.pro, 'праздничная карточка полного доступа: подарок со звездой и лентой'],
-    [app.diploma && app.diploma.image, 'грамота: раскрытый свиток с медалью и лентами'],
-    [im.sticker, 'наградный стикер: медаль с золотой звездой']
+    [im.mascot, `The main mascot of this children's app (${mascot}), standing full body and waving one paw in a friendly hello, cheerful smiling face, green forest lawn with colorful flowers`],
+    [im.joy, `The mascot of this children's app (${mascot}) jumping joyfully with both paws up in the air, big happy smile, green meadow with colorful flowers and a bright sky`],
+    [im.support, `The mascot of this children's app (${mascot}) sitting and giving a warm thumbs-up with one paw, kind reassuring smile, cozy green meadow with flowers`],
+    [im.celebrate, `The mascot of this children's app (${mascot}) celebrating with both paws raised among colorful falling confetti, huge joyful smile, festive bright background`],
+    [im.pro, `A cheerful 6-year-old child and the mascot of this app (${mascot}) standing side by side and waving together, a big gift box with a bright ribbon and a golden star on top beside them, green lawn with flowers`],
+    [app.diploma && app.diploma.image, 'A proud and joyful 6-year-old child with a wide happy smile, holding up high an open rolled diploma scroll tied with colorful ribbons and a smooth shiny gold medal with a plain blank face, cozy bright room with soft warm light'],
+    [im.sticker, 'A gold award medal with a bright five-pointed star in the center and a colorful ribbon, glossy and smooth, against a plain bright background']
   ];
   const jobs = [];
   const seen = new Set();
@@ -142,7 +126,7 @@ function imageJobs(app, mascot) {
     const id = x.image ? fileOf(x.image) : `img-${x.id}`;
     if (seen.has(id)) continue;
     seen.add(id);
-    jobs.push({ id, scene: sceneFor(app, x) });
+    jobs.push({ id, scene: sceneFor(app, x, id) });
   }
   return jobs;
 }
@@ -188,10 +172,9 @@ export async function runProbes(opts, deps = {}) {
   const genImage = deps.generateImageImpl || generateImage;
   const rootDir = deps.root || root;
   const app = JSON.parse(readFileSync(join(rootDir, 'apps', slug, 'app.json'), 'utf8'));
-  const jobs = imageJobs(app, 'дружелюбный зверь-маскот');
+  const jobs = imageJobs(app, 'a friendly animal mascot character');
   // --probe-scene принимает несколько id через запятую: по count картинок на каждую сцену
   const sceneIds = String(sceneId).split(',').map((s) => s.trim()).filter(Boolean);
-  const style = loadStylePrompt();
   const refs = await loadStyleRefs(styleRef, rootDir, log);
   const outDir = join(rootDir, 'factory', 'probes');
   mkdirSync(outDir, { recursive: true });
@@ -199,7 +182,7 @@ export async function runProbes(opts, deps = {}) {
   for (const sid of sceneIds) {
     const job = jobs.find((j) => j.id === sid);
     if (!job) throw new Error(`нет сцены «${sid}» в ${slug} (доступно: ${jobs.map((j) => j.id).join(', ')})`);
-    const prompt = refLine(refs) + rasterPrompt(job.scene, app.palette || {}, style);
+    const prompt = buildPrompt(job.scene, refs);
     for (let i = 1; i <= count; i++) {
       const seed = seedFor(slug, job.id, 'probe', i);
       const raw = await genImage(prompt, { env: deps.env, log, seed, model, refs });
@@ -217,7 +200,7 @@ export async function runProbes(opts, deps = {}) {
 }
 
 export async function refreshImages(opts, deps = {}) {
-  const { slug, mascot = 'дружелюбный зверь-маскот', only = null, skip = [], force = false, model = 'schnell', styleRef = null } = opts;
+  const { slug, mascot = 'a friendly animal mascot character', only = null, skip = [], force = false, model = 'schnell', styleRef = null } = opts;
   const log = deps.log || ((m) => console.log(m));
   const genImage = deps.generateImageImpl || generateImage;
   const rootDir = deps.root || root;
@@ -227,7 +210,6 @@ export async function refreshImages(opts, deps = {}) {
   mkdirSync(out, { recursive: true });
   const filter = only ? new Set(only) : null;
   const skipSet = new Set(skip); // утверждённые картинки (залиты копией пробы) — не переделывать
-  const style = loadStylePrompt();
   const refs = await loadStyleRefs(styleRef, rootDir, log);
   // Возобновление: id, на которые app.json уже ссылается как на .png с существующим файлом
   const doneIds = new Set();
@@ -260,10 +242,10 @@ export async function refreshImages(opts, deps = {}) {
     for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
       // Seed детерминирован от «слаг + номер картинки» (+ номер попытки при перегенерации)
       const seed = seedFor(slug, num, attempt);
-      let prompt = refLine(refs) + rasterPrompt(job.scene, app.palette || {}, style);
+      let prompt = buildPrompt(job.scene, refs);
       if (attempt > 1) {
         if (/сеть|недоступны|timeout|quota|429/i.test(lastErr)) await new Promise((r) => setTimeout(r, 8000));
-        prompt += `\n\nПредыдущая картинка не прошла проверку (${lastErr}). Сделай иначе, сохранив тот же стиль и сцену.`;
+        prompt += ' The previous picture had technical issues; paint the same scene again in the same style.';
       }
       try {
         const raw = await genImage(prompt, { env: deps.env, log, seed, model, refs });
