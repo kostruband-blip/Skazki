@@ -28,6 +28,14 @@ const FOOTER_BLOCK = 'Rich vibrant colors, expressive facial features, clean com
 // Английские описания ОДНОГО действия для шагов (сцены строятся из текста шага,
 // но переводятся в одно конкретное действие; никаких отрицаний и вторых сюжетов).
 const EN_SCENES = {
+  // chtenie «Читаю по слогам: первые слова»: маскот — лисёнок
+  'img-bunny': 'A cute white bunny with long soft ears and a small pink nose, sitting upright on green grass in a sunny meadow with colorful flowers, fluffy tail visible, bright cheerful day.',
+  'img-panda': 'A cute giant panda cub sitting and munching a green bamboo stalk with both paws, black and white fluffy fur, bamboo grove with soft green leaves, bright cheerful day.',
+  'img-pony': 'A cute small brown pony with a soft cream mane standing on a green meadow with colorful flowers, full body with all four legs visible, a few soft clouds in the bright sky.',
+  'img-rainbow': 'A big bright rainbow with clear red orange yellow green blue and violet bands arching across a fresh blue sky after rain, green meadow with colorful flowers below, small white clouds.',
+  'img-robot': 'A cute friendly toy robot with a round head, big round eyes and a smiling metal face, standing full body on a green meadow with colorful flowers, arms relaxed at its sides, bright cheerful day.',
+  'img-water': 'A clear blue mountain stream with water flowing gently over smooth stones between green grassy banks and colorful wildflowers, sunlight sparkling on the water, bright cheerful day.',
+  'img-winter': 'A cozy winter scene with a small wooden house with a snow-covered roof, soft white snow on pine trees and on the ground, gentle snowflakes falling from a pale blue winter sky.',
   // stepread «Читаю по слогам»: маскот — сова, крылья по бокам без рук
   'stepread:hero-mascot': 'A cute little owl with big round curious eyes, soft cream and brown feathers and a small orange beak, standing full body on a thick green tree branch and lifting one soft feathered wing high in a cheerful greeting, its wing tip a smooth fan of rounded feathers, sunny garden with colorful flowers and green leaves.',
   'stepread:mascot-joy': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, jumping joyfully from a green tree branch with both soft feathered wings raised up in the air, a happy open smile, colorful leaves and a bright blue sky.',
