@@ -1,16 +1,41 @@
 name: Refresh illustrations
 
-# Переделка иллюстраций существующих приложений в правдоподобном детском стиле.
-# Запуск вручную: gh workflow run refresh_images.yml -f slugs="slug1,slug2" [-f mascots="slug=вид зверя"]
+# Переделка иллюстраций существующих приложений в утверждённом живописном стиле
+# (Cloudflare Workers AI — FLUX.1-schnell; тело запроса {prompt, steps: 8, seed}).
+# Расписание СОЗДАНо НЕ здесь: только через cron-job.org (см. docs/cron-job.md).
+# Запуск вручную:
+#   gh workflow run refresh_images.yml -f slugs="slug1,slug2" [-f only="id1,id2"] [-f mascots="slug=вид зверя"]
+#   пробы:  gh workflow run refresh_images.yml -f probes=true -f probe_scene=step-store
 on:
   workflow_dispatch:
     inputs:
       slugs:
-        description: 'Слаги приложений через запятую (обязательно)'
-        required: true
+        description: 'Слаги через запятую. Пусто + scheduled=true — автовыбор, до 3 приложений'
+        required: false
         type: string
+        default: ''
       mascots:
         description: 'Вид маскота: slug=вид зверя, через запятую (необязательно)'
+        required: false
+        type: string
+        default: ''
+      only:
+        description: 'Переделать только эти id картинок через запятую (необязательно)'
+        required: false
+        type: string
+        default: ''
+      scheduled:
+        description: 'true — запуск по расписанию от cron-job.org (автовыбор при пустых slugs)'
+        required: false
+        type: boolean
+        default: false
+      probes:
+        description: 'true — 3 пробные картинки (steps 8) одной сцены в factory/probes, без переделки приложений'
+        required: false
+        type: boolean
+        default: false
+      probe_scene:
+        description: 'id сцены для пробы (например step-store); пусто — step-store'
         required: false
         type: string
         default: ''
@@ -26,7 +51,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,56 +61,128 @@ jobs:
         with:
           node-version: 20
 
-      - name: Проверка секрета Gemini
+      - name: Проверка секретов Cloudflare
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          if [ -z "${GEMINI_API_KEY:-}" ]; then
-            echo "::error::нет GEMINI_API_KEY — генерация иллюстраций невозможна"
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ] || [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::error::нет CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN — генерация через FLUX невозможна (добавьте оба в Settings → Secrets → Actions)"
             exit 1
           fi
-
-      - name: Стеки моделей Gemini
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
-          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
-        run: |
-          set -Eeuo pipefail
-          trap 'echo "::error::строка $LINENO: $BASH_COMMAND → код $?""' ERR
-          if ! node factory/stacks.mjs > /tmp/stacks.json 2> /tmp/stacks.err; then
-            grep -v '^[[:space:]]*$' /tmp/stacks.err | tail -n 12 | sed 's/^/::error::/'
-            exit 1
-          fi
-          jq -r '"::notice::стек текста (\(.text | length)) моделей"' /tmp/stacks.json
 
       - name: Playwright (скриншоты после переделки)
+        if: ${{ inputs.probes != true }}
         run: |
           set -euo pipefail
           npm init -y > /dev/null 2>&1 || true
           npm i playwright --no-audit --no-fund > /tmp/pw.log 2>&1 || { tail -n 8 /tmp/pw.log | sed 's/^/::error::/'; exit 1; }
           npx playwright install --with-deps chromium > /tmp/pwinst.log 2>&1 || { tail -n 10 /tmp/pwinst.log | sed 's/^/::error::/'; exit 1; }
 
+      - name: Пробы FLUX (3 картинки одной сцены)
+        if: ${{ inputs.probes == true }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SLUGS: ${{ inputs.slugs }}
+          PROBE_SCENE: ${{ inputs.probe_scene }}
+        run: |
+          set -Eeuo pipefail
+          trap 'echo "::error::шаг пробы (строка $LINENO): $BASH_COMMAND"' ERR
+          git config user.name "factory-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git worktree add "$RUNNER_TEMP/tooling" HEAD
+          (cd "$RUNNER_TEMP/tooling" && npm i sharp --no-audit --no-fund > /tmp/sharp.log 2>&1) \
+            || { tail -n 8 /tmp/sharp.log | sed 's/^/::error::/'; exit 1; }
+          SLUG=$(echo "${SLUGS:-safekids}" | cut -d',' -f1 | tr -d ' ')
+          SCENE="${PROBE_SCENE:-step-store}"
+          if ! OUT=$(node "$RUNNER_TEMP/tooling/factory/refresh-images.mjs" --slug "$SLUG" \
+              --probe-scene "$SCENE" --probes 3 --skip-qa --root "$GITHUB_WORKSPACE" 2>&1); then
+            printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 15 | sed 's/^/::error::/'
+            exit 1
+          fi
+          printf '%s\n' "$OUT" | tail -n 12
+          printf '%s\n' "$OUT" | grep -o 'seed=[0-9]*' | sort -u | sed 's/^/::notice::проба FLUX /'
+          git add factory/probes factory/illustrations-journal.md 2>/dev/null || true
+          git commit -m "Пробы FLUX: ${SLUG} / ${SCENE} (steps 8, 3 варианта)" || echo "::notice::нечего коммитить"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+          echo "::notice::пробы готовы: factory/probes на ветке ${GITHUB_REF_NAME}"
+
       - name: Переделка иллюстраций (по слагам)
+        if: ${{ inputs.probes != true }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
-          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           SLUGS: ${{ inputs.slugs }}
           MASCOTS: ${{ inputs.mascots }}
+          ONLY: ${{ inputs.only }}
+          SCHEDULED: ${{ inputs.scheduled }}
         run: |
           set -Eeuo pipefail
           trap 'echo "::error::шаг переделки (строка $LINENO): $BASH_COMMAND"' ERR
           git config user.name "factory-bot"
           git config user.email "actions@users.noreply.github.com"
-          DATE=$(date +%Y%m%d)
-          BATCH="refresh/illustrations-$DATE"
-          BATCH_MADE=0
+          # Инструменты фиксируются с текущего запуска (HEAD): ветки старых PR не содержат refresh-images.mjs
+          git worktree add "$RUNNER_TEMP/tooling" HEAD
+          # sharp — перекодировка JPEG→PNG и сжатие (импорт из модулей worktree → ставим в worktree)
+          (cd "$RUNNER_TEMP/tooling" && npm i sharp --no-audit --no-fund > /tmp/sharp.log 2>&1) \
+            || { tail -n 8 /tmp/sharp.log | sed 's/^/::error::/'; exit 1; }
+
+          if [ -z "$SLUGS" ]; then
+            if [ "$SCHEDULED" != "true" ]; then
+              echo "::error::укажите slugs или запустите с scheduled=true (автовыбор)"
+              exit 1
+            fi
+            # Автовыбор: до 3 приложений с наибольшим числом недостающих картинок
+            SLUGS=$(node -e '
+              const fs=require("fs"),path=require("path");
+              const rows=[];
+              for(const slug of fs.readdirSync("apps")){
+                const p=path.join("apps",slug,"app.json");
+                if(!fs.existsSync(p))continue;
+                let app;try{app=JSON.parse(fs.readFileSync(p,"utf8"));}catch{continue;}
+                const key={missions:"steps",reader:"items",trainer:"cards",quiz:"questions"}[app.engine];
+                const ids=new Set();
+                const scan=n=>{if(typeof n==="string"){const c=n.split("?")[0];if(/\.(svg|png|jpe?g)$/i.test(c))ids.add(c.split("/").pop().replace(/\.(svg|png|jpe?g)$/i,""));}else if(Array.isArray(n))n.forEach(scan);else if(n&&typeof n==="object")Object.values(n).forEach(scan);};
+                scan(app.images);scan(app.pro);scan(app.diploma);scan(app[key]||[]);
+                let miss=0;
+                for(const id of ids) if(!fs.existsSync(path.join("apps",slug,"public","images",slug,id+".png"))) miss++;
+                if(miss>0) rows.push([slug,miss]);
+              }
+              rows.sort((a,b)=>b[1]-a[1]);
+              process.stdout.write(rows.slice(0,3).map(r=>r[0]).join(","));
+            ')
+            if [ -z "$SLUGS" ]; then
+              echo "::notice::все сказки уже сгенерированы — автовыбор пуст"
+              exit 0
+            fi
+            echo "::notice::автовыбор (до 3 сказок): $SLUGS"
+          fi
+
+          # Лимит за один запуск: до 3 приложений (~54 картинки ≈ 5 200 из 10 000 нейронов в сутки)
           IFS=',' read -ra RAW_SLUGS <<< "$SLUGS"
+          SLUGS_ARR=()
           for RAW in "${RAW_SLUGS[@]}"; do
             SLUG=$(echo "$RAW" | tr -d ' ')
-            [ -z "$SLUG" ] && continue
+            [ -n "$SLUG" ] && SLUGS_ARR+=("$SLUG")
+          done
+          if [ "${#SLUGS_ARR[@]}" -gt 3 ]; then
+            echo "::notice::за один запуск — до 3 приложений; пропущены: ${SLUGS_ARR[*]:3}"
+            SLUGS_ARR=("${SLUGS_ARR[@]:0:3}")
+          fi
+
+          DATE=$(date +%Y%m%d)
+          BATCH="refresh/illustrations-$DATE"
+          # Открытый refresh-PR уже есть — продолжаем ЕГО ветку, а не плодим новые PR
+          EXISTING_REFRESH=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("refresh/illustrations-")) | .headRefName] | first // empty')
+          if [ -n "$EXISTING_REFRESH" ]; then
+            BATCH="$EXISTING_REFRESH"
+            echo "::notice::продолжаем ветку существующего refresh-PR: $BATCH"
+          fi
+          BATCH_MADE=0
+          for SLUG in "${SLUGS_ARR[@]}"; do
             MASCOT=$(echo "$MASCOTS" | tr ',' '\n' | while IFS= read -r PAIR; do
               case "$PAIR" in "$SLUG="*) echo "${PAIR#*=}";; esac; done | head -1)
 
@@ -96,7 +193,12 @@ jobs:
             elif [ "$BATCH_MADE" = 1 ]; then
               git checkout "$BATCH"
             else
-              git checkout -b "$BATCH" origin/main
+              # Ветка может уже существовать (повторный запуск) — продолжаем её
+              if git ls-remote --exit-code origin "refs/heads/$BATCH" > /dev/null 2>&1; then
+                git checkout -B "$BATCH" "origin/$BATCH"
+              else
+                git checkout -b "$BATCH" origin/main
+              fi
               BATCH_MADE=1
             fi
             if [ ! -d "apps/$SLUG" ]; then
@@ -109,57 +211,83 @@ jobs:
 
             ARGS=(--slug "$SLUG")
             [ -n "$MASCOT" ] && ARGS+=(--mascot "$MASCOT")
-            if ! OUT=$(node factory/refresh-images.mjs "${ARGS[@]}" 2>&1); then
+            [ -n "$ONLY" ] && ARGS+=(--only "$ONLY")
+            if ! OUT=$(node "$RUNNER_TEMP/tooling/factory/refresh-images.mjs" "${ARGS[@]}" --root "$GITHUB_WORKSPACE" 2>&1); then
               printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 15 | sed 's/^/::error::/'
               exit 1
             fi
             printf '%s\n' "$OUT" | tail -n 6
+            printf '%s\n' "$OUT" | grep -o 'seed=[0-9]*' | sort -u | head -n 5 | sed 's/^/::notice::seed /'
+            # Дневной лимит Workers AI: фиксируем и выходим после сохранения частичного результата
+            QUOTA_STOP=0
+            if grep -q "QUOTA_EXHAUSTED" <<<"$OUT"; then QUOTA_STOP=1; fi
+            if [ "$QUOTA_STOP" = 1 ] && [ -z "$(git status --porcelain -- "apps/$SLUG")" ]; then
+              echo "::notice::квота Workers AI исчерпана — новых картинок нет, останавливаемся"
+              break
+            fi
 
             if ! OUT=$(node factory/screenshots.mjs --app "apps/$SLUG" 2>&1); then
               printf '%s\n' "$OUT" | tail -n 10 | sed 's/^/::error::/'
               exit 1
             fi
 
-            git add "apps/$SLUG"
-            git commit -m "Фабрика: переделка иллюстраций ${SLUG} (правдоподобный детский стиль)"
-            if [ -n "$FAC" ]; then
-              git push origin "HEAD:refs/heads/$FAC"
-              echo "::notice::${SLUG} → обновлена ветка PR $FAC"
+            # Слаг может быть уже полностью готов (возобновление) — коммитить нечего
+            if [ -z "$(git status --porcelain -- "apps/$SLUG")" ] && [ -z "$(git status --porcelain -- factory/illustrations-journal.md)" ]; then
+              echo "::notice::${SLUG}: обновлений нет (уже готово) — пропускаем коммит"
             else
-              echo "::notice::${SLUG} → ветка $BATCH"
+              git add "apps/$SLUG" factory/illustrations-journal.md
+              git commit -m "Фабрика: переделка иллюстраций ${SLUG} (правдоподобный детский стиль)"
+              if [ -n "$FAC" ]; then
+                git push origin "HEAD:refs/heads/$FAC"
+                echo "::notice::${SLUG} → обновлена ветка PR $FAC"
+              else
+                git push -u origin "$BATCH"
+                echo "::notice::${SLUG} → ветка $BATCH (запушена сразу)"
+              fi
+            fi
+            if [ "$QUOTA_STOP" = 1 ]; then
+              echo "::notice::квота Workers AI исчерпана — частичный результат сохранён, продолжим после 00:00 UTC"
+              break
             fi
           done
 
           if [ "$BATCH_MADE" = 1 ]; then
             git push -u origin "$BATCH"
-            BODY=$(cat <<EOF
-          Иллюстрации переделаны фабрикой в правдоподобном детском стиле (правка владельца): животные узнаваемые, светофоры корректные (пешеходный — два огонька с человечком).
+            EXISTING=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --head "$BATCH" \
+              --json number --jq 'if length > 0 then .[0].number else empty end')
+            if [ -n "$EXISTING" ]; then
+              echo "::notice::PR #$EXISTING для $BATCH уже существует — изменения запушены в него"
+            else
+              BODY=$(cat <<EOF
+          Иллюстрации переделаны фабрикой в утверждённом живописном стиле (Cloudflare FLUX, steps 8).
 
           - **Слаги:** \`${SLUGS}\`
           - **QA-гейт:** PASS (внутри каждого запуска refresh-images)
           - **Скриншоты:** обновлены в \`apps/<slug>/public/images/<slug>/screenshots/\`
+          - **Журнал (модель и seed):** \`factory/illustrations-journal.md\`
 
           **Чек-лист владельца:**
           1. Посмотреть новые иллюстрации в диффе.
           2. Слить PR.
           3. После слияния: свежая проверка квоты → ручной запуск **Publish approved app** (раздел 6).
           EOF
-          )
-            for i in 1 2 3; do
-              if OUT=$(gh pr create --base main --head "$BATCH" \
-                  --title "Фабрика: переделка иллюстраций (${SLUGS})" \
-                  --body "$BODY" 2>&1); then
-                printf '%s\n' "$OUT" | tail -n 2
-                break
-              fi
-              if [ "$i" -eq 3 ]; then printf '%s\n' "$OUT" | sed 's/^/::error::/'; exit 1; fi
-              echo "gh pr create: попытка $i не удалась, повтор через 8 с…" >&2
-              sleep 8
-            done
+              )
+              for i in 1 2 3; do
+                if OUT=$(gh pr create --base main --head "$BATCH" \
+                    --title "Фабрика: переделка иллюстраций (${SLUGS})" \
+                    --body "$BODY" 2>&1); then
+                  printf '%s\n' "$OUT" | tail -n 2
+                  break
+                fi
+                if [ "$i" -eq 3 ]; then printf '%s\n' "$OUT" | sed 's/^/::error::/'; exit 1; fi
+                echo "gh pr create: попытка $i не удалась, повтор через 8 с…" >&2
+                sleep 8
+              done
+            fi
           fi
 
       - name: Telegram-уведомление
-        if: success()
+        if: ${{ inputs.probes != true && success() }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
