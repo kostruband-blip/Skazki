@@ -50,4 +50,6 @@ jobs:
           git add apps/safekids/public/images/safekids/mascot-celebrate.png apps/safekids/app.json factory/illustrations-journal.md
           if git diff --staged --quiet; then echo "::error::ничего не изменилось"; exit 1; fi
           git commit -m "FLUX: переделка mascot-celebrate (safekids) — белка с ногами и ступнями"
+          git fetch origin arena/5346ed6a-skazki
+          git rebase origin/arena/5346ed6a-skazki
           git push origin "HEAD:refs/heads/arena/5346ed6a-skazki"
