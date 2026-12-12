@@ -29,7 +29,7 @@ const FOOTER_BLOCK = 'Rich vibrant colors, expressive facial features, clean com
 // но переводятся в одно конкретное действие; никаких отрицаний и вторых сюжетов).
 const EN_SCENES = {
   // safekids: маскот — белка; переделка mascot-celebrate (белка без ног -> ноги и ступни видны целиком)
-    'safekids:mascot-celebrate': 'A cute red squirrel mascot with ONE single big fluffy bushy tail with a white tip, standing upright in full body view with BOTH short legs and two small feet clearly visible on the ground, both front paws raised up celebrating among colorful falling confetti, huge joyful open smile, festive bright background with soft bokeh lights.',
+    'safekids:mascot-celebrate': 'Full body of a cute red squirrel mascot with natural fluffy orange-red fur and ONE single big bushy tail, standing upright on green grass in a sunny park, both short hind legs and two little feet clearly visible below the belly on the grass, both front paws raised up in joyful celebration, colorful confetti falling around, huge happy open smile.',
   // chtenie «Читаю по слогам: первые слова»: маскот — лисёнок
     'chtenie-po-sloham-pervye-slo:mascot-celebrate': 'A cute little red fox with ONE big fluffy tail with a white tip, standing upright and celebrating with both front paws raised among colorful falling stars and confetti, a huge joyful open smile, festive bright background.',
   'img-bunny': 'A cute white bunny with long soft ears and a small pink nose, sitting upright on green grass in a sunny meadow with colorful flowers, fluffy tail visible, bright cheerful day.',

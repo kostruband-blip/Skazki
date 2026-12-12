@@ -27,17 +27,17 @@ jobs:
             exit 1
           fi
           run_flux() {
-            node factory/refresh-images.mjs --slug safekids --only mascot-celebrate --model klein --force --skip-qa --root "$GITHUB_WORKSPACE"
+            node factory/refresh-images.mjs --slug safekids --probe-scene mascot-celebrate --probes 3 --model klein --root "$GITHUB_WORKSPACE"
           }
           OUT=$(run_flux 2>&1) || true
           # Квота: скрипт завершается успешно (exit 0) — проверяем по наличию PNG
-          if ! grep -q "PNG mascot-celebrate.png" <<<"$OUT" && grep -q "QUOTA_EXHAUSTED" <<<"$OUT" && [ -n "${CLOUDFLARE_API_TOKEN_2:-}" ]; then
+          if ! grep -q "ПРОБА " <<<"$OUT" && grep -q "QUOTA_EXHAUSTED" <<<"$OUT" && [ -n "${CLOUDFLARE_API_TOKEN_2:-}" ]; then
             echo "::notice::квота основного аккаунта исчерпана — продолжаем на резервном"
             OUT=$(CLOUDFLARE_API_TOKEN="$CLOUDFLARE_API_TOKEN_2" CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID_2:-$CLOUDFLARE_ACCOUNT_ID}" run_flux 2>&1) || true
           fi
           printf '%s\n' "$OUT" | tail -n 8
           printf '%s\n' "$OUT" | grep -o 'seed=[0-9]*' | sort -u | sed 's/^/::notice::seed /' || true
-          if ! grep -q "PNG mascot-celebrate.png" <<<"$OUT"; then
+          if ! grep -q "ПРОБА " <<<"$OUT"; then
             printf '%s\n' "$OUT" | tail -n 12 | sed 's/^/::error::err: /'
             echo "::error::картинка не создана (квота или ошибка) — детали выше"
             exit 1
