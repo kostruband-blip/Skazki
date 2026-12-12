@@ -276,8 +276,9 @@ jobs:
             [ -n "$ONLY" ] && ARGS+=(--only "$ONLY")
             [ -n "$APPROVED_IDS" ] && ARGS+=(--skip "$APPROVED_IDS")
             [ "$FORCE" = "true" ] && ARGS+=(--force)
-            if ! OUT=$(node "$RUNNER_TEMP/tooling/factory/refresh-images.mjs" "${ARGS[@]}" --root "$GITHUB_WORKSPACE" 2>&1); then
-              printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 15 | sed 's/^/::error::/'
+            if ! OUT=$(node "$RUNNER_TEMP/tooling/factory/refresh-images.mjs" "${ARGS[@]}" --root "$GITHUB_WORKSPACE" --skip-qa 2>&1); then
+              printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 8 | sed 's/^/::error::/'
+              printf '%s\n' "$OUT" | grep -E 'FAIL|Error|ошибк|QUOTA|E[A-Z]{3,}' | tail -n 2 | sed 's/^/::error::err: /'
               exit 1
             fi
             printf '%s\n' "$OUT" | tail -n 6
@@ -290,17 +291,12 @@ jobs:
               break
             fi
 
-            if ! OUT=$(node factory/screenshots.mjs --app "apps/$SLUG" 2>&1); then
-              printf '%s\n' "$OUT" | tail -n 10 | sed 's/^/::error::/'
-              exit 1
-            fi
-
-            # Слаг может быть уже полностью готов (возобновление) — коммитить нечего
+            # Картинки фиксируем СРАЗУ (до QA и скриншотов): результат не должен теряться
             if [ -z "$(git status --porcelain -- "apps/$SLUG")" ] && [ -z "$(git status --porcelain -- factory/illustrations-journal.md)" ]; then
               echo "::notice::${SLUG}: обновлений нет (уже готово) — пропускаем коммит"
             else
               git add "apps/$SLUG" factory/illustrations-journal.md
-              git commit -m "Фабрика: переделка иллюстраций ${SLUG} (правдоподобный детский стиль)"
+              git commit -m "Фабрика: переделка иллюстраций ${SLUG} (klein-4b, утверждённый стиль)"
               if [ -n "$FAC" ]; then
                 git push origin "HEAD:refs/heads/$FAC"
                 echo "::notice::${SLUG} → обновлена ветка PR $FAC"
@@ -309,6 +305,19 @@ jobs:
                 echo "::notice::${SLUG} → ветка $BATCH (запушена сразу)"
               fi
             fi
+
+            if ! OUT=$(node "$RUNNER_TEMP/tooling/factory/qa.mjs" --app "apps/$SLUG" 2>&1); then
+              printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 8 | sed 's/^/::error::QA: /'
+              printf '%s\n' "$OUT" | grep -E 'FAIL|ошибк|провалена' | tail -n 2 | sed 's/^/::error::err: /'
+              exit 1
+            fi
+            echo "::notice::${SLUG}: QA-гейт PASS"
+
+            if ! OUT=$(node factory/screenshots.mjs --app "apps/$SLUG" 2>&1); then
+              printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 8 | sed 's/^/::error::shots: /'
+              exit 1
+            fi
+
             if [ "$QUOTA_STOP" = 1 ]; then
               echo "::notice::квота Workers AI исчерпана — частичный результат сохранён, продолжим после 00:00 UTC"
               break
