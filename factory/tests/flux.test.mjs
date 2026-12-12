@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { truncatePrompt, seedFor, buildFluxBody, MAX_PROMPT } from '../flux.mjs';
+import { truncatePrompt, seedFor, buildFluxBody, buildKleinForm, MAX_PROMPT, MODEL_KLEIN } from '../flux.mjs';
 
 test('промт обрезается до 2048 символов, стиль в начале сохраняется', () => {
   const style = 'STYLE-START watercolor gouache storybook';
@@ -22,10 +22,26 @@ test('seed детерминирован от «слаг + номер карти�
   assert.ok(Number.isInteger(s) && s >= 0 && s <= 0xffffffff);
 });
 
-test('тело запроса — строго {prompt, steps}: seed API не принимает (HTTP 400)', () => {
+test('тело schnell — строго {prompt, steps}: seed API не принимает (HTTP 400)', () => {
   const b = buildFluxBody('раз два три', { seed: 42 });
   assert.deepEqual(Object.keys(b).sort(), ['prompt', 'steps']);
   assert.equal(b.steps, 8);
   assert.equal(b.prompt, 'раз два три');
   assert.ok(!('seed' in b) && !('num_steps' in b) && !('width' in b) && !('height' in b), 'нет лишних полей (они дают HTTP 400)');
+});
+
+test('klein: multipart-форма с seed и образом стиля input_image_0', () => {
+  const form = buildKleinForm('сцена в магазине', {
+    seed: 7,
+    width: 1024,
+    height: 768,
+    refs: [Buffer.from([137, 80, 78, 71])]
+  });
+  assert.equal(form.get('prompt'), 'сцена в магазине');
+  assert.equal(form.get('width'), '1024');
+  assert.equal(form.get('height'), '768');
+  assert.equal(form.get('seed'), '7');
+  assert.ok(form.get('input_image_0') instanceof Blob, 'образец стиля уходит как Blob');
+  assert.equal(form.get('input_image_1'), null, 'больше одного образца не добавляем');
+  assert.ok(MODEL_KLEIN.includes('klein'));
 });

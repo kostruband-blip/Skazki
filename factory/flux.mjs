@@ -1,17 +1,22 @@
-// Генерация изображений через Cloudflare Workers AI — модель FLUX.1-schnell.
-// Тело запроса — строго {prompt, steps: 8, seed} (схема Cloudflare).
-// width/height/num_steps/guidance дают HTTP 400 «Additional or unevaluated properties».
+// Генерация изображений через Cloudflare Workers AI.
+// Две модели:
+//   - FLUX.1-schnell (JSON): тело {prompt, steps: 8}. Поле 'seed' REST-схема отвергает
+//     (HTTP 400, проверено 12.12.2026) — seed пишется в журнал как метка генерации.
+//   - FLUX.2 [klein] 4B (multipart/form-data): prompt, width, height, seed (передаётся!)
+//     и до 4 картинок-образцов input_image_0..3 (<512×512) — можно задать стиль образцом.
+//     Шаги фиксированы = 4, настроить нельзя.
 // Prompt — не длиннее 2048 символов: описание стиля стоит в начале промта,
 // поэтому обрезается только хвост и стиль не теряется.
-// Seed детерминированно берётся от «слаг + номер картинки» и пишется в журнал.
 //
 // Секреты GitHub (Settings → Secrets → Actions):
 //   CLOUDFLARE_ACCOUNT_ID — ID аккаунта Cloudflare (Workers → Account ID)
 //   CLOUDFLARE_API_TOKEN  — токен с правами Account: Workers AI: Read + Run
 //                           (синоним: CLOUDFLARE_AI_TOKEN)
 export const MODEL_NAME = '@cf/black-forest-labs/flux-1-schnell';
-const CF_API = (accountId) =>
-  `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${MODEL_NAME}`;
+export const MODEL_KLEIN = '@cf/black-forest-labs/flux-2-klein-4b';
+
+const CF_API = (accountId, model = MODEL_NAME) =>
+  `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
 
 export const MAX_PROMPT = 2048;
 
@@ -50,13 +55,23 @@ export function seedFor(...parts) {
   return h >>> 0;
 }
 
-// Тело запроса к Workers AI — {prompt, steps}.
-// ВАЖНО (проверено на живом API 12.12.2026): поле 'seed' схема REST-эндпоинта
-// отвергает — HTTP 400 «Additional or unevaluated properties '/seed' not allowed»,
-// хотя в документации модели оно указано. Поэтому seed НЕ передаётся в запрос,
-// но детерминированно вычисляется от «слаг + номер картинки» и пишется в журнал.
+// Тело запроса к schnell — строго {prompt, steps}: лишние поля → HTTP 400.
 export function buildFluxBody(prompt, { steps = 8 } = {}) {
   return { prompt: truncatePrompt(prompt), steps };
+}
+
+// Тело запроса к klein-4b — multipart/form-data (схема: docs changelog 2026-01-15).
+// Образцы стиля: input_image_0..3, каждый строго меньше 512×512.
+export function buildKleinForm(prompt, { seed = 0, width = 1024, height = 768, refs = [] } = {}) {
+  const form = new FormData();
+  form.append('prompt', truncatePrompt(prompt));
+  form.append('width', String(width));
+  form.append('height', String(height));
+  form.append('seed', String(seed >>> 0));
+  refs.slice(0, 4).forEach((buf, i) => {
+    form.append(`input_image_${i}`, new Blob([buf], { type: 'image/png' }), `style-${i}.png`);
+  });
+  return form;
 }
 
 export async function parseFluxImage(res) {
@@ -75,7 +90,9 @@ export async function parseFluxImage(res) {
 /**
  * Генерирует картинку и возвращает Buffer (сырые байты JPEG/PNG —
  * encodePng в refresh-images.mjs перекодирует в настоящий PNG).
- * opts: { env, log, fetchImpl, sleepImpl, timeoutMs, retries, seed, steps }
+ * opts: { env, log, fetchImpl, sleepImpl, timeoutMs, retries, seed, steps,
+ *         model: 'schnell' | 'klein', refs: Buffer[] (образцы стиля, ≤512px),
+ *         width, height }
  */
 export async function generateImage(prompt, opts = {}) {
   const {
@@ -86,19 +103,32 @@ export async function generateImage(prompt, opts = {}) {
     timeoutMs = 180000,
     retries = 3,
     seed = 0,
-    steps = 8
+    steps = 8,
+    model = 'schnell',
+    refs = [],
+    width = 1024,
+    height = 768
   } = opts;
   const { accountId, token } = cfFromEnv(env);
-  const body = buildFluxBody(prompt, { steps });
-  log(`FLUX ${MODEL_NAME} seed=${seed >>> 0} (метка журнала; API поле seed не принимает) steps=${body.steps} prompt=${body.prompt.length} символов`);
+  const klein = model === 'klein';
+  const modelName = klein ? MODEL_KLEIN : MODEL_NAME;
+  const body = klein
+    ? buildKleinForm(prompt, { seed, width, height, refs })
+    : JSON.stringify(buildFluxBody(prompt, { steps }));
+  log(
+    `FLUX ${modelName} seed=${seed >>> 0}${klein ? '' : ' (метка журнала; schnell API не принимает seed)'} ` +
+    `образцов стиля: ${klein ? refs.length : 0}, промт: ${String(prompt).length} символов`
+  );
   let lastErr;
   for (let attempt = 1; attempt <= retries; attempt++) {
     let res;
     try {
-      res = await fetchImpl(CF_API(accountId), {
+      res = await fetchImpl(CF_API(accountId, modelName), {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        headers: klein
+          ? { Authorization: `Bearer ${token}` }
+          : { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body,
         signal: AbortSignal.timeout(timeoutMs)
       });
     } catch (e) {

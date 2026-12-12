@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 // Переделка иллюстраций СУЩЕСТВУЮЩЕГО приложения в утверждённом живописном стиле
 // (assets/illustration_style_prompt.txt — единственный источник стиля).
-// Картинки — растровые PNG (водяные краски/гуашь) через Cloudflare FLUX (flux-1-schnell).
+// Картинки — растровые PNG через Cloudflare Workers AI:
+//   schnell (JSON) или klein-4b (multipart, с образцом стиля картинкой).
 //   node factory/refresh-images.mjs --slug <slug> [--mascot "медвежонок"] [--only id1,id2]
-//     [--skip-qa] [--force] [--root <repo>]
-//   node factory/refresh-images.mjs --slug <slug> --probe-scene <id> [--probes 3]
-//     — пробы: N картинок одной сцены (steps 8) в factory/probes/, без правки приложения
+//     [--model schnell|klein] [--style-ref <путь-к-картинке>] [--skip-qa] [--force] [--root <repo>]
+//   node factory/refresh-images.mjs --slug <slug> --probe-scene <id> [--probes 3] [--model klein]
+//     — пробы: N картинок одной сцены в factory/probes/, без правки приложения
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync, appendFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { generateImage, seedFor, MODEL_NAME } from './flux.mjs';
+import { generateImage, seedFor, MODEL_NAME, MODEL_KLEIN } from './flux.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const IMG_EXT = /\.(svg|png|jpe?g)$/i;
@@ -43,9 +44,32 @@ function rasterPrompt(scene, palette, stylePack) {
 Сцена: ${scene}.
 ${ANIMAL_RULE}
 ${ROAD_RULE}${pal}
-На картинке НИКАКИХ надписей, букв, цифр, логотипов и водяных знаков.
+На картинке НИКАКИХ надписей, букв, цифр, логотипов и водяных знаков. Вывески, этикетки и упаковки — без единой буквы, только цветные пятна и простые узоры.
 Избегай полностью: ${negative}, гладкая пластиковая заливка, игрушечный 3D-пластик.
 Композиция: персонаж и все важные предметы целиком внутри кадра, с запасом 10–15% от каждого края; ничего не обрезано, ничего важного не размещай у самых краёв. Фон живописный и уютный.`;
+}
+
+// Строка про образец стиля — в самое начало промта (при обрезке не теряется)
+function refLine(refs) {
+  return refs.length
+    ? 'Стиль строго как на приложенном образце (изображение 0): сохрани мазки кисти, палитру и фактуру бумаги.\n'
+    : '';
+}
+
+// Образец стиля для klein: ужимаем до <512×512 (требование API)
+async function loadStyleRefs(styleRef, rootDir, log) {
+  if (!styleRef) return [];
+  try {
+    const sharp = (await import('sharp')).default;
+    const p = isAbsolute(styleRef) ? styleRef : join(rootDir, styleRef);
+    const raw = readFileSync(p);
+    const buf = await sharp(raw).resize(512, 512, { fit: 'inside', withoutEnlargement: true }).png().toBuffer();
+    log(`образец стиля: ${styleRef} → ${buf.length}B (≤512px)`);
+    return [buf];
+  } catch (e) {
+    log(`образец стиля не загружен (${e.message}) — работаем без него`);
+    return [];
+  }
 }
 
 const fileOf = (p) => String(p).split('?')[0].split('/').pop().replace(/\.(svg|png|jpe?g)$/i, '');
@@ -104,13 +128,13 @@ function imageJobs(app, mascot) {
   return jobs;
 }
 
-// Перекодировка в НАСТОЯЩИЙ PNG без обрезки. Модель отдаёт JPEG (обычно 1024×1024);
-// раньше урезание до 800×600 «обрезало» светофоры — теперь вписываем квадрат целиком.
+// Перекодировка в НАСТОЯЩИЙ PNG без обрезки. Модель отдаёт JPEG;
+// раньше урезание до 800×600 «обрезало» светофоры — теперь вписываем целиком.
 async function encodePng(buf) {
   const sharp = (await import('sharp')).default;
   return sharp(buf)
     .rotate()
-    .resize(768, 768, { fit: 'inside', withoutEnlargement: true })
+    .resize(1024, 1024, { fit: 'inside', withoutEnlargement: true })
     .png({ palette: true, quality: 80, compressionLevel: 9, effort: 7 })
     .toBuffer();
 }
@@ -125,20 +149,22 @@ function validatePngBuf(buf) {
   return errors;
 }
 
+const stepsLabel = (model) => (model === 'klein' ? '4 (фикс.)' : '8');
+
 // Журнал: модель и seed каждой картинки (правка владельца: «писать в журнал»).
 function journalLine(rootDir, fields) {
   const f = join(rootDir, 'factory', 'illustrations-journal.md');
   try {
     if (!existsSync(f)) {
-      writeFileSync(f, '# Журнал генерации иллюстраций\n\nSeed — детерминированная метка генерации от «слаг + номер картинки» (сам API поле seed не принимает, проверено 12.12.2026).\n\n| дата | слаг | файл | модель | seed | шаги |\n|---|---|---|---|---|---|\n');
+      writeFileSync(f, '# Журнал генерации иллюстраций\n\nSeed — детерминированная метка генерации от «слаг + номер картинки» (у schnell API не принимает seed, у klein-4b передаётся и работает воспроизводимо).\n\n| дата | слаг | файл | модель | seed | шаги |\n|---|---|---|---|---|---|\n');
     }
     appendFileSync(f, `| ${new Date().toISOString().slice(0, 10)} | ${fields.join(' | ')} |\n`);
   } catch { /* журнал не критичен для генерации */ }
 }
 
-// Пробы: N картинок ОДНОЙ сцены (steps 8) в factory/probes — показать владельцу до массовой переделки.
+// Пробы: N картинок ОДНОЙ сцены в factory/probes — показать владельцу до массовой переделки.
 export async function runProbes(opts, deps = {}) {
-  const { slug, sceneId, count = 3 } = opts;
+  const { slug, sceneId, count = 3, model = 'schnell', styleRef = null } = opts;
   const log = deps.log || ((m) => console.log(m));
   const genImage = deps.generateImageImpl || generateImage;
   const rootDir = deps.root || root;
@@ -147,25 +173,26 @@ export async function runProbes(opts, deps = {}) {
   const job = jobs.find((j) => j.id === sceneId);
   if (!job) throw new Error(`нет сцены «${sceneId}» в ${slug} (доступно: ${jobs.map((j) => j.id).join(', ')})`);
   const style = loadStylePrompt();
+  const refs = await loadStyleRefs(styleRef, rootDir, log);
   const outDir = join(rootDir, 'factory', 'probes');
   mkdirSync(outDir, { recursive: true });
-  const prompt = rasterPrompt(job.scene, app.palette || {}, style);
+  const prompt = refLine(refs) + rasterPrompt(job.scene, app.palette || {}, style);
   for (let i = 1; i <= count; i++) {
     const seed = seedFor(slug, job.id, 'probe', i);
-    const raw = await genImage(prompt, { env: deps.env, log, seed });
+    const raw = await genImage(prompt, { env: deps.env, log, seed, model, refs });
     const png = await encodePng(raw);
     const errors = validatePngBuf(png);
     if (errors.length) throw new Error(`проба ${i}: ${errors.join('; ')}`);
-    const name = `${slug}--${job.id}--v${i}--seed${seed}.png`;
+    const name = `${slug}--${job.id}--${model}-v${i}--seed${seed}.png`;
     writeFileSync(join(outDir, name), png);
-    journalLine(rootDir, [slug, `probes/${name}`, MODEL_NAME, String(seed), '8']);
+    journalLine(rootDir, [slug, `probes/${name}`, model === 'klein' ? MODEL_KLEIN : MODEL_NAME, String(seed), stepsLabel(model)]);
     log(`ПРОБА ${name} (${png.length}B)`);
   }
   return { created: count };
 }
 
 export async function refreshImages(opts, deps = {}) {
-  const { slug, mascot = 'дружелюбный зверь-маскот', only = null, force = false } = opts;
+  const { slug, mascot = 'дружелюбный зверь-маскот', only = null, force = false, model = 'schnell', styleRef = null } = opts;
   const log = deps.log || ((m) => console.log(m));
   const genImage = deps.generateImageImpl || generateImage;
   const rootDir = deps.root || root;
@@ -175,6 +202,7 @@ export async function refreshImages(opts, deps = {}) {
   mkdirSync(out, { recursive: true });
   const filter = only ? new Set(only) : null;
   const style = loadStylePrompt();
+  const refs = await loadStyleRefs(styleRef, rootDir, log);
   // Возобновление: id, на которые app.json уже ссылается как на .png с существующим файлом
   const doneIds = new Set();
   if (!force) {
@@ -205,20 +233,20 @@ export async function refreshImages(opts, deps = {}) {
     for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
       // Seed детерминирован от «слаг + номер картинки» (+ номер попытки при перегенерации)
       const seed = seedFor(slug, num, attempt);
-      let prompt = rasterPrompt(job.scene, app.palette || {}, style);
+      let prompt = refLine(refs) + rasterPrompt(job.scene, app.palette || {}, style);
       if (attempt > 1) {
         if (/сеть|недоступны|timeout|quota|429/i.test(lastErr)) await new Promise((r) => setTimeout(r, 8000));
         prompt += `\n\nПредыдущая картинка не прошла проверку (${lastErr}). Сделай иначе, сохранив тот же стиль и сцену.`;
       }
       try {
-        const raw = await genImage(prompt, { env: deps.env, log, seed });
+        const raw = await genImage(prompt, { env: deps.env, log, seed, model, refs });
         const png = await encodePng(raw);
         const errors = validatePngBuf(png);
         if (errors.length) { lastErr = errors.join('; '); continue; }
         writeFileSync(file, png);
         created++;
         createdIds.add(job.id);
-        journalLine(rootDir, [slug, `${job.id}.png`, MODEL_NAME, String(seed), '8']);
+        journalLine(rootDir, [slug, `${job.id}.png`, model === 'klein' ? MODEL_KLEIN : MODEL_NAME, String(seed), stepsLabel(model)]);
         log(`PNG ${job.id}.png (${png.length}B, seed=${seed})`);
         ok = true;
       } catch (e) {
@@ -292,6 +320,8 @@ function parseArgs(argv) {
     else if (argv[i] === '--root') a.root = argv[++i];
     else if (argv[i] === '--probe-scene') a.probeScene = argv[++i];
     else if (argv[i] === '--probes') a.probes = Number(argv[++i]) || 3;
+    else if (argv[i] === '--model') a.model = argv[++i] === 'klein' ? 'klein' : 'schnell';
+    else if (argv[i] === '--style-ref') a.styleRef = argv[++i];
   }
   return a;
 }
@@ -299,16 +329,19 @@ function parseArgs(argv) {
 async function main() {
   const a = parseArgs(process.argv.slice(2));
   if (!a.slug) {
-    console.error('usage: refresh-images.mjs --slug <slug> [--mascot "медвежонок"] [--only id1,id2] [--skip-qa] [--root <repo>] [--probe-scene <id> [--probes 3]]');
+    console.error('usage: refresh-images.mjs --slug <slug> [--model schnell|klein] [--style-ref <картинка>] [--mascot "медвежонок"] [--only id1,id2] [--skip-qa] [--root <repo>] [--probe-scene <id> [--probes 3]]');
     process.exit(2);
   }
   const rootDir = a.root || root;
   if (a.probeScene) {
-    await runProbes({ slug: a.slug, sceneId: a.probeScene, count: a.probes || 3 }, { root: rootDir });
-    console.log(`ГОТОВО: пробы сцены ${a.probeScene} в factory/probes`);
+    await runProbes({ slug: a.slug, sceneId: a.probeScene, count: a.probes || 3, model: a.model, styleRef: a.styleRef }, { root: rootDir });
+    console.log(`ГОТОВО: пробы сцены ${a.probeScene} (${a.model}) в factory/probes`);
     return;
   }
-  const { created } = await refreshImages({ slug: a.slug, mascot: a.mascot, only: a.only, force: a.force }, { root: rootDir });
+  const { created } = await refreshImages(
+    { slug: a.slug, mascot: a.mascot, only: a.only, force: a.force, model: a.model, styleRef: a.styleRef },
+    { root: rootDir }
+  );
   console.log(`ГОТОВО: ${a.slug} — переделано картинок: ${created}`);
   if (!a.skipQa) {
     console.log('QA (включая сборку)…');

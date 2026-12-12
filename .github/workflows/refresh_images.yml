@@ -97,7 +97,9 @@ jobs:
           SLUG=$(echo "${SLUGS:-safekids}" | cut -d',' -f1 | tr -d ' ')
           SCENE="${PROBE_SCENE:-step-store}"
           if ! OUT=$(node "$RUNNER_TEMP/tooling/factory/refresh-images.mjs" --slug "$SLUG" \
-              --probe-scene "$SCENE" --probes 3 --skip-qa --root "$GITHUB_WORKSPACE" 2>&1); then
+              --probe-scene "$SCENE" --probes 3 --model klein \
+              --style-ref factory/assets/style-target.png \
+              --skip-qa --root "$GITHUB_WORKSPACE" 2>&1); then
             printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 15 | sed 's/^/::error::/'
             exit 1
           fi
