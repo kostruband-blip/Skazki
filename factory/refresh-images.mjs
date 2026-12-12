@@ -72,6 +72,15 @@ async function loadStyleRefs(styleRef, rootDir, log) {
   return out;
 }
 
+// Очередь переделки (дозаливка после исчерпания квоты): id из файла регенерируются
+// принудительно. Файл живёт в ветке кода; воркфлоу фиксирует его изменения после прогона.
+function loadQueue(file) {
+  try { return JSON.parse(readFileSync(file, 'utf8')) || {}; } catch { return {}; }
+}
+function saveQueue(file, q) {
+  writeFileSync(file, `${JSON.stringify(q, null, 2)}\n`);
+}
+
 const fileOf = (p) => String(p).split('?')[0].split('/').pop().replace(/\.(svg|png|jpe?g)$/i, '');
 
 // Сброс кэша браузера/прокси: после переделки поднимаем ?v=N в путях app.json
@@ -215,6 +224,10 @@ export async function refreshImages(opts, deps = {}) {
   const filter = only ? new Set(only) : null;
   const skipSet = new Set(skip); // утверждённые картинки (залиты копией пробы) — не переделывать
   const refs = await loadStyleRefs(styleRef, rootDir, log);
+  // Очередь переделки: эти id переделываются принудительно, даже если уже готовы (дозаливка после квоты)
+  const queueFile = join(root, 'factory', 'regen-queue.json');
+  const queue = loadQueue(queueFile);
+  const queueIds = new Set(queue[slug] || []);
   // Возобновление: id, на которые app.json уже ссылается как на .png с существующим файлом
   const doneIds = new Set();
   if (!force) {
@@ -236,10 +249,10 @@ export async function refreshImages(opts, deps = {}) {
     const job = jobs[idx];
     const num = idx + 1; // «номер картинки» — для детерминированного seed
     if (quotaHit) break;
-    if (filter && !filter.has(job.id)) continue;
+    if (filter && !filter.has(job.id) && !queueIds.has(job.id)) continue;
     if (skipSet.has(job.id)) { log(`пропуск ${job.id} — утверждённая картинка залита копией`); continue; }
     const file = join(out, `${job.id}.png`);
-    if (doneIds.has(job.id) && existsSync(file)) { log(`пропуск ${job.id} — уже переделан`); continue; }
+    if (!queueIds.has(job.id) && doneIds.has(job.id) && existsSync(file)) { log(`пропуск ${job.id} — уже переделан`); continue; }
     let ok = false;
     let lastErr = '';
     let firstErr = '';
@@ -318,6 +331,13 @@ export async function refreshImages(opts, deps = {}) {
   if (created > 0) {
     writeFileSync(join(rootDir, 'apps', slug, 'app.json'), JSON.stringify(app, null, 2) + '\n');
     log('app.json: пути картинок обновлены (.png, ?v=1) — кэш не помешает');
+  }
+  // Очередь переделки: обработанные id убираем (при квоте — только реально созданные)
+  if (queueIds.size) {
+    if (quotaHit) queue[slug] = (queue[slug] || []).filter((id) => !createdIds.has(id));
+    else delete queue[slug];
+    saveQueue(queueFile, queue);
+    log(`очередь переделки обновлена: ${JSON.stringify(queue)}`);
   }
   return { created };
 }

@@ -115,7 +115,7 @@ jobs:
           SCENE="${PROBE_SCENE:-step-store}"
           if ! OUT=$(node "$RUNNER_TEMP/tooling/factory/refresh-images.mjs" --slug "$SLUG" \
               --probe-scene "$SCENE" --probes "${PROBE_COUNT:-3}" --model klein \
-              --style-ref "${STYLE_REFS:-factory/assets/style-target.png}" \
+              --style-ref "${STYLE_REFS:-}" \
               --skip-qa --root "$GITHUB_WORKSPACE" 2>&1); then
             printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 15 | sed 's/^/::error::/'
             exit 1
@@ -271,7 +271,7 @@ jobs:
               fi
             fi
 
-            ARGS=(--slug "$SLUG" --model klein --style-ref "${STYLE_REFS:-factory/assets/style-target.png}")
+            ARGS=(--slug "$SLUG" --model klein --style-ref "${STYLE_REFS:-}")
             [ -n "$MASCOT" ] && ARGS+=(--mascot "$MASCOT")
             [ -n "$ONLY" ] && ARGS+=(--only "$ONLY")
             [ -n "$APPROVED_IDS" ] && ARGS+=(--skip "$APPROVED_IDS")
@@ -289,6 +289,18 @@ jobs:
             if [ "$QUOTA_STOP" = 1 ] && [ -z "$(git status --porcelain -- "apps/$SLUG")" ]; then
               echo "::notice::квота Workers AI исчерпана — новых картинок нет, останавливаемся"
               break
+            fi
+
+            # Очередь переделки: обработанные id скрипт удалил из файла — фиксируем в ветке кода
+            if ! git -C "$RUNNER_TEMP/tooling" diff --quiet -- factory/regen-queue.json 2>/dev/null; then
+              B64=$(base64 -w0 "$RUNNER_TEMP/tooling/factory/regen-queue.json")
+              SHA=$(gh api "repos/$GITHUB_REPOSITORY/contents/factory/regen-queue.json?ref=$GITHUB_REF_NAME" --jq .sha 2>/dev/null || echo "")
+              if gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/factory/regen-queue.json" \
+                  -f message="Очередь переделки: обработано ${SLUG}" -f content="$B64" -f branch="$GITHUB_REF_NAME" ${SHA:+-f sha="$SHA"} > /dev/null; then
+                echo "::notice::очередь переделки обновлена в ${GITHUB_REF_NAME}"
+              else
+                echo "::warning::очередь переделки не удалось запушить в ${GITHUB_REF_NAME}"
+              fi
             fi
 
             # Картинки фиксируем СРАЗУ (до QA и скриншотов): результат не должен теряться
