@@ -25,6 +25,11 @@ on:
         required: false
         type: boolean
         default: false
+      checkkeys:
+        description: 'true — одноразовая проверка ключей Gemini (последние4 символа, длина, HTTP списка моделей)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -56,6 +61,32 @@ jobs:
             exit 1
           fi
 
+      - name: Проверка ключей (одноразовая)
+        if: ${{ inputs.checkkeys == true }}
+        env:
+          K1: ${{ secrets.GEMINI_API_KEY }}
+          K2: ${{ secrets.GEMINI_KEY_2 }}
+          K3: ${{ secrets.GEMINI_KEY_3 }}
+          KI: ${{ secrets.GEMINI_IMAGE_API_KEY }}
+        run: |
+          set -uo pipefail
+          OUT=""
+          check() {
+            local name=$1 key=$2
+            if [ -z "$key" ]; then OUT="${OUT}${name}: НЕТ В СЕКРЕТАХ%0A"; return; fi
+            local last4="${key: -4}" len=${#key}
+            local code
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 \
+              -H "x-goog-api-key: $key" \
+              https://generativelanguage.googleapis.com/v1beta/models) || code="ERR"
+            OUT="${OUT}${name} → …${last4} len=${len} HTTP=${code}%0A"
+          }
+          check GEMINI_API_KEY "$K1"
+          check GEMINI_KEY_2 "$K2"
+          check GEMINI_KEY_3 "$K3"
+          check GEMINI_IMAGE_API_KEY "$KI"
+          echo "::notice::${OUT}"
+
       - name: Проба image-API (диагностика квот)
         if: ${{ inputs.probe == true }}
         env:
@@ -75,7 +106,7 @@ jobs:
           path: probe-out.txt
 
       - name: Стеки моделей Gemini
-        if: ${{ inputs.probe != true }}
+        if: ${{ inputs.probe != true && inputs.checkkeys != true }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
@@ -90,7 +121,7 @@ jobs:
           jq -r '"::notice::стек текста (\(.text | length)) моделей"' /tmp/stacks.json
 
       - name: Playwright (скриншоты после переделки)
-        if: ${{ inputs.probe != true && inputs.samples != true }}
+        if: ${{ inputs.probe != true && inputs.checkkeys != true && inputs.samples != true }}
         run: |
           set -euo pipefail
           npm init -y > /dev/null 2>&1 || true
@@ -98,7 +129,7 @@ jobs:
           npx playwright install --with-deps chromium > /tmp/pwinst.log 2>&1 || { tail -n 10 /tmp/pwinst.log | sed 's/^/::error::/'; exit 1; }
 
       - name: Переделка иллюстраций (по слагам)
-        if: ${{ inputs.probe != true }}
+        if: ${{ inputs.probe != true && inputs.checkkeys != true }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -245,7 +276,7 @@ jobs:
           fi
 
       - name: Telegram-уведомление
-        if: ${{ inputs.probe != true && success() }}
+        if: ${{ inputs.probe != true && inputs.checkkeys != true && success() }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
