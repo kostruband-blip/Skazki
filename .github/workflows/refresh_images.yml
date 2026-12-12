@@ -206,6 +206,7 @@ jobs:
           fi
           BATCH_MADE=0
           for SLUG in "${SLUGS_ARR[@]}"; do
+            FALLBACK_USED=0
             MASCOT=$(echo "$MASCOTS" | tr ',' '\n' | while IFS= read -r PAIR; do
               case "$PAIR" in "$SLUG="*) echo "${PAIR#*=}";; esac; done | head -1)
 
