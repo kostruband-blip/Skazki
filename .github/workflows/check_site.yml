@@ -27,22 +27,19 @@ jobs:
             exit 1
           fi
           run_flux() {
-            node factory/refresh-images.mjs --slug safekids --only mascot-celebrate --model klein --force --skip-qa
+            node factory/refresh-images.mjs --slug safekids --only mascot-celebrate --model klein --force --skip-qa --root "$GITHUB_WORKSPACE"
           }
-          if ! OUT=$(run_flux 2>&1); then
-            if grep -q "QUOTA_EXHAUSTED" <<<"$OUT" && [ -n "${CLOUDFLARE_API_TOKEN_2:-}" ]; then
-              echo "::notice::квота основного аккаунта исчерпана — резервный аккаунт"
-              OUT=$(CLOUDFLARE_API_TOKEN="$CLOUDFLARE_API_TOKEN_2" CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID_2:-$CLOUDFLARE_ACCOUNT_ID}" run_flux 2>&1) || {
-                printf '%s\n' "$OUT" | tail -n 12 | sed 's/^/::error::/'; exit 1; }
-            else
-              printf '%s\n' "$OUT" | tail -n 12 | sed 's/^/::error::/'
-              exit 1
-            fi
+          OUT=$(run_flux 2>&1) || true
+          # Квота: скрипт завершается успешно (exit 0) — проверяем по наличию PNG
+          if ! grep -q "PNG mascot-celebrate.png" <<<"$OUT" && grep -q "QUOTA_EXHAUSTED" <<<"$OUT" && [ -n "${CLOUDFLARE_API_TOKEN_2:-}" ]; then
+            echo "::notice::квота основного аккаунта исчерпана — продолжаем на резервном"
+            OUT=$(CLOUDFLARE_API_TOKEN="$CLOUDFLARE_API_TOKEN_2" CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID_2:-$CLOUDFLARE_ACCOUNT_ID}" run_flux 2>&1) || true
           fi
           printf '%s\n' "$OUT" | tail -n 8
           printf '%s\n' "$OUT" | grep -o 'seed=[0-9]*' | sort -u | sed 's/^/::notice::seed /' || true
           if ! grep -q "PNG mascot-celebrate.png" <<<"$OUT"; then
-            echo "::error::картинка не создана — смотрите вывод выше"
+            printf '%s\n' "$OUT" | tail -n 12 | sed 's/^/::error::err: /'
+            echo "::error::картинка не создана (квота или ошибка) — детали выше"
             exit 1
           fi
       - name: Залить результат в ветку
