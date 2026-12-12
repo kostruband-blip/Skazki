@@ -2,7 +2,7 @@ name: "FLUX: разовая переделка картинки (удалить 
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   fix:
     runs-on: ubuntu-latest
