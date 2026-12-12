@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { generateImage } from './gemini.mjs';
+import { generateImage } from './flux.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
