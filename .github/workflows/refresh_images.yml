@@ -65,7 +65,7 @@ jobs:
         run: |
           set -uo pipefail
           node factory/probe-images.mjs > probe-out.txt 2>&1 || echo "exit=$?" >> probe-out.txt
-          sed 's/^/::notice::/' probe-out.txt
+          python3 -c "import urllib.parse; print('::notice::' + urllib.parse.quote(open('probe-out.txt').read(), safe=' '))"
 
       - name: Артефакт вывода пробы
         if: ${{ inputs.probe == true }}
