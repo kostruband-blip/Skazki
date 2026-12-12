@@ -13,7 +13,12 @@ const MIN_GAP_MS = 7000;
 const CACHE_TTL = 6 * 3600 * 1000;
 
 export function keysFromEnv(env = process.env) {
-  return ['GEMINI_API_KEY', 'GEMINI_KEY_2', 'GEMINI_KEY_3'].map((k) => env[k]).filter(Boolean);
+  // Все ключи вида GEMINI_KEY_<N> (2,3,4…) — кольцо чередует их по кругу,
+  // чтобы брать квоту той модели, у которой есть лимит
+  const extra = Object.keys(env)
+    .filter((k) => /^GEMINI_KEY_\d+$/.test(k))
+    .sort((a, b) => Number(a.split('_').pop()) - Number(b.split('_').pop()));
+  return ['GEMINI_API_KEY', ...extra].map((k) => env[k]).filter(Boolean);
 }
 
 // Таблица пауз из спецификации фабрики.
@@ -89,7 +94,7 @@ async function loadStacks(key, deadline, { force = false } = {}) {
 // Принудительный запрос доступных моделей и запись стеков в общий кэш (factory/stacks.mjs)
 export async function refreshStacks(env = process.env) {
   const keys = keysFromEnv(env);
-  if (!keys.length) throw new Error('нет ключей Gemini: задайте GEMINI_API_KEY (и опционально GEMINI_KEY_2/3) в секретах');
+  if (!keys.length) throw new Error('нет ключей Gemini: задайте GEMINI_API_KEY (и опционально GEMINI_KEY_2…N) в секретах');
   modelsLib.invalidate();
   return loadStacks(keys[0], Date.now() + 60000, { force: true });
 }
@@ -158,7 +163,7 @@ export async function ask(prompt, opts = {}) {
   } = opts;
   const pauses = opts.pauses || state.pauses;
   const keys = keysFromEnv(env);
-  if (!keys.length) throw new Error('нет ключей Gemini: задайте GEMINI_API_KEY (и опционально GEMINI_KEY_2/3) в секретах');
+  if (!keys.length) throw new Error('нет ключей Gemini: задайте GEMINI_API_KEY (и опционально GEMINI_KEY_2…N) в секретах');
   const stacks = await loadStacks(keys[0], deadline + 60000);
   log(`стек Gemini (${stacks.source}): текст ${stacks.text.length}, картинки ${stacks.image.length}`);
   const ring = padRing(buildRing(stacks.text, keys));
@@ -228,7 +233,7 @@ export async function generateImage(prompt, opts = {}) {
     timeoutMs = 180000, temperature = 0.9
   } = opts;
   const keys = keysFromEnv(env);
-  if (!keys.length) throw new Error('нет ключей Gemini: задайте GEMINI_API_KEY (и опционально GEMINI_KEY_2/3)');
+  if (!keys.length) throw new Error('нет ключей Gemini: задайте GEMINI_API_KEY (и опционально GEMINI_KEY_2…N)');
   const stacks = await loadStacks(keys[0], deadline + 60000);
   const ring = padRing(buildRing(stacks.image, keys));
   if (!ring.length) throw new Error('список image-моделей пуст');
