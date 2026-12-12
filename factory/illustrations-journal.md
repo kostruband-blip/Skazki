@@ -50,3 +50,16 @@
 | 2026-12-12 | safekids | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 684554733 | 4 (фикс.) |
 | 2026-12-12 | safekids | step-road.png | @cf/black-forest-labs/flux-2-klein-4b | 1844587071 | 4 (фикс.) |
 | 2026-12-12 | safekids | step-stranger.png | @cf/black-forest-labs/flux-2-klein-4b | 529279346 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | hero-mascot.png | @cf/black-forest-labs/flux-2-klein-4b | 135006122 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | mascot-joy.png | @cf/black-forest-labs/flux-2-klein-4b | 3921189419 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | mascot-support.png | @cf/black-forest-labs/flux-2-klein-4b | 1582988788 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 1745565005 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 1285074606 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | diploma-art.png | @cf/black-forest-labs/flux-2-klein-4b | 2926385695 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | sticker-leaf.png | @cf/black-forest-labs/flux-2-klein-4b | 2733057272 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | img-elephant.png | @cf/black-forest-labs/flux-2-klein-4b | 4219103601 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | img-fish.png | @cf/black-forest-labs/flux-2-klein-4b | 3758613202 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | img-hen.png | @cf/black-forest-labs/flux-2-klein-4b | 4209414844 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | img-cow.png | @cf/black-forest-labs/flux-2-klein-4b | 105216115 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | img-bigsmall.png | @cf/black-forest-labs/flux-2-klein-4b | 2761432178 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | img-forest.png | @cf/black-forest-labs/flux-2-klein-4b | 3221922577 | 4 (фикс.) |
