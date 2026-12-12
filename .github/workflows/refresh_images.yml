@@ -81,8 +81,7 @@ jobs:
           jq -r '"::notice::стек текста (\(.text | length)) моделей"' /tmp/stacks.json
 
       - name: Playwright (скриншоты после переделки)
-        if: ${{ inputs.probe != true }}
-        if: ${{ inputs.samples != true }}
+        if: ${{ inputs.probe != true && inputs.samples != true }}
         run: |
           set -euo pipefail
           npm init -y > /dev/null 2>&1 || true
@@ -238,7 +237,6 @@ jobs:
 
       - name: Telegram-уведомление
         if: ${{ inputs.probe != true && success() }}
-        if: success()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
