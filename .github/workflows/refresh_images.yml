@@ -63,7 +63,16 @@ jobs:
           GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
           GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
         run: |
-          node factory/probe-images.mjs | sed 's/^/::notice::/'
+          set -uo pipefail
+          node factory/probe-images.mjs > probe-out.txt 2>&1 || echo "exit=$?" >> probe-out.txt
+          sed 's/^/::notice::/' probe-out.txt
+
+      - name: Артефакт вывода пробы
+        if: ${{ inputs.probe == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-out
+          path: probe-out.txt
 
       - name: Стеки моделей Gemini
         if: ${{ inputs.probe != true }}

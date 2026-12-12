@@ -26,6 +26,7 @@ for (const m of imgs) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function probeGenerateContent(model) {
+  try {
   const res = await fetch(`${API}models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -38,9 +39,11 @@ async function probeGenerateContent(model) {
   let msg = t.slice(0, 300);
   try { const j = JSON.parse(t); msg = (j.error?.message || t).slice(0, 300); } catch {}
   console.log(`generateContent(${model}) → HTTP ${res.status}: ${msg}`);
+  } catch (e) { console.log(`generateContent(${model}) → исключение: ${e.message}`); }
 }
 
 async function probePredict(model) {
+  try {
   const res = await fetch(`${API}models/${model}:predict`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -53,6 +56,7 @@ async function probePredict(model) {
   let msg = t.slice(0, 300);
   try { const j = JSON.parse(t); msg = (j.error?.message || t).slice(0, 300); } catch {}
   console.log(`predict(${model}) → HTTP ${res.status}: ${msg}`);
+  } catch (e) { console.log(`predict(${model}) → исключение: ${e.message}`); }
 }
 
 // 2) проба первой generateContent-модели
