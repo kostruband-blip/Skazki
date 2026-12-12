@@ -1,0 +1,12 @@
+| 2026-12-12 | safekids | step-store.png | flux-2-klein-4b | 2651021854 | 4 (фикс.) |
+| 2026-12-12 | safekids | hero-mascot.png | @cf/black-forest-labs/flux-2-klein-4b | 3292569737 | 4 (фикс.) |
+| 2026-12-12 | safekids | mascot-joy.png | @cf/black-forest-labs/flux-2-klein-4b | 2669410580 | 4 (фикс.) |
+| 2026-12-12 | safekids | mascot-support.png | @cf/black-forest-labs/flux-2-klein-4b | 2839390795 | 4 (фикс.) |
+| 2026-12-12 | safekids | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 224064334 | 4 (фикс.) |
+| 2026-12-12 | safekids | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 684554733 | 4 (фикс.) |
+| 2026-12-12 | safekids | diploma-art.png | @cf/black-forest-labs/flux-2-klein-4b | 3798690712 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-road.png | @cf/black-forest-labs/flux-2-klein-4b | 1844587071 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-stranger.png | @cf/black-forest-labs/flux-2-klein-4b | 529279346 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-home.png | @cf/black-forest-labs/flux-2-klein-4b | 989769745 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-water.png | @cf/black-forest-labs/flux-2-klein-4b | 538463426 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-emergency.png | @cf/black-forest-labs/flux-2-klein-4b | 8891075 | 4 (фикс.) |
