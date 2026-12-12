@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-moon">
-<rect x="0" y="0" width="400" height="300" fill="#1E3A8A"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#1E3A8A"/>
-<rect x="0" y="0" width="400" height="300" fill="#1E3A8A"/>
-<circle cx="60" cy="60" r="4" fill="#FDE68A"/><circle cx="120" cy="40" r="4" fill="#FDE68A"/><circle cx="330" cy="70" r="4" fill="#FDE68A"/><circle cx="300" cy="180" r="4" fill="#FDE68A"/><circle cx="80" cy="200" r="4" fill="#FDE68A"/><circle cx="350" cy="240" r="4" fill="#FDE68A"/>
-<rect x="90" y="120" width="220" height="150" rx="14" fill="#FDE68A"/>
-<rect x="110" y="140" width="70" height="70" rx="10" fill="#1E3A8A"/>
-<rect x="220" y="140" width="70" height="70" rx="10" fill="#1E3A8A"/>
-<rect x="176" y="222" width="52" height="48" rx="8" fill="#B45309"/>
-<circle cx="300" cy="70" r="44" fill="#FDE68A"/><circle cx="284" cy="60" r="10" fill="#FDE68A" opacity="0.6"/>
-<circle cx="316" cy="86" r="7" fill="#FDE68A" opacity="0.6"/>
-</svg>
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#F0FDF4"/><path d="M50 50h300v200H50z" fill="#16A34A" fill-opacity="0.1" stroke="#14532D" stroke-width="4"/><path d="M100 80h200v140H100z" fill="#fff" stroke="#14532D" stroke-width="4"/><circle cx="320" cy="60" r="30" fill="#FDE047" stroke="#14532D" stroke-width="4"/><path d="M120 150c0-40 30-60 60-60 30 0 60 20 60 60s-30 60-60 60-60-20-60-60z" fill="#A1A1AA" stroke="#14532D" stroke-width="4"/><ellipse cx="150" cy="130" rx="8" ry="12" fill="#14532D"/><ellipse cx="210" cy="130" rx="8" ry="12" fill="#14532D"/><path d="M140 180q40 20 80 0" stroke="#14532D" stroke-width="4" fill="none"/><path d="M100 220h200v30H100z" fill="#16A34A" stroke="#14532D" stroke-width="4"/><path d="M110 230h20v10h-20z" fill="#14532D"/><path d="M140 230h20v10h-20z" fill="#14532D"/><path d="M170 230h20v10h-20z" fill="#14532D"/><path d="M200 230h20v10h-20z" fill="#14532D"/><path d="M230 230h20v10h-20z" fill="#14532D"/><path d="M260 230h20v10h-20z" fill="#14532D"/></svg>

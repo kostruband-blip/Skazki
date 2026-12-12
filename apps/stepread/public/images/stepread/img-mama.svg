@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="img-mama">
-<rect x="0" y="0" width="400" height="300" fill="#F0FDF4"/><ellipse cx="200" cy="300" rx="230" ry="60" fill="#BBF7D0"/>
-<rect x="70" y="90" width="120" height="160" rx="16" fill="#fff" stroke="#86EFAC" stroke-width="6"/>
-<rect x="88" y="112" width="84" height="60" rx="8" fill="#BFDBFE"/>
-
-<circle cx="250" cy="184" r="26" fill="#FDE68A"/>
-<path d="M224 174 a26 26 0 0 1 52 0 q-26 -14 -52 0" fill="#7C2D12"/>
-<rect x="226" y="210" width="48" height="56" rx="16" fill="#F472B6"/>
-<circle cx="241" cy="182" r="4" fill="#2B2B3A"/><circle cx="259" cy="182" r="4" fill="#2B2B3A"/>
-<path d="M243 194 Q250 200 257 194" stroke="#2B2B3A" stroke-width="3" fill="none" stroke-linecap="round"/>
-<rect x="236" y="150" width="56" height="40" rx="6" fill="#FDE68A" stroke="#F59E0B" stroke-width="4"/>
-<path d="M264 150 v40" stroke="#F59E0B" stroke-width="3"/>
-</svg>
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="300" fill="#F0FDF4"/><path d="M50 250h300v40H50z" fill="#16A34A" stroke="#14532D" stroke-width="4"/><path d="M120 120c-30 0-50 30-50 70s20 70 50 70 50-30 50-70-20-70-50-70z" fill="#D1D5DB" stroke="#14532D" stroke-width="4"/><path d="M100 160c5 0 10 5 10 10s-5 10-10 10-10-5-10-10 5-10 10-10zM140 160c5 0 10 5 10 10s-5 10-10 10-10-5-10-10 5-10 10-10z" fill="#14532D"/><path d="M120 200c10 10 30 10 40 0" stroke="#14532D" stroke-width="4" fill="none"/><path d="M220 140c-20 0-35 20-35 45s15 45 35 45 35-20 35-45-15-45-35-45z" fill="#FCA5A5" stroke="#14532D" stroke-width="4"/><path d="M205 170c5 0 8 6 8 12s-3 12-8 12-8-6-8-12 3-12 8-12zM235 170c5 0 8 6 8 12s-3 12-8 12-8-6-8-12 3-12 8-12z" fill="#14532D"/><path d="M210 210c10-5 30-5 40 0" stroke="#14532D" stroke-width="4" fill="none"/><path d="M260 180h80v60H260z" fill="#FEF3C7" stroke="#14532D" stroke-width="4"/><path d="M270 190h60v40H270z" fill="#FFF" stroke="#14532D" stroke-width="2"/><path d="M280 200h40v5M280 210h40v5M280 220h40v5" stroke="#14532D" stroke-width="2"/></svg>
