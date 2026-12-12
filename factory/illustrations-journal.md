@@ -89,3 +89,17 @@
 | 2026-12-12 | pravila-bezopasnosti-na-doro | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 2309841129 | 4 (фикс.) |
 | 2026-12-12 | pravila-bezopasnosti-na-doro | img-traffic-light.png | @cf/black-forest-labs/flux-2-klein-4b | 2864942806 | 4 (фикс.) |
 | 2026-12-12 | soundplay | mascot-joy.png | @cf/black-forest-labs/flux-2-klein-4b | 1332911619 | 4 (фикс.) |
+| 2026-12-12 | stepread | hero-mascot.png | @cf/black-forest-labs/flux-2-klein-4b | 1409796119 | 4 (фикс.) |
+| 2026-12-12 | stepread | mascot-joy.png | @cf/black-forest-labs/flux-2-klein-4b | 3526568518 | 4 (фикс.) |
+| 2026-12-12 | stepread | mascot-support.png | @cf/black-forest-labs/flux-2-klein-4b | 3987058917 | 4 (фикс.) |
+| 2026-12-12 | stepread | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 1676947468 | 4 (фикс.) |
+| 2026-12-12 | stepread | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 1867716035 | 4 (фикс.) |
+| 2026-12-12 | stepread | diploma-art.png | @cf/black-forest-labs/flux-2-klein-4b | 2397288386 | 4 (фикс.) |
+| 2026-12-12 | stepread | img-mama.png | @cf/black-forest-labs/flux-2-klein-4b | 2836990433 | 4 (фикс.) |
+| 2026-12-12 | stepread | img-papa.png | @cf/black-forest-labs/flux-2-klein-4b | 1371732456 | 4 (фикс.) |
+| 2026-12-12 | stepread | img-cat.png | @cf/black-forest-labs/flux-2-klein-4b | 1544272527 | 4 (фикс.) |
+| 2026-12-12 | stepread | img-hen.png | @cf/black-forest-labs/flux-2-klein-4b | 589800195 | 4 (фикс.) |
+| 2026-12-12 | stepread | img-dog.png | @cf/black-forest-labs/flux-2-klein-4b | 399031628 | 4 (фикс.) |
+| 2026-12-12 | stepread | img-moon.png | @cf/black-forest-labs/flux-2-klein-4b | 1559074593 | 4 (фикс.) |
+| 2026-12-12 | stepread | img-tree.png | @cf/black-forest-labs/flux-2-klein-4b | 1119372546 | 4 (фикс.) |
+| 2026-12-12 | stepread | img-apple.png | @cf/black-forest-labs/flux-2-klein-4b | 131880279 | 4 (фикс.) |
