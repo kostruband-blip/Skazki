@@ -39,11 +39,12 @@ jobs:
           fi
           printf '%s\n' "$OUT" | tail -n 8
           printf '%s\n' "$OUT" | grep -o 'seed=[0-9]*' | sort -u | sed 's/^/::notice::seed /' || true
-      - name: Артефакт (картинка + app.json + журнал)
-        uses: actions/upload-artifact@v4
-        with:
-          name: safekids-celebrate
-          path: |
-            apps/safekids/public/images/safekids/mascot-celebrate.png
-            apps/safekids/app.json
-            factory/illustrations-journal.md
+      - name: Залить результат в ветку
+        run: |
+          set -euo pipefail
+          git config user.name "factory-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add apps/safekids/public/images/safekids/mascot-celebrate.png apps/safekids/app.json factory/illustrations-journal.md
+          if git diff --staged --quiet; then echo "::error::ничего не изменилось"; exit 1; fi
+          git commit -m "FLUX: переделка mascot-celebrate (safekids) — белка с ногами и ступнями"
+          git push origin "HEAD:refs/heads/arena/5346ed6a-skazki"
