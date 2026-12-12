@@ -85,3 +85,4 @@
 | 2026-12-12 | soundplay | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 3452254501 | 4 (фикс.) |
 | 2026-12-12 | soundplay | mascot-joy.png | @cf/black-forest-labs/flux-2-klein-4b | 1332911619 | 4 (фикс.) |
 | 2026-12-12 | soundplay | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 3452254501 | 4 (фикс.) |
+| 2026-12-12 | soundplay | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 2991764102 | 4 (фикс.) |
