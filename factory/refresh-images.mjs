@@ -152,9 +152,10 @@ function imageJobs(app, mascot) {
     const id = fileOf(file);
     if (seen.has(id)) continue;
     seen.add(id);
-    jobs.push({ id, scene: EN_SCENES[id] || scene });
+    jobs.push({ id, scene: EN_SCENES[`${app.slug}:${id}`] || EN_SCENES[id] || scene });
   }
-  const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[aror(`неизвестный движок: ${app.engine}`);
+  const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
+  if (!key) throw new Error(`неизвестный движок: ${app.engine}`);
   for (const x of app[key] || []) {
     // Имя файла берём из app.json (у ручных приложений свои имена: img-elephant, step-road)
     const id = x.image ? fileOf(x.image) : `img-${x.id}`;
@@ -406,6 +407,4 @@ async function main() {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   main().catch((e) => { console.error('FAIL: ' + e.message); process.exit(1); });
-}
- e.message); process.exit(1); });
 }
