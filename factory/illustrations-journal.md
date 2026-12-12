@@ -36,3 +36,8 @@
 | 2026-12-12 | safekids | step-home.png | @cf/black-forest-labs/flux-2-klein-4b | 989769745 | 4 (фикс.) |
 | 2026-12-12 | safekids | step-water.png | @cf/black-forest-labs/flux-2-klein-4b | 538463426 | 4 (фикс.) |
 | 2026-12-12 | safekids | step-emergency.png | @cf/black-forest-labs/flux-2-klein-4b | 8891075 | 4 (фикс.) |
+| 2026-12-12 | safekids | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 684554733 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-road.png | @cf/black-forest-labs/flux-2-klein-4b | 1844587071 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-stranger.png | @cf/black-forest-labs/flux-2-klein-4b | 529279346 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-store.png | @cf/black-forest-labs/flux-2-klein-4b | 978165473 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-water.png | @cf/black-forest-labs/flux-2-klein-4b | 538463426 | 4 (фикс.) |
