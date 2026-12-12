@@ -103,3 +103,4 @@
 | 2026-12-12 | stepread | img-moon.png | @cf/black-forest-labs/flux-2-klein-4b | 1559074593 | 4 (фикс.) |
 | 2026-12-12 | stepread | img-tree.png | @cf/black-forest-labs/flux-2-klein-4b | 1119372546 | 4 (фикс.) |
 | 2026-12-12 | stepread | img-apple.png | @cf/black-forest-labs/flux-2-klein-4b | 131880279 | 4 (фикс.) |
+| 2026-12-12 | stepread | hero-mascot.png | @cf/black-forest-labs/flux-2-klein-4b | 1409796119 | 4 (фикс.) |
