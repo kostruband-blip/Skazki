@@ -18,3 +18,9 @@
 | 2026-12-12 | safekids | step-road.png | @cf/black-forest-labs/flux-2-klein-4b | 1844587071 | 4 (фикс.) |
 | 2026-12-12 | safekids | step-home.png | @cf/black-forest-labs/flux-2-klein-4b | 989769745 | 4 (фикс.) |
 | 2026-12-12 | safekids | step-emergency.png | @cf/black-forest-labs/flux-2-klein-4b | 8891075 | 4 (фикс.) |
+| 2026-12-12 | pravila-bezopasnosti-na-doro | img-red-and-green.png | flux-2-klein-4b | 3645377664 | 4 (фикс.) |
+| 2026-12-12 | pravila-bezopasnosti-na-doro | img-traffic-light.png | flux-2-klein-4b | 1834983977 | 4 (фикс.) |
+| 2026-12-12 | pravila-bezopasnosti-na-doro | mascot-joy.png | @cf/black-forest-labs/flux-2-klein-4b | 689318392 | 4 (фикс.) |
+| 2026-12-12 | pravila-bezopasnosti-na-doro | mascot-support.png | @cf/black-forest-labs/flux-2-klein-4b | 882646815 | 4 (фикс.) |
+| 2026-12-12 | pravila-bezopasnosti-na-doro | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 2386234538 | 4 (фикс.) |
+| 2026-12-12 | pravila-bezopasnosti-na-doro | diploma-art.png | @cf/black-forest-labs/flux-2-klein-4b | 3834217204 | 4 (фикс.) |
