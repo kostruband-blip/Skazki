@@ -99,6 +99,15 @@ export function auditImage(file) {
   const errors = [];
   if (!existsSync(file)) return [`${basename(file)}: файл не существует`];
   const size = statSync(file).size;
+  if (/\.(png|jpe?g)$/i.test(file)) {
+    // FLUX-иллюстрации: настоящий PNG/JPEG разумного размера
+    const buf = readFileSync(file);
+    if (size <= 5000) errors.push(`${basename(file)} размер ${size}B ≤ 5KB — не похоже на иллюстрацию`);
+    if (size > 10 * 1024 * 1024) errors.push(`${basename(file)} размер ${size}B > 10MB`);
+    if (/\.png$/i.test(file) && buf.toString('ascii', 1, 4) !== 'PNG') errors.push(`${basename(file)}: нет подписи PNG`);
+    if (/\.jpe?g$/i.test(file) && (buf[0] !== 0xff || buf[1] !== 0xd8)) errors.push(`${basename(file)}: нет подписи JPEG`);
+    return errors;
+  }
   if (size <= 500) errors.push(`${basename(file)} размер ${size}B ≤ 500B`);
   if (size > 25600) errors.push(`${basename(file)} размер ${size}B > 25KB`);
   const svg = readFileSync(file, 'utf8');
@@ -115,7 +124,7 @@ function referencedImages(app) {
   const add = (v) => {
     if (typeof v !== 'string') return;
     const clean = v.split('?')[0]; // ?v=2 — сброс кэша браузера, файл один
-    if (clean.endsWith('.svg')) refs.add(clean);
+    if (/\.(svg|png|jpe?g)$/i.test(clean)) refs.add(clean);
   };
   const walk = (node) => {
     if (typeof node === 'string') add(node);
