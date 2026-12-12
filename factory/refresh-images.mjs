@@ -29,7 +29,7 @@ const FOOTER_BLOCK = 'Rich vibrant colors, expressive facial features, clean com
 // но переводятся в одно конкретное действие; никаких отрицаний и вторых сюжетов).
 const EN_SCENES = {
   // stepread «Читаю по слогам»: маскот — сова, крылья по бокам без рук
-  'stepread:hero-mascot': 'A cute little owl with big round curious eyes, soft cream and brown feathers and a small orange beak, standing full body on a thick green tree branch, both sides have soft feathered wings, one wing raised in a friendly wave, sunny garden with colorful flowers and green leaves.',
+  'stepread:hero-mascot': 'A cute little owl with big round curious eyes, soft cream and brown feathers and a small orange beak, standing full body on a thick green tree branch and lifting one soft feathered wing high in a cheerful greeting, its wing tip a smooth fan of rounded feathers, sunny garden with colorful flowers and green leaves.',
   'stepread:mascot-joy': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, jumping joyfully from a green tree branch with both soft feathered wings raised up in the air, a happy open smile, colorful leaves and a bright blue sky.',
   'stepread:mascot-support': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, sitting on a thick green tree branch and spreading both soft feathered wings wide in a warm friendly gesture, kind smiling face, sunny garden with colorful flowers.',
   'stepread:mascot-celebrate': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, celebrating with both soft feathered wings raised high among colorful falling stars and confetti, a huge joyful open smile, festive bright background.',
