@@ -39,7 +39,7 @@ const EN_SCENES = {
   // zooquiz — узнаваемые животные для вопросов викторины
   'img-elephant': 'A friendly gray elephant standing on the African savanna and smiling gently, big floppy ears and a long curved trunk, a few flat-topped acacia trees and golden grass around, bright blue sky with soft clouds, warm sunlight.',
   'img-fish': 'A cheerful orange fish swimming in clear blue water, green seaweed and colorful round pebbles at the bottom, small bubbles rising to the surface, sunlight rays coming from above, lively and bright.',
-  'img-hen': 'A happy brown hen standing proudly next to a straw nest with three white eggs, a red wooden barn and a fence behind, green grass and tiny flowers, bright sunny day.',
+  'img-hen': 'One single happy brown hen with a red comb standing proudly beside a straw nest with three white eggs, her whole body clearly separate and complete, a red wooden barn and a fence behind, green grass and tiny flowers, bright sunny day.',
   'img-cow': 'A friendly black and white spotted cow standing on a green meadow with flowers, chewing grass with a calm happy face, a wooden fence and a few trees behind, bright blue sky.',
   'img-bigsmall': 'A huge gray elephant standing next to a tiny little gray mouse on golden savanna grass, the elephant looking down kindly at the mouse, the huge and tiny size difference clearly visible, bright sunny day.',
   'img-forest': 'A gray wolf standing among tall green pine trees in a dense forest, ferns and small mushrooms on the mossy ground, soft sunbeams shining through the trees, a calm friendly look.',
