@@ -95,7 +95,7 @@ jobs:
           jq -r '"::notice::стек текста (\(.text | length)): \(.text | join(", "))"' /tmp/stacks.json
           jq -r '"::notice::стек картинок (\(.image | length)): \(.image | join(", "))"' /tmp/stacks.json
 
-      - name: Генерация приложения (тексты + SVG)
+      - name: Генерация приложения (тексты и сцены для иллюстраций)
         if: steps.fuse.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -110,6 +110,43 @@ jobs:
             exit 1
           fi
           printf '%s\n' "$OUT" | tail -n 6
+
+      - name: Иллюстрации FLUX (единый живописный стиль)
+        if: steps.fuse.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID_2: ${{ secrets.CLOUDFLARE_ACCOUNT_ID_2 }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN_2: ${{ secrets.CLOUDFLARE_API_TOKEN_2 }}
+        run: |
+          set -Eeuo pipefail
+          trap 'echo "::error::шаг FLUX (строка $LINENO): $BASH_COMMAND → код $?"' ERR
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ] || [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::error::нет CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN — иллюстрации через FLUX невозможны (Settings → Secrets → Actions)"
+            exit 1
+          fi
+          SLUG=$(jq -r '.slug' /tmp/pick.json)
+          run_flux() {
+            node factory/refresh-images.mjs --slug "$SLUG" --model klein --root "$GITHUB_WORKSPACE" --skip-qa
+          }
+          if ! OUT=$(run_flux 2>&1); then
+            printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 8 | sed 's/^/::error::/'
+            exit 1
+          fi
+          printf '%s\n' "$OUT" | tail -n 6
+          printf '%s\n' "$OUT" | grep -o 'seed=[0-9]*' | sort -u | head -n 5 | sed 's/^/::notice::seed /' || true
+          # Резервный аккаунт Cloudflare: при исчерпании квоты основного — повтор на аккаунте 2
+          if grep -q "QUOTA_EXHAUSTED" <<<"$OUT" && [ -n "${CLOUDFLARE_API_TOKEN_2:-}" ]; then
+            echo "::notice::квота основного аккаунта исчерпана — продолжаем на резервном аккаунте Cloudflare"
+            if ! OUT=$(CLOUDFLARE_API_TOKEN="$CLOUDFLARE_API_TOKEN_2" CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID_2:-$CLOUDFLARE_ACCOUNT_ID}" run_flux 2>&1); then
+              printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 8 | sed 's/^/::error::/'
+              exit 1
+            fi
+            printf '%s\n' "$OUT" | tail -n 6
+          fi
+          if grep -q "QUOTA_EXHAUSTED" <<<"$OUT"; then
+            echo "::notice::квота Workers AI исчерпана — часть картинок осталась в очереди переделки (factory/regen-queue.json)"
+          fi
 
       - name: Зависимости и QA-гейт
         if: steps.fuse.outputs.skip != 'true'
@@ -161,7 +198,7 @@ jobs:
           git config user.name "factory-bot"
           git config user.email "actions@users.noreply.github.com"
           git checkout -b "$BR"
-          git add "apps/$SLUG"
+          git add "apps/$SLUG" factory/illustrations-journal.md factory/regen-queue.json
           git commit -m "Фабрика: ${SLUG} (${ENGINE}, ${AGE})"
           git push -u origin "$BR"
           BODY=$(cat <<EOF

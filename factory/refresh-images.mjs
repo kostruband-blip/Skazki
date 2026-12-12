@@ -176,7 +176,7 @@ function imageJobs(app, mascot) {
     const id = fileOf(file);
     if (seen.has(id)) continue;
     seen.add(id);
-    jobs.push({ id, scene: EN_SCENES[`${app.slug}:${id}`] || EN_SCENES[id] || scene });
+    jobs.push({ id, scene: EN_SCENES[`${app.slug}:${id}`] || EN_SCENES[id] || (app.imageScenes && app.imageScenes[id]) || scene });
   }
   const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
   if (!key) throw new Error(`неизвестный движок: ${app.engine}`);
