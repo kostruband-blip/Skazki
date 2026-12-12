@@ -10,37 +10,37 @@
   "age": "4-6",
   "palette": { "primary": "#9333EA", "bg": "#FAF5FF", "text": "#4C1D95" },
   "images": {
-    "mascot": "/images/soundplay/hero-mascot.png",
-    "joy": "/images/soundplay/mascot-joy.png",
-    "celebrate": "/images/soundplay/mascot-celebrate.png",
-    "pro": "/images/soundplay/pro-card.png"
+    "mascot": "/images/soundplay/hero-mascot.png?v=3",
+    "joy": "/images/soundplay/mascot-joy.png?v=3",
+    "celebrate": "/images/soundplay/mascot-celebrate.png?v=3",
+    "pro": "/images/soundplay/pro-card.png?v=3"
   },
   "freeLevels": 4,
   "cards": [
-    { "id": "cat", "image": "/images/soundplay/img-cat.png", "letter": "М",
+    { "id": "cat", "image": "/images/soundplay/img-cat.png?v=3", "letter": "М",
       "prompt": { "ru": "Как говорит кот?", "uk": "Як каже кіт?", "en": "What does the cat say?" },
       "sound": { "ru": "Мяу!", "uk": "Мяв!", "en": "Meow!" } },
-    { "id": "dog", "image": "/images/soundplay/img-dog.png", "letter": "С",
+    { "id": "dog", "image": "/images/soundplay/img-dog.png?v=3", "letter": "С",
       "prompt": { "ru": "Как говорит собака?", "uk": "Як каже собака?", "en": "What does the dog say?" },
       "sound": { "ru": "Гав-гав!", "uk": "Гав-гав!", "en": "Woof-woof!" } },
-    { "id": "cow", "image": "/images/soundplay/img-cow.png", "letter": "К",
+    { "id": "cow", "image": "/images/soundplay/img-cow.png?v=3", "letter": "К",
       "prompt": { "ru": "Как говорит корова?", "uk": "Як каже корова?", "en": "What does the cow say?" },
       "sound": { "ru": "Му-у!", "uk": "Му-у!", "en": "Moo!" } },
-    { "id": "duck", "image": "/images/soundplay/img-duck.png", "letter": "У",
+    { "id": "duck", "image": "/images/soundplay/img-duck.png?v=3", "letter": "У",
       "prompt": { "ru": "Как говорит утка?", "uk": "Як каже качка?", "en": "What does the duck say?" },
       "sound": { "ru": "Кря-кря!", "uk": "Квак-квак!", "en": "Quack-quack!" } },
-    { "id": "horse", "image": "/images/soundplay/img-horse.png", "letter": "Л",
+    { "id": "horse", "image": "/images/soundplay/img-horse.png?v=3", "letter": "Л",
       "prompt": { "ru": "Как говорит лошадь?", "uk": "Як каже кінь?", "en": "What does the horse say?" },
       "sound": { "ru": "Иго-го!", "uk": "Іго-го!", "en": "Neigh!" } },
-    { "id": "rooster", "image": "/images/soundplay/img-rooster.png", "letter": "П",
+    { "id": "rooster", "image": "/images/soundplay/img-rooster.png?v=3", "letter": "П",
       "prompt": { "ru": "Как говорит петух?", "uk": "Як каже півень?", "en": "What does the rooster say?" },
       "sound": { "ru": "Ку-ка-ре-ку!", "uk": "Ку-ку-рі-ку!", "en": "Cock-a-doodle-doo!" } },
-    { "id": "sheep", "image": "/images/soundplay/img-sheep.png", "letter": "О",
+    { "id": "sheep", "image": "/images/soundplay/img-sheep.png?v=3", "letter": "О",
       "prompt": { "ru": "Как говорит овца?", "uk": "Як каже вівця?", "en": "What does the sheep say?" },
       "sound": { "ru": "Бе-е!", "uk": "Бе-е!", "en": "Baa!" } }
   ],
   "pro": {
-    "image": "/images/soundplay/pro-card.png",
+    "image": "/images/soundplay/pro-card.png?v=3",
     "title": { "ru": "Полный курс звуков", "uk": "Повний курс звуків", "en": "The full sounds course" },
     "text": {
       "ru": "Буквы, слоги, песенки и PDF-тетрадь для печати — в Telegram.",
@@ -54,7 +54,7 @@
     ]
   },
   "diploma": {
-    "image": "/images/soundplay/diploma-art.png",
+    "image": "/images/soundplay/diploma-art.png?v=3",
     "title": { "ru": "Ты знаешь звуки!", "uk": "Ти знаєш звуки!", "en": "You know your sounds!" },
     "text": { "ru": "Введи имя — и забери грамоту для печати.", "uk": "Введи ім'я — і забери грамоту для друку.", "en": "Type a name to get the printable certificate." }
   }

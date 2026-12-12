@@ -21,15 +21,15 @@
     "text": "#3B332E"
   },
   "images": {
-    "mascot": "/images/pravila-bezopasnosti-na-doro/hero-mascot.png",
-    "joy": "/images/pravila-bezopasnosti-na-doro/mascot-joy.png",
-    "celebrate": "/images/pravila-bezopasnosti-na-doro/mascot-celebrate.png",
-    "pro": "/images/pravila-bezopasnosti-na-doro/pro-card.png",
-    "sticker": "/images/pravila-bezopasnosti-na-doro/sticker-reward.png"
+    "mascot": "/images/pravila-bezopasnosti-na-doro/hero-mascot.png?v=3",
+    "joy": "/images/pravila-bezopasnosti-na-doro/mascot-joy.png?v=3",
+    "celebrate": "/images/pravila-bezopasnosti-na-doro/mascot-celebrate.png?v=3",
+    "pro": "/images/pravila-bezopasnosti-na-doro/pro-card.png?v=3",
+    "sticker": "/images/pravila-bezopasnosti-na-doro/sticker-reward.png?v=3"
   },
   "freeLevels": 4,
   "pro": {
-    "image": "/images/pravila-bezopasnosti-na-doro/pro-card.png",
+    "image": "/images/pravila-bezopasnosti-na-doro/pro-card.png?v=3",
     "title": {
       "ru": "Полный интерактивный курс",
       "uk": "Повний інтерактивний курс",
@@ -59,7 +59,7 @@
     ]
   },
   "diploma": {
-    "image": "/images/pravila-bezopasnosti-na-doro/diploma-art.png",
+    "image": "/images/pravila-bezopasnosti-na-doro/diploma-art.png?v=3",
     "title": {
       "ru": "Грамота знатока дороги",
       "uk": "Грамота знавця дороги",
@@ -85,7 +85,7 @@
         "en": "The traffic light helps cars and pedestrians get along on the street. A car traffic light has three lights — red, yellow, and green — drivers watch those. And pedestrians have their own traffic light with only two lights! Let’s meet them!"
       },
       "scene": "Два светофора стоят рядом на солнечной улице возле деревьев: автомобильный с тремя огоньками и пешеходный с двумя огоньками — красным человечком сверху и зелёным снизу.",
-      "image": "/images/pravila-bezopasnosti-na-doro/img-traffic-light.png"
+      "image": "/images/pravila-bezopasnosti-na-doro/img-traffic-light.png?v=3"
     },
     {
       "id": "red-and-green",
@@ -100,7 +100,7 @@
         "en": "The pedestrian light shows a little person. Red person — wait on the sidewalk. Green person — you may cross the street. And never cross on the green light of a car traffic light: cars are moving there!"
       },
       "scene": "Пешеходный светофор крупно: красный человечек — стоять, зелён — переходить; рядом маленький автомобильный светофор и полосатый переход.",
-      "image": "/images/pravila-bezopasnosti-na-doro/img-red-and-green.png"
+      "image": "/images/pravila-bezopasnosti-na-doro/img-red-and-green.png?v=3"
     },
     {
       "id": "zebra-crossing",
@@ -115,7 +115,7 @@
         "en": "White stripes on the dark asphalt look like a friendly striped zebra. This is a pedestrian crossing. All drivers know it, slow down, and kindly let people pass."
       },
       "scene": "Широкий пешеходный переход с белыми полосками на чистой дороге рядом с парком.",
-      "image": "/images/pravila-bezopasnosti-na-doro/img-zebra-crossing.png"
+      "image": "/images/pravila-bezopasnosti-na-doro/img-zebra-crossing.png?v=3"
     },
     {
       "id": "hold-hands",
@@ -130,7 +130,7 @@
         "en": "Near the road, always hold tightly onto mom, dad, or another grown-up's hand. Adults help pick the safest moment to step forward, and walking together is safe and fun."
       },
       "scene": "Малыш идет за руку со взрослым по широкому тротуару среди цветущих кустов.",
-      "image": "/images/pravila-bezopasnosti-na-doro/img-hold-hands.png"
+      "image": "/images/pravila-bezopasnosti-na-doro/img-hold-hands.png?v=3"
     },
     {
       "id": "look-around",
@@ -145,7 +145,7 @@
         "en": "Before stepping onto the crosswalk, always stop. Look to the left, then to the right, and then left again. Make sure all cars have stopped and are waiting for you."
       },
       "scene": "Внимательный сказочный зайчик стоит перед пешеходным переходом на тихой улочке.",
-      "image": "/images/pravila-bezopasnosti-na-doro/img-look-around.png"
+      "image": "/images/pravila-bezopasnosti-na-doro/img-look-around.png?v=3"
     },
     {
       "id": "safe-walk",
@@ -160,7 +160,7 @@
         "en": "Now you know the main rules! Playgrounds and parks are for games, sidewalks are for walking, and we cross roads calmly on zebra stripes holding hands with grownups. Great job!"
       },
       "scene": "Дети дружно играют с мячом на огороженной зеленой площадке во дворе дома.",
-      "image": "/images/pravila-bezopasnosti-na-doro/img-safe-walk.png"
+      "image": "/images/pravila-bezopasnosti-na-doro/img-safe-walk.png?v=3"
     }
   ]
 }
