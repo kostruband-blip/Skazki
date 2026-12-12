@@ -81,7 +81,7 @@ export default function QuizApp({ data, lang }: { data: QuizData; lang: Lang }) 
           </div>
           {picked !== null && (
             <div className="ak-reactions">
-              <Mascot small src={picked === q.correct ? data.images.joy : data.images.support} alt="" />
+              <Mascot small src={picked === q.correct ? data.images.joy : data.images.mascot} alt="" />
               <p className="ak-p" role="status">
                 {picked === q.correct ? t(lang, 'correct') : t(lang, 'almost')}
               </p>

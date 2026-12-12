@@ -28,14 +28,60 @@ const FOOTER_BLOCK = 'Rich vibrant colors, expressive facial features, clean com
 // Английские описания ОДНОГО действия для шагов (сцены строятся из текста шага,
 // но переводятся в одно конкретное действие; никаких отрицаний и вторых сюжетов).
 const EN_SCENES = {
-  'step-road': 'A cheerful 6-year-old child walking across a wide white zebra crosswalk on a city street, glancing at a pedestrian traffic light on a pole with a glowing green light at the bottom and a red light at the top, trees and colorful houses along the street, bright sunny day.',
-  'step-stranger': 'A confident 6-year-old child stepping back and raising one open hand high with the palm facing forward in a clear stop gesture toward an unfamiliar adult holding out a wrapped gift box, sunny sidewalk with green trees, the child calm and brave.',
+  // chtenie «Читаю по слогам: первые слова»: маскот — лисёнок
+    'chtenie-po-sloham-pervye-slo:mascot-celebrate': 'A cute little red fox with ONE big fluffy tail with a white tip, standing upright and celebrating with both front paws raised among colorful falling stars and confetti, a huge joyful open smile, festive bright background.',
+  'img-bunny': 'A cute white bunny with long soft ears and a small pink nose, sitting upright on green grass in a sunny meadow with colorful flowers, fluffy tail visible, bright cheerful day.',
+  'img-panda': 'A cute giant panda cub sitting and munching a green bamboo stalk with both paws, black and white fluffy fur, bamboo grove with soft green leaves, bright cheerful day.',
+  'img-pony': 'A cute small brown pony with a soft cream mane standing on a green meadow with colorful flowers, full body with all four legs visible, a few soft clouds in the bright sky.',
+  'img-rainbow': 'A big bright rainbow with clear red orange yellow green blue and violet bands arching across a fresh blue sky after rain, green meadow with colorful flowers below, small white clouds.',
+  'img-robot': 'A cute friendly toy robot with a round head, big round eyes and a smiling metal face, standing full body on a green meadow with colorful flowers, arms relaxed at its sides, bright cheerful day.',
+  'img-water': 'A clear blue mountain stream with water flowing gently over smooth stones between green grassy banks and colorful wildflowers, sunlight sparkling on the water, bright cheerful day.',
+  'img-winter': 'A cozy winter scene with a small wooden house with a snow-covered roof, soft white snow on pine trees and on the ground, gentle snowflakes falling from a pale blue winter sky.',
+  // stepread «Читаю по слогам»: маскот — сова, крылья по бокам без рук
+  'stepread:hero-mascot': 'A cute little owl with big round curious eyes, soft cream and brown feathers and a small orange beak, standing full body on a thick green tree branch and lifting one soft feathered wing high in a cheerful greeting, its wing tip a smooth fan of rounded feathers, sunny garden with colorful flowers and green leaves.',
+  'stepread:mascot-joy': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, jumping joyfully from a green tree branch with both soft feathered wings raised up in the air, a happy open smile, colorful leaves and a bright blue sky.',
+  'stepread:mascot-support': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, sitting on a thick green tree branch and spreading both soft feathered wings wide in a warm friendly gesture, kind smiling face, sunny garden with colorful flowers.',
+  'stepread:mascot-celebrate': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, celebrating with both soft feathered wings raised high among colorful falling stars and confetti, a huge joyful open smile, festive bright background.',
+  'stepread:pro-card': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, standing beside a happy little boy on green grass under a big friendly tree, soft feathered wings folded neatly on both sides of its body, a big red gift box with a golden ribbon on the grass between them, colorful flowers and a soft sunny sky.',
+  'img-mama': 'A kind smiling young mother in her thirties, a grown-up woman with warm brown hair in a soft bun, wearing a soft green dress, standing full body in a sunny garden with colorful flowers, both hands relaxed at her sides, warm happy face, bright cheerful day.',
+  'img-papa': 'A kind smiling father with short dark hair and a blue shirt and brown trousers, standing full body in a sunny garden with colorful flowers, both hands relaxed at his sides, warm happy face, bright cheerful day.',
+  'stepread:img-cat': 'A fluffy ginger cat sitting on a wooden porch step in a sunny garden, tail curled neatly around its front paws, green eyes and a small pink nose, colorful flowers nearby, bright cheerful day.',
+  'stepread:img-hen': 'A fluffy brown hen standing on green grass at a sunny farmyard, red comb and a small yellow beak, a red barn softly blurred behind, colorful wildflowers nearby, warm morning light.',
+  'stepread:img-dog': 'A friendly brown and white puppy sitting on green grass in a sunny garden, happy face with floppy ears, tail curled beside its paws, colorful flowers nearby, bright cheerful day.',
+  'stepread:img-moon': 'A big glowing yellow crescent moon in a deep blue starry night sky above a quiet village with small houses with warm glowing windows and dark green trees, soft peaceful light.',
+  'stepread:img-tree': 'A big beautiful apple tree with a thick brown trunk and lush green leaves and red apples among the branches, standing on green grass in a sunny meadow with colorful flowers, bright cheerful day.',
+  'stepread:img-apple': 'One small realistic red apple with smooth glossy red skin, a short brown stem and one green leaf, sitting near the middle of a very wide wooden table that fills the lower half of the frame, the apple small against the broad tabletop, soft warm light and a plain pale wall behind.',
+  'step-road': 'A cheerful 6-year-old child walking across a wide white zebra crosswalk on a city street, glancing at a pedestrian traffic light standing on the sidewalk corner beside the road with its pole fixed on the pavement, showing a red standing person pictogram at the top and a glowing green walking person pictogram at the bottom, trees and colorful houses along the street, bright sunny day.',
+  'step-stranger': 'A 6-year-old child with a serious determined face and a closed mouth stepping back from an unfamiliar adult holding out a wrapped gift box, pushing the gift away with one open hand palm forward in a firm refusal gesture, shoulders pulled back, sunny sidewalk with green trees, brave and cautious.',
   'step-home': 'A cheerful 6-year-old child standing in the center of a cozy, brightly lit home living room, stepping back at a safe distance from a wall electrical outlet mounted on the wall, holding one hand up in a friendly stop gesture and smiling knowingly. Warm wooden floor, colorful rug, potted green houseplant, soft sunlight from a window.',
   'step-store': 'A calm 6-year-old child standing still in the middle of a wide aisle in a big bright supermarket, tall shelves with colorful food boxes and fruit stretching far into the distance, ceiling lights overhead, the child waiting bravely in place.',
   'step-water': 'A 6-year-old child in a bright swimsuit and a yellow life vest standing safely at the sandy edge of a blue lake, a smiling parent standing right beside the child, green trees and warm summer sunlight.',
   'step-emergency': 'A calm, brave 6-year-old child standing in a bright green park and talking on a smartphone held to the ear, calling for help, a friendly adult rescue worker in a red helmet arriving beside the child, sunny day.',
-  'img-traffic-light': 'A 6-year-old child standing on a city sidewalk and looking up at a tall pedestrian traffic light on a pole, fully visible in the frame, a glowing red light at the top and a green light at the bottom, a white zebra crosswalk nearby, trees and houses behind, bright day.',
-  'img-red-and-green': 'A 6-year-old child stepping onto a white zebra crosswalk with confidence, one hand pointing at a pedestrian traffic light with a glowing green light at the bottom and a red light at the top, city street with trees, bright sunny day.',
+  'img-traffic-light': 'A large friendly traffic light on a metal pole beside the sidewalk at a zebra crossing, exactly two glowing pictogram windows on its face: one red standing person at the top and one green walking person below it, wide white zebra stripes painted across the road from one sidewalk to the other, a 6-year-old boy smiling on the sidewalk, trees and houses, bright sunny day, storybook watercolor illustration with soft outlines, warm cheerful colors, paper texture, gentle soft lighting.',
+  'img-red-and-green': 'A 6-year-old child stepping onto a white zebra crosswalk with confidence and smiling, one hand pointing at a pedestrian traffic light, fully visible, showing a red standing person pictogram above and a glowing green walking person pictogram below, city street with trees, bright sunny day.',
+  // zooquiz — узнаваемые животные для вопросов викторины
+  'img-elephant': 'A friendly gray elephant standing on the African savanna and smiling gently, big floppy ears and a long curved trunk, a few flat-topped acacia trees and golden grass around, bright blue sky with soft clouds, warm sunlight.',
+  'img-fish': 'A cheerful orange fish swimming in clear blue water, green seaweed and colorful round pebbles at the bottom, small bubbles rising to the surface, sunlight rays coming from above, lively and bright.',
+  'img-hen': 'One single happy brown hen with a red comb standing proudly beside a straw nest with three white eggs, her whole body clearly separate and complete, a red wooden barn and a fence behind, green grass and tiny flowers, bright sunny day.',
+  'img-cow': 'A friendly black and white cow standing on a green meadow with its head raised and mouth open mooing, a wooden fence and colorful flowers around, bright blue sky with soft clouds.',
+  'img-bigsmall': 'A huge gray elephant standing next to a tiny little gray mouse on golden savanna grass, the elephant looking down kindly at the mouse, the huge and tiny size difference clearly visible, bright sunny day.',
+  'img-forest': 'A gray wolf standing among tall green pine trees in a dense forest, ferns and small mushrooms on the mossy ground, soft sunbeams shining through the trees, a calm friendly look.',
+  // наклейка-листик (zooquiz и др.) — переопределяет медаль из базового набора
+  'sticker-leaf': 'A cheerful glossy reward sticker shaped like a bright green maple leaf with visible veins and a thin white sticker border, fresh vivid colors, against a plain bright background.',
+  // soundplay «Звуки и буквы» — звери издают свои звуки
+  'img-cat': 'A cute orange kitten sitting on a cozy windowsill and opening its mouth to meow with a happy face, one front paw raised, a green potted plant nearby, soft warm light.',
+  'img-dog': 'A happy little brown and white puppy standing on green grass and barking bravely with its mouth open and ears up, a red ball beside it, bright sunny day.',
+  'img-duck': 'A cheerful yellow duck standing at the edge of a small blue pond and quacking with its orange beak open, green reeds and tiny water ripples, bright sunny day.',
+  'img-horse': 'A beautiful brown horse standing on a green meadow with its head raised and mouth open neighing, a long flowing mane, wooden fence and trees behind, bright sunny day.',
+  'img-rooster': 'A proud colorful rooster standing on a wooden fence and crowing with its beak open in the morning, red comb and golden tail feathers, a farm with a red barn behind, warm morning light.',
+  'img-sheep': 'A fluffy white sheep standing alone on a green meadow and bleating with its mouth open, soft curly wool, a low stone wall and rolling green hills behind, bright cloudy sky.',
+  'img-bear': 'A big friendly brown bear standing in a green forest and calling out with its mouth open, tall pine trees and berry bushes around, soft daylight through the trees.',
+  // soundplay: попугай — везде зелёные крылья, никаких рук
+  'soundplay:hero-mascot': 'A cheerful green parrot standing full body on a green meadow with colorful flowers, both sides have green feathered wings, one green wing raised in a friendly wave, a small red beak and bright curious eyes, soft forest background.',
+  'soundplay:mascot-joy': 'A cheerful green parrot with a small bright red beak and rosy cheeks, jumping joyfully with both green feathered wings raised up in the air, a happy open smile, green meadow with colorful flowers and a bright blue sky.',
+  'soundplay:mascot-support': 'A cheerful green parrot sitting on green grass with colorful flowers and spreading both green feathered wings wide in a warm friendly gesture, a kind happy face with a small red beak.',
+  'soundplay:mascot-celebrate': 'A cheerful green parrot celebrating with both green feathered wings raised high among colorful falling stars and confetti, a huge joyful open smile showing a small bright red beak, festive bright background.',
+  'soundplay:pro-card': 'A cheerful green parrot with a small red beak, bright curious eyes and green feathered wings folded neatly on both sides of its body, standing beside a happy little boy on a green meadow, a big red gift box with a golden ribbon on the grass between them, colorful flowers and a soft sunny sky.',
   'img-zebra-crossing': 'A 6-year-old child walking across wide white zebra stripes painted on dark asphalt at a pedestrian crosswalk, a car slowing to a gentle stop before the crosswalk, sunny street with trees and houses, the child smiling confidently.',
   'img-hold-hands': 'A 6-year-old child walking hand in hand with a smiling mother along a sidewalk beside a road, both looking ahead happily, green trees and a wooden fence, warm sunny day.',
   'img-look-around': 'A 6-year-old child standing at the edge of a white zebra crosswalk and turning the head to look carefully to the left, one foot forward, cars waiting quietly behind the crosswalk, trees and houses, bright day.',
@@ -96,7 +142,7 @@ function bumpV(p) {
 // чтобы картинка точно соответствовала описанию (правка владельца).
 function sceneFor(app, x, id) {
   // Готовое английское описание одного действия — приоритет (правило FLUX: 1 сюжет на картинку)
-  const en = EN_SCENES[id] || EN_SCENES[x.id];
+  const en = EN_SCENES[`${app.slug}:${id}`] || EN_SCENES[id] || EN_SCENES[`${app.slug}:${x.id}`] || EN_SCENES[x.id];
   if (en) return en;
   if (typeof x.scene === 'string' && x.scene.trim()) return x.scene.trim();
   const title = x.title?.ru || x.title?.uk || x.title?.en || '';
@@ -119,7 +165,7 @@ function imageJobs(app, mascot) {
     [im.joy, `The mascot of this children's app (${mascot}) jumping joyfully with both paws up in the air, big happy smile, green meadow with colorful flowers and a bright sky`],
     [im.support, `The mascot of this children's app (${mascot}) sitting and giving a warm thumbs-up with one paw, kind reassuring smile, cozy green meadow with flowers`],
     [im.celebrate, `The mascot of this children's app (${mascot}) celebrating with both paws raised among colorful falling confetti, huge joyful smile, festive bright background`],
-    [im.pro, `A cheerful 6-year-old child standing on the left and waving one hand happily, and the mascot of this app (${mascot}) standing on the right and waving one paw, a big gift box with a bright ribbon and a golden star on top on the grass beside them, green lawn with small flowers and a plain bright sky`],
+    [im.pro, `A cheerful 6-year-old child standing on the left and waving one hand happily, and the mascot of this app (${mascot}) standing on the right on all four paws with its whole body fully visible from ears to the tip of its tail, waving one paw, a small gift box with a bright ribbon and a golden star on top on the grass in front of them, green lawn with small flowers and a plain bright sky`],
     [app.diploma && app.diploma.image, 'A proud and joyful 6-year-old child with a wide happy smile, holding up high an open rolled diploma scroll tied with colorful ribbons and a smooth shiny gold medal with a plain blank face, cozy bright room with soft warm light'],
     [im.sticker, 'A gold award medal with a bright five-pointed star in the center and a colorful ribbon, glossy and smooth, against a plain bright background']
   ];
@@ -130,7 +176,7 @@ function imageJobs(app, mascot) {
     const id = fileOf(file);
     if (seen.has(id)) continue;
     seen.add(id);
-    jobs.push({ id, scene });
+    jobs.push({ id, scene: EN_SCENES[`${app.slug}:${id}`] || EN_SCENES[id] || scene });
   }
   const key = { missions: 'steps', reader: 'items', trainer: 'cards', quiz: 'questions' }[app.engine];
   if (!key) throw new Error(`неизвестный движок: ${app.engine}`);
