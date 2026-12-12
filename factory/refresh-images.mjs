@@ -55,9 +55,9 @@ const EN_SCENES = {
   'img-bear': 'A big friendly brown bear standing in a green forest and calling out with its mouth open, tall pine trees and berry bushes around, soft daylight through the trees.',
   // soundplay: попугай — везде зелёные крылья, никаких рук
   'soundplay:hero-mascot': 'A cheerful green parrot standing full body on a green meadow with colorful flowers, both sides have green feathered wings, one green wing raised in a friendly wave, a small red beak and bright curious eyes, soft forest background.',
-  'soundplay:mascot-joy': 'A cheerful green parrot jumping joyfully with both green feathered wings raised up in the air, a happy open beak smile, green meadow with colorful flowers and a bright blue sky.',
+  'soundplay:mascot-joy': 'A cheerful green parrot jumping joyfully with both green feathered wings raised up in the air, a happy open smile showing a small bright red beak, green meadow with colorful flowers and a bright blue sky.',
   'soundplay:mascot-support': 'A cheerful green parrot sitting on green grass with colorful flowers and spreading both green feathered wings wide in a warm friendly gesture, a kind happy face with a small red beak.',
-  'soundplay:mascot-celebrate': 'A cheerful green parrot celebrating with both green feathered wings raised high among colorful falling stars and confetti, a huge joyful open-beak smile, festive bright background.',
+  'soundplay:mascot-celebrate': 'A cheerful green parrot celebrating with both green feathered wings raised high among colorful falling stars and confetti, a huge joyful open smile showing a small bright red beak, festive bright background.',
   'img-zebra-crossing': 'A 6-year-old child walking across wide white zebra stripes painted on dark asphalt at a pedestrian crosswalk, a car slowing to a gentle stop before the crosswalk, sunny street with trees and houses, the child smiling confidently.',
   'img-hold-hands': 'A 6-year-old child walking hand in hand with a smiling mother along a sidewalk beside a road, both looking ahead happily, green trees and a wooden fence, warm sunny day.',
   'img-look-around': 'A 6-year-old child standing at the edge of a white zebra crosswalk and turning the head to look carefully to the left, one foot forward, cars waiting quietly behind the crosswalk, trees and houses, bright day.',
