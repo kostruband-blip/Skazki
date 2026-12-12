@@ -130,7 +130,7 @@ function journalLine(rootDir, fields) {
   const f = join(rootDir, 'factory', 'illustrations-journal.md');
   try {
     if (!existsSync(f)) {
-      writeFileSync(f, '# Журнал генерации иллюстраций\n\n| дата | слаг | файл | модель | seed | шаги |\n|---|---|---|---|---|---|\n');
+      writeFileSync(f, '# Журнал генерации иллюстраций\n\nSeed — детерминированная метка генерации от «слаг + номер картинки» (сам API поле seed не принимает, проверено 12.12.2026).\n\n| дата | слаг | файл | модель | seed | шаги |\n|---|---|---|---|---|---|\n');
     }
     appendFileSync(f, `| ${new Date().toISOString().slice(0, 10)} | ${fields.join(' | ')} |\n`);
   } catch { /* журнал не критичен для генерации */ }

@@ -22,11 +22,10 @@ test('seed детерминирован от «слаг + номер карти�
   assert.ok(Number.isInteger(s) && s >= 0 && s <= 0xffffffff);
 });
 
-test('тело запроса — строго {prompt, steps, seed}', () => {
+test('тело запроса — строго {prompt, steps}: seed API не принимает (HTTP 400)', () => {
   const b = buildFluxBody('раз два три', { seed: 42 });
-  assert.deepEqual(Object.keys(b).sort(), ['prompt', 'seed', 'steps']);
+  assert.deepEqual(Object.keys(b).sort(), ['prompt', 'steps']);
   assert.equal(b.steps, 8);
-  assert.equal(b.seed, 42);
   assert.equal(b.prompt, 'раз два три');
-  assert.ok(!('num_steps' in b) && !('width' in b) && !('height' in b), 'нет лишних полей (они дают HTTP 400)');
+  assert.ok(!('seed' in b) && !('num_steps' in b) && !('width' in b) && !('height' in b), 'нет лишних полей (они дают HTTP 400)');
 });

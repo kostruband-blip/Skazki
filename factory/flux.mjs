@@ -50,9 +50,13 @@ export function seedFor(...parts) {
   return h >>> 0;
 }
 
-// Тело запроса к Workers AI — строго эти три поля.
-export function buildFluxBody(prompt, { seed = 0, steps = 8 } = {}) {
-  return { prompt: truncatePrompt(prompt), steps, seed: seed >>> 0 };
+// Тело запроса к Workers AI — {prompt, steps}.
+// ВАЖНО (проверено на живом API 12.12.2026): поле 'seed' схема REST-эндпоинта
+// отвергает — HTTP 400 «Additional or unevaluated properties '/seed' not allowed»,
+// хотя в документации модели оно указано. Поэтому seed НЕ передаётся в запрос,
+// но детерминированно вычисляется от «слаг + номер картинки» и пишется в журнал.
+export function buildFluxBody(prompt, { steps = 8 } = {}) {
+  return { prompt: truncatePrompt(prompt), steps };
 }
 
 export async function parseFluxImage(res) {
@@ -85,8 +89,8 @@ export async function generateImage(prompt, opts = {}) {
     steps = 8
   } = opts;
   const { accountId, token } = cfFromEnv(env);
-  const body = buildFluxBody(prompt, { seed, steps });
-  log(`FLUX ${MODEL_NAME} seed=${body.seed} steps=${body.steps} prompt=${body.prompt.length} символов`);
+  const body = buildFluxBody(prompt, { steps });
+  log(`FLUX ${MODEL_NAME} seed=${seed >>> 0} (метка журнала; API поле seed не принимает) steps=${body.steps} prompt=${body.prompt.length} символов`);
   let lastErr;
   for (let attempt = 1; attempt <= retries; attempt++) {
     let res;
