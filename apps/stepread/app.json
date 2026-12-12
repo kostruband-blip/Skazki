@@ -18,17 +18,17 @@
     "text": "#14532D"
   },
   "images": {
-    "mascot": "/images/stepread/hero-mascot.png?v=3",
-    "joy": "/images/stepread/mascot-joy.png?v=3",
-    "support": "/images/stepread/mascot-support.png?v=3",
-    "celebrate": "/images/stepread/mascot-celebrate.png?v=3",
-    "pro": "/images/stepread/pro-card.png?v=3"
+    "mascot": "/images/stepread/hero-mascot.png?v=4",
+    "joy": "/images/stepread/mascot-joy.png?v=4",
+    "support": "/images/stepread/mascot-support.png?v=4",
+    "celebrate": "/images/stepread/mascot-celebrate.png?v=4",
+    "pro": "/images/stepread/pro-card.png?v=4"
   },
   "freeLevels": 4,
   "items": [
     {
       "id": "mama",
-      "image": "/images/stepread/img-mama.png?v=3",
+      "image": "/images/stepread/img-mama.png?v=4",
       "word": {
         "ru": "мама",
         "uk": "мама",
@@ -56,7 +56,7 @@
     },
     {
       "id": "papa",
-      "image": "/images/stepread/img-papa.png?v=3",
+      "image": "/images/stepread/img-papa.png?v=4",
       "word": {
         "ru": "папа",
         "uk": "тато",
@@ -84,7 +84,7 @@
     },
     {
       "id": "cat",
-      "image": "/images/stepread/img-cat.png?v=3",
+      "image": "/images/stepread/img-cat.png?v=4",
       "word": {
         "ru": "кот",
         "uk": "кіт",
@@ -109,7 +109,7 @@
     },
     {
       "id": "hen",
-      "image": "/images/stepread/img-hen.png?v=3",
+      "image": "/images/stepread/img-hen.png?v=4",
       "word": {
         "ru": "курица",
         "uk": "курка",
@@ -137,7 +137,7 @@
     },
     {
       "id": "dog",
-      "image": "/images/stepread/img-dog.png?v=3",
+      "image": "/images/stepread/img-dog.png?v=4",
       "word": {
         "ru": "собака",
         "uk": "собака",
@@ -166,7 +166,7 @@
     },
     {
       "id": "moon",
-      "image": "/images/stepread/img-moon.png?v=3",
+      "image": "/images/stepread/img-moon.png?v=4",
       "word": {
         "ru": "луна",
         "uk": "місяць",
@@ -193,7 +193,7 @@
     },
     {
       "id": "tree",
-      "image": "/images/stepread/img-tree.png?v=3",
+      "image": "/images/stepread/img-tree.png?v=4",
       "word": {
         "ru": "дерево",
         "uk": "дерево",
@@ -222,7 +222,7 @@
     },
     {
       "id": "apple",
-      "image": "/images/stepread/img-apple.png?v=3",
+      "image": "/images/stepread/img-apple.png?v=4",
       "word": {
         "ru": "яблоко",
         "uk": "яблуко",
@@ -252,7 +252,7 @@
     }
   ],
   "pro": {
-    "image": "/images/stepread/pro-card.png?v=3",
+    "image": "/images/stepread/pro-card.png?v=4",
     "title": {
       "ru": "Полная читалка",
       "uk": "Повна читанка",
@@ -282,7 +282,7 @@
     ]
   },
   "diploma": {
-    "image": "/images/stepread/diploma-art.png?v=3",
+    "image": "/images/stepread/diploma-art.png?v=4",
     "title": {
       "ru": "Ты читаешь по слогам!",
       "uk": "Ти читаєш по складах!",
