@@ -35,10 +35,20 @@ on:
         type: boolean
         default: false
       probe_scene:
-        description: 'id сцены для пробы (например step-store); пусто — step-store'
+        description: 'id сцены для пробы, можно несколько через запятую (например step-store); пусто — step-store'
         required: false
         type: string
         default: ''
+      style_refs:
+        description: 'Образцы стиля для klein (до 4 файлов через запятую); пусто — factory/assets/style-target.png'
+        required: false
+        type: string
+        default: ''
+      probe_count:
+        description: 'Сколько вариантов на сцену в пробе (по умолчанию 3)'
+        required: false
+        type: string
+        default: '3'
 
 permissions:
   contents: write
@@ -86,6 +96,8 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           SLUGS: ${{ inputs.slugs }}
           PROBE_SCENE: ${{ inputs.probe_scene }}
+          STYLE_REFS: ${{ inputs.style_refs }}
+          PROBE_COUNT: ${{ inputs.probe_count }}
         run: |
           set -Eeuo pipefail
           trap 'echo "::error::шаг пробы (строка $LINENO): $BASH_COMMAND"' ERR
@@ -97,8 +109,8 @@ jobs:
           SLUG=$(echo "${SLUGS:-safekids}" | cut -d',' -f1 | tr -d ' ')
           SCENE="${PROBE_SCENE:-step-store}"
           if ! OUT=$(node "$RUNNER_TEMP/tooling/factory/refresh-images.mjs" --slug "$SLUG" \
-              --probe-scene "$SCENE" --probes 3 --model klein \
-              --style-ref factory/assets/style-target.png \
+              --probe-scene "$SCENE" --probes "${PROBE_COUNT:-3}" --model klein \
+              --style-ref "${STYLE_REFS:-factory/assets/style-target.png}" \
               --skip-qa --root "$GITHUB_WORKSPACE" 2>&1); then
             printf '%s\n' "$OUT" | grep -v '^[[:space:]]*$' | tail -n 15 | sed 's/^/::error::/'
             exit 1

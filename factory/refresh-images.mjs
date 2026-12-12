@@ -53,27 +53,34 @@ ${TEXT_RULE}
 Композиция: только герои, нужные по сцене, — без толп, без случайных зрителей и без лишних животных (если сцена явно о них не говорит). Не смешивай черты людей и животных: никаких людей с звериными ушами, мордами или хвостами и никаких зверей в человеческой одежде. Персонаж и все важные предметы целиком внутри кадра, с запасом 10–15% от каждого края; ничего не обрезано, ничего важного не размещай у самых краёв. Цвета — ЯРКИЕ и насыщенные, как в лучших детских книжках с акварелью: сочная зелень, синие и голубые акценты, алые и жёлтые ягоды и цветы, цветные детали одежды и интерьера. Несмотря на мягкий стиль, держи цвет насыщенным: ни в коем случае не блёклые, не выцветшие и не одноцветно-бежевые. Фон живописный и уютный.`;
 }
 
-// Строка про образец стиля — в самое начало промта (при обрезке не теряется)
+// Строка про образцы стиля — в самое начало промта (при обрезке не теряется)
 function refLine(refs) {
   return refs.length
-    ? 'Стиль строго как на приложенном образце (изображение 0): сохрани мазки кисти, палитру и фактуру бумаги.\n'
+    ? 'Стиль строго как на приложенных образцах стиля: сохрани мазки кисти, палитру и фактуру бумаги.\n'
     : '';
 }
 
-// Образец стиля для klein: ужимаем до <512×512 (требование API)
+// Образцы стиля для klein: до 4 картинок через запятую, каждая ужимается до <512×512.
+// Путь ищем сначала в каталоге инструментов (worktree), затем в рабочем дереве приложения.
 async function loadStyleRefs(styleRef, rootDir, log) {
   if (!styleRef) return [];
-  try {
-    const sharp = (await import('sharp')).default;
-    const p = isAbsolute(styleRef) ? styleRef : join(rootDir, styleRef);
-    const raw = readFileSync(p);
-    const buf = await sharp(raw).resize(512, 512, { fit: 'inside', withoutEnlargement: true }).png().toBuffer();
-    log(`образец стиля: ${styleRef} → ${buf.length}B (≤512px)`);
-    return [buf];
-  } catch (e) {
-    log(`образец стиля не загружен (${e.message}) — работаем без него`);
-    return [];
+  const sharp = (await import('sharp')).default;
+  const out = [];
+  for (const ref of String(styleRef).split(',').map((s) => s.trim()).filter(Boolean)) {
+    try {
+      const candidates = isAbsolute(ref) ? [ref] : [join(root, ref), join(rootDir, ref)];
+      const p = candidates.find((c) => existsSync(c));
+      if (!p) throw new Error('файл не найден');
+      const raw = readFileSync(p);
+      const buf = await sharp(raw).resize(512, 512, { fit: 'inside', withoutEnlargement: true }).png().toBuffer();
+      log(`образец стиля: ${ref} → ${buf.length}B (≤512px)`);
+      out.push(buf);
+      if (out.length >= 4) break;
+    } catch (e) {
+      log(`образец стиля ${ref} не загружен (${e.message})`);
+    }
   }
+  return out;
 }
 
 const fileOf = (p) => String(p).split('?')[0].split('/').pop().replace(/\.(svg|png|jpe?g)$/i, '');
@@ -178,25 +185,31 @@ export async function runProbes(opts, deps = {}) {
   const rootDir = deps.root || root;
   const app = JSON.parse(readFileSync(join(rootDir, 'apps', slug, 'app.json'), 'utf8'));
   const jobs = imageJobs(app, 'дружелюбный зверь-маскот');
-  const job = jobs.find((j) => j.id === sceneId);
-  if (!job) throw new Error(`нет сцены «${sceneId}» в ${slug} (доступно: ${jobs.map((j) => j.id).join(', ')})`);
+  // --probe-scene принимает несколько id через запятую: по count картинок на каждую сцену
+  const sceneIds = String(sceneId).split(',').map((s) => s.trim()).filter(Boolean);
   const style = loadStylePrompt();
   const refs = await loadStyleRefs(styleRef, rootDir, log);
   const outDir = join(rootDir, 'factory', 'probes');
   mkdirSync(outDir, { recursive: true });
-  const prompt = refLine(refs) + rasterPrompt(job.scene, app.palette || {}, style);
-  for (let i = 1; i <= count; i++) {
-    const seed = seedFor(slug, job.id, 'probe', i);
-    const raw = await genImage(prompt, { env: deps.env, log, seed, model, refs });
-    const png = await encodePng(raw);
-    const errors = validatePngBuf(png);
-    if (errors.length) throw new Error(`проба ${i}: ${errors.join('; ')}`);
-    const name = `${slug}--${job.id}--${model}-v${i}--seed${seed}.png`;
-    writeFileSync(join(outDir, name), png);
-    journalLine(rootDir, [slug, `probes/${name}`, model === 'klein' ? MODEL_KLEIN : MODEL_NAME, String(seed), stepsLabel(model)]);
-    log(`ПРОБА ${name} (${png.length}B)`);
+  let created = 0;
+  for (const sid of sceneIds) {
+    const job = jobs.find((j) => j.id === sid);
+    if (!job) throw new Error(`нет сцены «${sid}» в ${slug} (доступно: ${jobs.map((j) => j.id).join(', ')})`);
+    const prompt = refLine(refs) + rasterPrompt(job.scene, app.palette || {}, style);
+    for (let i = 1; i <= count; i++) {
+      const seed = seedFor(slug, job.id, 'probe', i);
+      const raw = await genImage(prompt, { env: deps.env, log, seed, model, refs });
+      const png = await encodePng(raw);
+      const errors = validatePngBuf(png);
+      if (errors.length) throw new Error(`проба ${i}: ${errors.join('; ')}`);
+      const name = `${slug}--${job.id}--${model}-v${i}--seed${seed}.png`;
+      writeFileSync(join(outDir, name), png);
+      journalLine(rootDir, [slug, `probes/${name}`, model === 'klein' ? MODEL_KLEIN : MODEL_NAME, String(seed), stepsLabel(model)]);
+      log(`ПРОБА ${name} (${png.length}B)`);
+      created++;
+    }
   }
-  return { created: count };
+  return { created };
 }
 
 export async function refreshImages(opts, deps = {}) {
