@@ -47,3 +47,6 @@
 | 2026-12-12 | pravila-bezopasnosti-na-doro | img-traffic-light.png | @cf/black-forest-labs/flux-2-klein-4b | 2864942806 | 4 (фикс.) |
 | 2026-12-12 | pravila-bezopasnosti-na-doro | img-red-and-green.png | @cf/black-forest-labs/flux-2-klein-4b | 3304644853 | 4 (фикс.) |
 | 2026-12-12 | pravila-bezopasnosti-na-doro | img-traffic-light.png | @cf/black-forest-labs/flux-2-klein-4b | 2864942806 | 4 (фикс.) |
+| 2026-12-12 | safekids | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 684554733 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-road.png | @cf/black-forest-labs/flux-2-klein-4b | 1844587071 | 4 (фикс.) |
+| 2026-12-12 | safekids | step-stranger.png | @cf/black-forest-labs/flux-2-klein-4b | 529279346 | 4 (фикс.) |
