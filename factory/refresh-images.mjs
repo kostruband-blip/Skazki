@@ -23,19 +23,23 @@ const IMG_EXT = /\.(svg|png|jpe?g)$/i;
 // ТОЛЬКО позитивное описание (FLUX рисует то, что упомянуто, — даже после «не»),
 // одно действие на картинку. Формула: стиль → герой+действие → окружение → цвета/качество.
 const STYLE_BLOCK = "Classic children's storybook illustration, hand-painted watercolor and gouache, visible brush strokes and textured paper.";
-const FOOTER_BLOCK = 'Rich vibrant colors, expressive facial features, clean composition, no text.';
+const FOOTER_BLOCK = 'Rich vibrant colors, expressive facial features, clean composition, plain empty corners, no text.';
 
 // Английские описания ОДНОГО действия для шагов (сцены строятся из текста шага,
 // но переводятся в одно конкретное действие; никаких отрицаний и вторых сюжетов).
 const EN_SCENES = {
   'step-road': 'A cheerful 6-year-old child walking across a wide white zebra crosswalk on a city street, glancing at a pedestrian traffic light on a pole with a glowing green light at the bottom and a red light at the top, trees and colorful houses along the street, bright sunny day.',
-  'step-stranger': 'A confident 6-year-old child standing on a sunny sidewalk, holding one hand up in a calm stop gesture toward an unfamiliar adult beside a car, turning toward home, green trees and a wooden fence behind, calm and brave.',
+  'step-stranger': 'A confident 6-year-old child stepping back and raising one open hand high with the palm facing forward in a clear stop gesture toward an unfamiliar adult holding out a wrapped gift box, sunny sidewalk with green trees, the child calm and brave.',
   'step-home': 'A cheerful 6-year-old child standing in the center of a cozy, brightly lit home living room, stepping back at a safe distance from a wall electrical outlet mounted on the wall, holding one hand up in a friendly stop gesture and smiling knowingly. Warm wooden floor, colorful rug, potted green houseplant, soft sunlight from a window.',
-  'step-store': "A happy 6-year-old child holding the mother's hand and walking together along a bright grocery store aisle, shelves with colorful fruit and boxes around, the child looking up at the mother and smiling, warm shop lighting.",
+  'step-store': 'A calm 6-year-old child standing still in the middle of a wide aisle in a big bright supermarket, tall shelves with colorful food boxes and fruit stretching far into the distance, ceiling lights overhead, the child waiting bravely in place.',
   'step-water': 'A 6-year-old child in a bright swimsuit and a yellow life vest standing safely at the sandy edge of a blue lake, a smiling parent standing right beside the child, green trees and warm summer sunlight.',
   'step-emergency': 'A calm, brave 6-year-old child standing in a bright green park and talking on a smartphone held to the ear, calling for help, a friendly adult rescue worker in a red helmet arriving beside the child, sunny day.',
   'img-traffic-light': 'A 6-year-old child standing on a city sidewalk and looking up at a tall pedestrian traffic light on a pole, fully visible in the frame, a glowing red light at the top and a green light at the bottom, a white zebra crosswalk nearby, trees and houses behind, bright day.',
-  'img-red-and-green': 'A 6-year-old child stepping onto a white zebra crosswalk with confidence, one hand pointing at a pedestrian traffic light with a glowing green light at the bottom and a red light at the top, city street with trees, bright sunny day.'
+  'img-red-and-green': 'A 6-year-old child stepping onto a white zebra crosswalk with confidence, one hand pointing at a pedestrian traffic light with a glowing green light at the bottom and a red light at the top, city street with trees, bright sunny day.',
+  'img-zebra-crossing': 'A 6-year-old child walking across wide white zebra stripes painted on dark asphalt at a pedestrian crosswalk, a car slowing to a gentle stop before the crosswalk, sunny street with trees and houses, the child smiling confidently.',
+  'img-hold-hands': 'A 6-year-old child walking hand in hand with a smiling mother along a sidewalk beside a road, both looking ahead happily, green trees and a wooden fence, warm sunny day.',
+  'img-look-around': 'A 6-year-old child standing at the edge of a white zebra crosswalk and turning the head to look carefully to the left, one foot forward, cars waiting quietly behind the crosswalk, trees and houses, bright day.',
+  'img-safe-walk': 'A cheerful 6-year-old child walking confidently along a sunny sidewalk and waving one hand happily, a green park with a playground behind and a white zebra crosswalk nearby, bright joyful day.'
 };
 
 // Сборка промта: стиль в начале → сцена (одно действие) → финал про цвета/качество.
@@ -106,7 +110,7 @@ function imageJobs(app, mascot) {
     [im.joy, `The mascot of this children's app (${mascot}) jumping joyfully with both paws up in the air, big happy smile, green meadow with colorful flowers and a bright sky`],
     [im.support, `The mascot of this children's app (${mascot}) sitting and giving a warm thumbs-up with one paw, kind reassuring smile, cozy green meadow with flowers`],
     [im.celebrate, `The mascot of this children's app (${mascot}) celebrating with both paws raised among colorful falling confetti, huge joyful smile, festive bright background`],
-    [im.pro, `A cheerful 6-year-old child and the mascot of this app (${mascot}) standing side by side and waving together, a big gift box with a bright ribbon and a golden star on top beside them, green lawn with flowers`],
+    [im.pro, `A cheerful 6-year-old child standing on the left and waving one hand happily, and the mascot of this app (${mascot}) standing on the right and waving one paw, a big gift box with a bright ribbon and a golden star on top on the grass beside them, green lawn with small flowers and a plain bright sky`],
     [app.diploma && app.diploma.image, 'A proud and joyful 6-year-old child with a wide happy smile, holding up high an open rolled diploma scroll tied with colorful ribbons and a smooth shiny gold medal with a plain blank face, cozy bright room with soft warm light'],
     [im.sticker, 'A gold award medal with a bright five-pointed star in the center and a colorful ribbon, glossy and smooth, against a plain bright background']
   ];
