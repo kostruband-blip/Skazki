@@ -8,16 +8,10 @@ test('cfFromEnv: бросает без переменных и принимае�
   assert.deepEqual(v, { accountId: 'acc123', token: 'tok' });
 });
 
-test('buildFluxBody: параметры FLUX-1-schnell, обрезка промта, seed опционален', () => {
+test('buildFluxBody: только {prompt} (схема CF не принимает width/height/num_steps/guidance)', () => {
   const b = buildFluxBody('x'.repeat(7000), { seed: 42 });
+  assert.deepEqual(Object.keys(b), ['prompt']);
   assert.equal(b.prompt.length, 6000);
-  assert.equal(b.width, 1024);
-  assert.equal(b.height, 768);
-  assert.equal(b.num_steps, 4);
-  assert.equal(b.guidance, 0);
-  assert.equal(b.seed, 42);
-  const b2 = buildFluxBody('просто промт');
-  assert.ok(!('seed' in b2));
 });
 
 test('parseFluxImage: бинарный ответ image/*', async () => {
@@ -80,6 +74,24 @@ test('generateImage: 429 → повтор → успех', async () => {
   });
   assert.equal(buf.length, 2);
   assert.equal(n, 2);
+});
+
+test('generateImage: 429 с дневным лимитом → QUOTA_EXHAUSTED сразу, без повторов', async () => {
+  let n = 0;
+  const fetchImpl = async () => {
+    n++;
+    return new Response('You exceeded your current quota, limit: 0 neurons', { status: 429 });
+  };
+  await assert.rejects(
+    () =>
+      generateImage('сцена', {
+        env: { CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_API_TOKEN: 'tok' },
+        fetchImpl,
+        sleepImpl: async () => {}
+      }),
+    /QUOTA_EXHAUSTED/
+  );
+  assert.equal(n, 1);
 });
 
 test('generateImage: ошибка авторизации — без повторов, понятный текст', async () => {

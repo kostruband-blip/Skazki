@@ -25,6 +25,13 @@ on:
         required: false
         type: boolean
         default: false
+  schedule:
+    # Ежедневно в 05:17 UTC (07:17 Киев): одна сказка в день — в рамках
+    # бесплатной дневной квоты Workers AI. Автовыбор: приложение с наибольшим
+    # числом недостающих картинок (slugs при cron пуст).
+    # Важно: cron GitHub срабатывает только с ветки по умолчанию (main) —
+    # расписание заработает после слияния фабрики в main.
+    - cron: '17 5 * * *'
 
 permissions:
   contents: write
@@ -176,8 +183,37 @@ jobs:
           fi
           BATCH_MADE=0
           if [ -z "$SLUGS" ]; then
-            echo "::error::slugs обязателен (в режиме samples=true slugs не нужен)"
-            exit 1
+            # Режим «одна сказка в день» (cron или запуск без slugs):
+            # автовыбор приложения с наибольшим числом недостающих картинок
+            SLUGS=$(node -e '
+              const fs=require("fs"),path=require("path");
+              let best="",bestM=-1;
+              for(const slug of fs.readdirSync("apps")){
+                const p=path.join("apps",slug,"app.json");
+                if(!fs.existsSync(p))continue;
+                const app=JSON.parse(fs.readFileSync(p,"utf8"));
+                const key={missions:"steps",reader:"items",trainer:"cards",quiz:"questions"}[app.engine];
+                const ids=new Set();
+                const scan=n=>{if(typeof n==="string"){const c=n.split("?")[0];if(/\.(svg|png|jpe?g)$/i.test(c))ids.add(c.split("/").pop().replace(/\.(svg|png|jpe?g)$/i,""));}else if(Array.isArray(n))n.forEach(scan);else if(n&&typeof n==="object")Object.values(n).forEach(scan);};
+                scan(app.images);scan(app.pro);scan(app.diploma);scan(app[key]||[]);
+                let miss=0;
+                for(const id of ids) if(!fs.existsSync(path.join("apps",slug,"public","images",slug,id+".png"))) miss++;
+                if(miss>bestM){bestM=miss;best=slug;}
+              }
+              process.stdout.write(bestM>0?best:"");
+            ')
+            if [ -z "$SLUGS" ]; then
+              echo "::notice::все сказки уже сгенерированы — автовыбор пуст"
+              exit 0
+            fi
+            case "$SLUGS" in
+              pravila-bezopasnosti-na-doro|safekids) MASCOTS="$SLUGS=бельчонок в кепке" ;;
+              chtenie-po-sloham-pervye-slo|stepread) MASCOTS="$SLUGS=сова" ;;
+              zvuki-i-bukvy-zhivotnykh) MASCOTS="$SLUGS=лисёнок" ;;
+              dikie-zhivotnye|zooquiz) MASCOTS="$SLUGS=львёнок" ;;
+              soundplay) MASCOTS="$SLUGS=котёнок" ;;
+            esac
+            echo "::notice::автовыбор сказки дня: $SLUGS (маскот: ${MASCOTS:-по умолчанию})"
           fi
           IFS=',' read -ra RAW_SLUGS <<< "$SLUGS"
           for RAW in "${RAW_SLUGS[@]}"; do
@@ -216,6 +252,13 @@ jobs:
               exit 1
             fi
             printf '%s\n' "$OUT" | tail -n 6
+            # Дневной лимит Workers AI: фиксируем и выходим после сохранения частичного результата
+            QUOTA_STOP=0
+            if grep -q "QUOTA_EXHAUSTED" <<<"$OUT"; then QUOTA_STOP=1; fi
+            if [ "$QUOTA_STOP" = 1 ] && [ -z "$(git status --porcelain -- "apps/$SLUG")" ]; then
+              echo "::notice::квота Workers AI исчерпана — новых картинок нет, останавливаемся"
+              break
+            fi
 
             if ! OUT=$(node factory/screenshots.mjs --app "apps/$SLUG" 2>&1); then
               printf '%s\n' "$OUT" | tail -n 10 | sed 's/^/::error::/'
@@ -225,17 +268,20 @@ jobs:
             # Слаг может быть уже полностью готов (возобновление) — коммитить нечего
             if [ -z "$(git status --porcelain -- "apps/$SLUG")" ]; then
               echo "::notice::${SLUG}: обновлений нет (уже готово) — пропускаем коммит"
-              continue
-            fi
-
-            git add "apps/$SLUG"
-            git commit -m "Фабрика: переделка иллюстраций ${SLUG} (правдоподобный детский стиль)"
-            if [ -n "$FAC" ]; then
-              git push origin "HEAD:refs/heads/$FAC"
-              echo "::notice::${SLUG} → обновлена ветка PR $FAC"
             else
-              git push -u origin "$BATCH"
-              echo "::notice::${SLUG} → ветка $BATCH (запушена сразу)"
+              git add "apps/$SLUG"
+              git commit -m "Фабрика: переделка иллюстраций ${SLUG} (правдоподобный детский стиль)"
+              if [ -n "$FAC" ]; then
+                git push origin "HEAD:refs/heads/$FAC"
+                echo "::notice::${SLUG} → обновлена ветка PR $FAC"
+              else
+                git push -u origin "$BATCH"
+                echo "::notice::${SLUG} → ветка $BATCH (запушена сразу)"
+              fi
+            fi
+            if [ "$QUOTA_STOP" = 1 ]; then
+              echo "::notice::квота Workers AI исчерпана — частичный результат сохранён, продолжим завтра"
+              break
             fi
           done
 

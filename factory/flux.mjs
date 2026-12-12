@@ -25,16 +25,10 @@ export function cfFromEnv(env = process.env) {
   return { accountId, token };
 }
 
-export function buildFluxBody(prompt, { width = 1024, height = 768, seed, numSteps = 4, guidance = 0 } = {}) {
-  const body = {
-    prompt: String(prompt).slice(0, 6000),
-    width,
-    height,
-    num_steps: numSteps,
-    guidance
-  };
-  if (Number.isFinite(seed)) body.seed = seed;
-  return body;
+// Схема @cf/black-forest-labs/flux-1-schnell на Workers AI принимает ТОЛЬКО {prompt}:
+// width/height/num_steps/guidance дают HTTP400 «Additional or unevaluated properties».
+export function buildFluxBody(prompt) {
+  return { prompt: String(prompt).slice(0, 6000) };
 }
 
 export async function parseFluxImage(res) {
@@ -83,7 +77,19 @@ export async function generateImage(prompt, opts = {}) {
       }
       continue;
     }
-    if (res.status === 429 || res.status >= 500) {
+    if (res.status === 429) {
+      const txt = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 240);
+      // Дневной лимит Workers AI не восстанавливается внутри запуска — прекращаем сразу,
+      // чтобы пайплайн успел закоммитить готовое и продолжил со следующего дня.
+      if (/quota|neuron|limit|exceeded/i.test(txt) || attempt >= 2) {
+        throw new Error(`QUOTA_EXHAUSTED: FLUX HTTP 429: ${txt}`);
+      }
+      lastErr = new Error(`FLUX HTTP 429: ${txt}`);
+      log(`FLUX попытка ${attempt}/${retries}: ${lastErr.message}`);
+      await sleepImpl(3000);
+      continue;
+    }
+    if (res.status >= 500) {
       const txt = await res.text().catch(() => '');
       lastErr = new Error(
         `FLUX HTTP ${res.status}: ${txt.replace(/\s+/g, ' ').slice(0, 240)}`

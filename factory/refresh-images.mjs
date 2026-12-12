@@ -154,8 +154,10 @@ export async function refreshImages(opts, deps = {}) {
     scan(app.images); scan(app.pro); scan(app.diploma); scan(app[key0] || []);
   }
   let created = 0;
+  let quotaHit = false;
   const createdIds = new Set();
   for (const job of imageJobs(app, mascot)) {
+    if (quotaHit) break;
     if (filter && !filter.has(job.id)) continue;
     const file = join(out, `${job.id}.png`);
     if (doneIds.has(job.id) && existsSync(file)) { log(`пропуск ${job.id} — уже переделан`); continue; }
@@ -181,9 +183,15 @@ export async function refreshImages(opts, deps = {}) {
       } catch (e) {
         lastErr = e.message;
         if (!firstErr) firstErr = e.message;
+        if (/QUOTA_EXHAUSTED/.test(e.message)) break; // дневной лимит — повторы бессмысленны
         if (/сеть|недоступны|timeout|quota|429|квота/i.test(e.message)) await new Promise((r) => setTimeout(r, 8000));
       }
       if (!firstErr) firstErr = lastErr;
+    }
+    if (/QUOTA_EXHAUSTED/.test(lastErr || '')) {
+      quotaHit = true;
+      log(`QUOTA_EXHAUSTED: дневной лимит Workers AI исчерпан на ${job.id} — останавливаемся, готовое сохраняем (${String(lastErr).slice(0, 200)})`);
+      break;
     }
     if (!ok) throw new Error(`${job.id}: ${firstErr}${firstErr !== lastErr ? `\n[последняя попытка: ${lastErr}]` : ''} (после 3 попыток)`);
   }
