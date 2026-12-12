@@ -122,3 +122,5 @@
 | 2026-12-12 | chtenie-po-sloham-pervye-slo | img-bunny.png | @cf/black-forest-labs/flux-2-klein-4b | 988567106 | 4 (фикс.) |
 | 2026-12-12 | chtenie-po-sloham-pervye-slo | img-robot.png | @cf/black-forest-labs/flux-2-klein-4b | 1074839 | 4 (фикс.) |
 | 2026-12-12 | chtenie-po-sloham-pervye-slo | img-rainbow.png | @cf/black-forest-labs/flux-2-klein-4b | 3565829904 | 4 (фикс.) |
+| 2026-12-12 | chtenie-po-sloham-pervye-slo | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 1125097932 | 4 (фикс.) |
+| 2026-12-12 | chtenie-po-sloham-pervye-slo | img-mama.png | @cf/black-forest-labs/flux-2-klein-4b | 819882920 | 4 (фикс.) |
