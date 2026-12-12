@@ -29,6 +29,7 @@ const FOOTER_BLOCK = 'Rich vibrant colors, expressive facial features, clean com
 // но переводятся в одно конкретное действие; никаких отрицаний и вторых сюжетов).
 const EN_SCENES = {
   // chtenie «Читаю по слогам: первые слова»: маскот — лисёнок
+    'chtenie-po-sloham-pervye-slo:mascot-celebrate': 'A cute little red fox with ONE big fluffy tail with a white tip, standing upright and celebrating with both front paws raised among colorful falling stars and confetti, a huge joyful open smile, festive bright background.',
   'img-bunny': 'A cute white bunny with long soft ears and a small pink nose, sitting upright on green grass in a sunny meadow with colorful flowers, fluffy tail visible, bright cheerful day.',
   'img-panda': 'A cute giant panda cub sitting and munching a green bamboo stalk with both paws, black and white fluffy fur, bamboo grove with soft green leaves, bright cheerful day.',
   'img-pony': 'A cute small brown pony with a soft cream mane standing on a green meadow with colorful flowers, full body with all four legs visible, a few soft clouds in the bright sky.',
@@ -42,7 +43,7 @@ const EN_SCENES = {
   'stepread:mascot-support': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, sitting on a thick green tree branch and spreading both soft feathered wings wide in a warm friendly gesture, kind smiling face, sunny garden with colorful flowers.',
   'stepread:mascot-celebrate': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, celebrating with both soft feathered wings raised high among colorful falling stars and confetti, a huge joyful open smile, festive bright background.',
   'stepread:pro-card': 'A cute little owl with big round eyes, soft cream and brown feathers and a small orange beak, standing beside a happy little boy on green grass under a big friendly tree, soft feathered wings folded neatly on both sides of its body, a big red gift box with a golden ribbon on the grass between them, colorful flowers and a soft sunny sky.',
-  'img-mama': 'A kind smiling mother with warm brown hair in a soft bun and a soft green dress, standing full body in a sunny garden with colorful flowers, both hands relaxed at her sides, warm happy face, bright cheerful day.',
+  'img-mama': 'A kind smiling young mother in her thirties, a grown-up woman with warm brown hair in a soft bun, wearing a soft green dress, standing full body in a sunny garden with colorful flowers, both hands relaxed at her sides, warm happy face, bright cheerful day.',
   'img-papa': 'A kind smiling father with short dark hair and a blue shirt and brown trousers, standing full body in a sunny garden with colorful flowers, both hands relaxed at his sides, warm happy face, bright cheerful day.',
   'stepread:img-cat': 'A fluffy ginger cat sitting on a wooden porch step in a sunny garden, tail curled neatly around its front paws, green eyes and a small pink nose, colorful flowers nearby, bright cheerful day.',
   'stepread:img-hen': 'A fluffy brown hen standing on green grass at a sunny farmyard, red comb and a small yellow beak, a red barn softly blurred behind, colorful wildflowers nearby, warm morning light.',
