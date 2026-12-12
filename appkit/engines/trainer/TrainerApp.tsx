@@ -33,7 +33,8 @@ export default function TrainerApp({ data, lang }: { data: TrainerData; lang: La
   const total = data.cards.length;
   const card = data.cards[Math.min(i, total - 1)];
 
-  const start = () => { setScreen('card'); setI(Math.min(done, free - 1)); setJoy(false); };
+  // done >= free — всё уже пройдено: начинаем заново, а не с последней страницы
+  const start = () => { setScreen('card'); setI(done >= free ? 0 : done); setJoy(false); };
   const repeat = () => {
     speak(card.sound[lang], lang);
     setJoy(true);
@@ -57,7 +58,7 @@ export default function TrainerApp({ data, lang }: { data: TrainerData; lang: La
           <p className="ak-p">{data.tagline[lang]}</p>
           <ProgressBar value={done} max={free} />
           <button type="button" className="ak-btn wide" onClick={start}>
-            {done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
+            {done >= free ? t(lang, 'again') : done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
           </button>
         </section>
       )}

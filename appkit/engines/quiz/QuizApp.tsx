@@ -35,7 +35,8 @@ export default function QuizApp({ data, lang }: { data: QuizData; lang: Lang }) 
   const q = data.questions[Math.min(i, total - 1)];
   const opts = q.options[lang] ?? q.options.ru;
 
-  const start = () => { setScreen('quiz'); setI(Math.min(done, free - 1)); setPicked(null); setScore(0); };
+  // done >= free — всё уже пройдено: начинаем заново, а не с последней страницы
+  const start = () => { setScreen('quiz'); setI(done >= free ? 0 : done); setPicked(null); setScore(0); };
   const choose = (idx: number) => {
     if (picked !== null) return;
     setPicked(idx);
@@ -59,7 +60,7 @@ export default function QuizApp({ data, lang }: { data: QuizData; lang: Lang }) 
           <p className="ak-p">{data.tagline[lang]}</p>
           <ProgressBar value={done} max={free} />
           <button type="button" className="ak-btn wide" onClick={start}>
-            {done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
+            {done >= free ? t(lang, 'again') : done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
           </button>
         </section>
       )}
