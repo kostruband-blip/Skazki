@@ -64,3 +64,4 @@
 | 2026-12-12 | zooquiz | img-bigsmall.png | @cf/black-forest-labs/flux-2-klein-4b | 2761432178 | 4 (фикс.) |
 | 2026-12-12 | zooquiz | img-forest.png | @cf/black-forest-labs/flux-2-klein-4b | 3221922577 | 4 (фикс.) |
 | 2026-12-12 | zooquiz | sticker-leaf.png | @cf/black-forest-labs/flux-2-klein-4b | 2733057272 | 4 (фикс.) |
+| 2026-12-12 | zooquiz | img-hen.png | @cf/black-forest-labs/flux-2-klein-4b | 4209414844 | 4 (фикс.) |
