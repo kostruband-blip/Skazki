@@ -62,7 +62,9 @@ export function validateContent(app) {
   } else if (app.engine === 'trainer') {
     if (!Array.isArray(app.cards) || app.cards.length < 6 || app.cards.length > 10) bad('cards', 'нужно 6–10 карточек');
     (app.cards || []).forEach((c, i) => {
-      if (typeof c.letter !== 'string' || !c.letter.trim() || c.letter.length > 2) bad(`cards[${i}].letter`, 'одна буква');
+      const letterOk = (v) => typeof v === 'string' && v.trim() && v.length <= 2;
+      const lt = c.letter;
+      if (!(letterOk(lt) || (lt && typeof lt === 'object' && ['ru', 'uk', 'en'].every((l) => letterOk(lt[l]))))) bad(`cards[${i}].letter`, 'одна буква (строка или {ru,uk,en})');
       checkRec(c.prompt, `cards[${i}].prompt`, 80);
       checkRec(c.sound, `cards[${i}].sound`, 30);
     });

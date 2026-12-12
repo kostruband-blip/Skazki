@@ -14,7 +14,7 @@ export type TrainerData = {
   slug: string; engine: 'trainer';
   title: Rec; tagline: Rec; age: string; palette: Record<string, string>;
   images: Record<string, string>;
-  cards: Array<{ id: string; image: string; letter: string; prompt: Rec; sound: Rec }>;
+  cards: Array<{ id: string; image: string; letter: string | Rec; prompt: Rec; sound: Rec }>;
   freeLevels: number;
   pro: { title: Rec; text: Rec; benefits: Rec[]; image: string };
   diploma: { title: Rec; text: Rec; image: string };
@@ -68,7 +68,7 @@ export default function TrainerApp({ data, lang }: { data: TrainerData; lang: La
           <StepLine lang={lang} index={i} total={free} kind="step" />
           <ProgressBar value={i} max={free} />
           <Mascot src={card.image} alt="" />
-          <p className="ak-word" aria-hidden="true">{card.letter}</p>
+          <p className="ak-word" aria-hidden="true">{typeof card.letter === 'string' ? card.letter : (card.letter[lang] ?? card.letter.ru)}</p>
           <h2 className="ak-h2 ak-center">{card.prompt[lang]}</h2>
           <p className="ak-p ak-center">{card.sound[lang]}</p>
           {joy && (

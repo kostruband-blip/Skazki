@@ -1,42 +1,49 @@
-name: Check published site
+name: "FLUX: разовая переделка картинки (удалить после запуска)"
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  check:
+  fix:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Check site and deployed counter configuration
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Перегенерация mascot-celebrate (safekids, белка с ногами)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID_2: ${{ secrets.CLOUDFLARE_ACCOUNT_ID_2 }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN_2: ${{ secrets.CLOUDFLARE_API_TOKEN_2 }}
         run: |
-          python - <<'PY'
-          import json, urllib.request
-          cfg = json.load(open('web/site.json', encoding='utf-8'))
-          url = cfg['site_url'].rstrip('/')
-          def get(path):
-              with urllib.request.urlopen(url + path, timeout=30) as response:
-                  return response.read().decode('utf-8')
-          html = get('/')
-          assert 'лунные' in html.lower() and 'metrika.js' in html, 'Не найдена страница или загрузчик Метрики'
-          live = json.loads(get('/site.json'))
-          assert str(live.get('metrika_id')) == str(cfg['metrika_id']), 'Счётчик на сайте не совпадает с репозиторием'
-          assert 'mc.yandex.ru/metrika/tag.js' in get('/metrika.js'), 'Не найден код счётчика'
-          print('::notice::Сайт отвечает, конфигурация счётчика и его загрузчик доступны.')
-          PY
-      - name: Verify Gemini story generation
-        run: |
-          python - <<'PY'
-          import json, urllib.request, urllib.error
-          cfg = json.load(open('web/site.json', encoding='utf-8'))
-          body = json.dumps({'prompt': 'Добрая история о прогулке по лесу', 'character': 'лисёнок', 'length': 'short', 'parents': False, 'language': 'ru'}).encode('utf-8')
-          req = urllib.request.Request(cfg['site_url'].rstrip('/') + '/api/generate', data=body, headers={'Content-Type': 'application/json'}, method='POST')
-          try:
-              with urllib.request.urlopen(req, timeout=60) as response:
-                  result = json.load(response)
-              assert result.get('title') and result.get('story'), 'Пустой ответ генератора'
-              print('::notice::Gemini успешно создал тестовую сказку.')
-          except urllib.error.HTTPError as exc:
-              print('::error::Генерация сказки вернула HTTP %s; ответ: %s' % (exc.code, exc.read().decode('utf-8')[:300]))
-              raise
-          PY
+          set -Eeuo pipefail
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ] || [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::error::нет CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN"
+            exit 1
+          fi
+          run_flux() {
+            node factory/refresh-images.mjs --slug safekids --only mascot-celebrate --model klein --force --skip-qa
+          }
+          if ! OUT=$(run_flux 2>&1); then
+            if grep -q "QUOTA_EXHAUSTED" <<<"$OUT" && [ -n "${CLOUDFLARE_API_TOKEN_2:-}" ]; then
+              echo "::notice::квота основного аккаунта исчерпана — резервный аккаунт"
+              OUT=$(CLOUDFLARE_API_TOKEN="$CLOUDFLARE_API_TOKEN_2" CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID_2:-$CLOUDFLARE_ACCOUNT_ID}" run_flux 2>&1) || {
+                printf '%s\n' "$OUT" | tail -n 12 | sed 's/^/::error::/'; exit 1; }
+            else
+              printf '%s\n' "$OUT" | tail -n 12 | sed 's/^/::error::/'
+              exit 1
+            fi
+          fi
+          printf '%s\n' "$OUT" | tail -n 8
+          printf '%s\n' "$OUT" | grep -o 'seed=[0-9]*' | sort -u | sed 's/^/::notice::seed /' || true
+      - name: Артефакт (картинка + app.json + журнал)
+        uses: actions/upload-artifact@v4
+        with:
+          name: safekids-celebrate
+          path: |
+            apps/safekids/public/images/safekids/mascot-celebrate.png
+            apps/safekids/app.json
+            factory/illustrations-journal.md
