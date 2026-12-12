@@ -65,3 +65,17 @@
 | 2026-12-12 | zooquiz | img-forest.png | @cf/black-forest-labs/flux-2-klein-4b | 3221922577 | 4 (фикс.) |
 | 2026-12-12 | zooquiz | sticker-leaf.png | @cf/black-forest-labs/flux-2-klein-4b | 2733057272 | 4 (фикс.) |
 | 2026-12-12 | zooquiz | img-hen.png | @cf/black-forest-labs/flux-2-klein-4b | 4209414844 | 4 (фикс.) |
+| 2026-12-12 | soundplay | hero-mascot.png | @cf/black-forest-labs/flux-2-klein-4b | 1862483970 | 4 (фикс.) |
+| 2026-12-12 | soundplay | mascot-joy.png | @cf/black-forest-labs/flux-2-klein-4b | 1332911619 | 4 (фикс.) |
+| 2026-12-12 | soundplay | mascot-support.png | @cf/black-forest-labs/flux-2-klein-4b | 1142143052 | 4 (фикс.) |
+| 2026-12-12 | soundplay | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 3452254501 | 4 (фикс.) |
+| 2026-12-12 | soundplay | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 2991764102 | 4 (фикс.) |
+| 2026-12-12 | soundplay | diploma-art.png | @cf/black-forest-labs/flux-2-klein-4b | 874991703 | 4 (фикс.) |
+| 2026-12-12 | soundplay | img-cat.png | @cf/black-forest-labs/flux-2-klein-4b | 144779472 | 4 (фикс.) |
+| 2026-12-12 | soundplay | img-dog.png | @cf/black-forest-labs/flux-2-klein-4b | 2457450777 | 4 (фикс.) |
+| 2026-12-12 | soundplay | img-cow.png | @cf/black-forest-labs/flux-2-klein-4b | 2533844186 | 4 (фикс.) |
+| 2026-12-12 | soundplay | img-duck.png | @cf/black-forest-labs/flux-2-klein-4b | 4219549604 | 4 (фикс.) |
+| 2026-12-12 | soundplay | img-horse.png | @cf/black-forest-labs/flux-2-klein-4b | 115350875 | 4 (фикс.) |
+| 2026-12-12 | soundplay | img-rooster.png | @cf/black-forest-labs/flux-2-klein-4b | 624134874 | 4 (фикс.) |
+| 2026-12-12 | soundplay | img-sheep.png | @cf/black-forest-labs/flux-2-klein-4b | 547741465 | 4 (фикс.) |
+| 2026-12-12 | soundplay | img-bear.png | @cf/black-forest-labs/flux-2-klein-4b | 3222186024 | 4 (фикс.) |

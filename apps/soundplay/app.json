@@ -18,17 +18,17 @@
     "text": "#4C1D95"
   },
   "images": {
-    "mascot": "/images/soundplay/hero-mascot.svg?v=2",
-    "joy": "/images/soundplay/mascot-joy.svg?v=2",
-    "support": "/images/soundplay/mascot-support.svg?v=2",
-    "celebrate": "/images/soundplay/mascot-celebrate.svg?v=2",
-    "pro": "/images/soundplay/pro-card.svg?v=2"
+    "mascot": "/images/soundplay/hero-mascot.png?v=1",
+    "joy": "/images/soundplay/mascot-joy.png?v=1",
+    "support": "/images/soundplay/mascot-support.png?v=1",
+    "celebrate": "/images/soundplay/mascot-celebrate.png?v=1",
+    "pro": "/images/soundplay/pro-card.png?v=1"
   },
   "freeLevels": 4,
   "cards": [
     {
       "id": "cat",
-      "image": "/images/soundplay/img-cat.svg?v=2",
+      "image": "/images/soundplay/img-cat.png?v=1",
       "letter": "М",
       "prompt": {
         "ru": "Как говорит кот?",
@@ -43,7 +43,7 @@
     },
     {
       "id": "dog",
-      "image": "/images/soundplay/img-dog.svg?v=2",
+      "image": "/images/soundplay/img-dog.png?v=1",
       "letter": "С",
       "prompt": {
         "ru": "Как говорит собака?",
@@ -58,7 +58,7 @@
     },
     {
       "id": "cow",
-      "image": "/images/soundplay/img-cow.svg?v=2",
+      "image": "/images/soundplay/img-cow.png?v=1",
       "letter": "К",
       "prompt": {
         "ru": "Как говорит корова?",
@@ -73,7 +73,7 @@
     },
     {
       "id": "duck",
-      "image": "/images/soundplay/img-duck.svg?v=2",
+      "image": "/images/soundplay/img-duck.png?v=1",
       "letter": "У",
       "prompt": {
         "ru": "Как говорит утка?",
@@ -88,7 +88,7 @@
     },
     {
       "id": "horse",
-      "image": "/images/soundplay/img-horse.svg?v=2",
+      "image": "/images/soundplay/img-horse.png?v=1",
       "letter": "Л",
       "prompt": {
         "ru": "Как говорит лошадь?",
@@ -103,7 +103,7 @@
     },
     {
       "id": "rooster",
-      "image": "/images/soundplay/img-rooster.svg?v=2",
+      "image": "/images/soundplay/img-rooster.png?v=1",
       "letter": "П",
       "prompt": {
         "ru": "Как говорит петух?",
@@ -118,7 +118,7 @@
     },
     {
       "id": "sheep",
-      "image": "/images/soundplay/img-sheep.svg?v=2",
+      "image": "/images/soundplay/img-sheep.png?v=1",
       "letter": "О",
       "prompt": {
         "ru": "Как говорит овца?",
@@ -133,7 +133,7 @@
     },
     {
       "id": "bear",
-      "image": "/images/soundplay/img-bear.svg?v=2",
+      "image": "/images/soundplay/img-bear.png?v=1",
       "letter": "М",
       "prompt": {
         "ru": "Как говорит медведь?",
@@ -148,7 +148,7 @@
     }
   ],
   "pro": {
-    "image": "/images/soundplay/pro-card.svg?v=2",
+    "image": "/images/soundplay/pro-card.png?v=1",
     "title": {
       "ru": "Полный курс звуков",
       "uk": "Повний курс звуків",
@@ -178,7 +178,7 @@
     ]
   },
   "diploma": {
-    "image": "/images/soundplay/diploma-art.svg?v=2",
+    "image": "/images/soundplay/diploma-art.png?v=1",
     "title": {
       "ru": "Ты знаешь звуки!",
       "uk": "Ти знаєш звуки!",
