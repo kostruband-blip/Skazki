@@ -37,11 +37,13 @@ jobs:
           note("проект: %s | rootDirectory=%r | framework=%r" % (p.get("name"), p.get("rootDirectory"), p.get("framework")))
           deps = call("GET", "/v7/deployments", projectId=p["id"], limit="10", **q)
           bad = None
+          dep_rows = []
           for d in deps.get("deployments", []):
               uid = d.get("uid") or d.get("id")
-              note("деплой %s: %s" % (uid, d.get("readyState")))
+              dep_rows.append("%s:%s" % (uid, d.get("readyState")))
               if d.get("readyState") == "ERROR" and bad is None:
                   bad = uid
+          note("деплои: %s" % " | ".join(dep_rows[:8]))
           if not bad:
               note("упавших деплоев нет")
               sys.exit(0)
@@ -64,22 +66,34 @@ jobs:
           if ev is None:
               note("лог событий недоступен")
               ev = {}
+          try:
+              note("события сырые: %s" % json.dumps(ev, ensure_ascii=False)[:2400])
+          except Exception:
+              pass
+          if isinstance(ev, list):
+              ev = {"events": ev}
           lines = []
-          for e in ev.get("events", []):
-              t = e.get("text")
-              if not t:
-                  pl = e.get("payload")
-                  if isinstance(pl, dict):
-                      t = pl.get("text") or pl.get("message") or json.dumps(pl)[:400]
-                  elif pl is not None:
-                      t = str(pl)
-              if t:
-                  lines.append(str(t).rstrip())
+          try:
+              for e in (ev.get("events") or []):
+                  if not isinstance(e, dict):
+                      lines.append(str(e)[:300])
+                      continue
+                  t = e.get("text")
+                  if not t:
+                      pl = e.get("payload")
+                      if isinstance(pl, dict):
+                          t = pl.get("text") or pl.get("message") or json.dumps(pl)[:400]
+                      elif pl is not None:
+                          t = str(pl)
+                  if t:
+                      lines.append(str(t).rstrip())
+          except Exception as ex:
+              note("разбор событий: %r" % ex)
           note("лог сборки, всего строк: %d" % len(lines))
-          tail = "\n".join(lines[-45:])
+          tail = "\n".join(lines[-30:])
           for i in range(0, len(tail), 1800):
               note("ХВОСТ ЛОГА[%d]:\n%s" % (i // 1800, tail[i:i+1800]))
-          errs = "\n".join(l for l in lines if ("rror" in l or "ailed" in l or "ERROR" in l))
+          errs = "\n".join(l for l in lines if ("rror" in l or "ailed" in l or "ERROR" in l))[:3600]
           for i in range(0, len(errs), 1800):
               note("ОШИБКИ[%d]:\n%s" % (i // 1800, errs[i:i+1800]))
           PYEOF
