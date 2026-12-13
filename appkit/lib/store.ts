@@ -76,7 +76,7 @@ export function speak(text: string, lang: string): void {
       }
       const u = new SpeechSynthesisUtterance(spoken);
       u.lang = spokenTag;
-      u.rate = 0.8;
+      u.rate = lang === 'en' ? 0.65 : 0.8;
       u.pitch = 1.1;
       if (useVoice) u.voice = useVoice;
       synth.speak(u);
