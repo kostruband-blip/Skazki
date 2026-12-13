@@ -309,11 +309,7 @@ const translations:Record<string,[string,string]> = {
   "Без звуку",
   "Off"
  ],
- "Дождь": [
-  "Дощ",
-  "Rain"
- ],
- "Мелодия": [
+  "Мелодия": [
   "Мелодія",
   "Melody"
  ],
