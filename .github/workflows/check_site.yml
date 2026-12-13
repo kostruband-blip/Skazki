@@ -66,9 +66,15 @@ jobs:
               ev = {}
           lines = []
           for e in ev.get("events", []):
-              t = e.get("text") or (e.get("payload") or {}).get("text") or ""
+              t = e.get("text")
+              if not t:
+                  pl = e.get("payload")
+                  if isinstance(pl, dict):
+                      t = pl.get("text") or pl.get("message") or json.dumps(pl)[:400]
+                  elif pl is not None:
+                      t = str(pl)
               if t:
-                  lines.append(t.rstrip())
+                  lines.append(str(t).rstrip())
           note("лог сборки, всего строк: %d" % len(lines))
           tail = "\n".join(lines[-45:])
           for i in range(0, len(tail), 1800):
