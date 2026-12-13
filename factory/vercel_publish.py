@@ -148,6 +148,13 @@ def phase_deploy(slug, sha, repo, repo_id):
         "outputDirectory": None,
         "commandForIgnoringBuildStep": None,
     }
+    # Настройки проекта ДО деплоя: иначе сборка запускается в корне репо
+    # и npm ci падает на корневом lock-файле (так упал первый zooquiz).
+    try:
+        v.patch_project(project["id"], project_settings)
+        log("настройки проекта применены (rootDirectory=%s)" % folder)
+    except vc.ApiError as e:
+        log("::warning::patch_project: HTTP %s %s" % (e.status, str(e)[:150]))
     try:
         dep = v.deploy(project, repo_id, sha, project_settings=project_settings)
     except vc.ApiError as e:
