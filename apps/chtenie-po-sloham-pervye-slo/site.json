@@ -6,9 +6,10 @@
     "chtenie-po-sloham-pervye-slo-kids",
     "chtenie-po-sloham-pervye-slo-quest"
   ],
-  "metrika_id": "",
+  "metrika_id": "115059444",
   "engine": "reader",
   "ages": [
     "3-5"
-  ]
+  ],
+  "vercel_project": "chtenie-po-sloham-pervye-slo-app"
 }
