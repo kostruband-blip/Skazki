@@ -1,8 +1,15 @@
 {
   "site_url": "https://zooquiz-app.vercel.app",
   "title": "ZooQuiz — викторина о животных",
-  "vercel_names": ["zooquiz-app", "zoo-quiz-kids", "animal-quiz"],
-  "metrika_id": "",
+  "vercel_names": [
+    "zooquiz-app",
+    "zoo-quiz-kids",
+    "animal-quiz"
+  ],
+  "metrika_id": "115058043",
   "engine": "quiz",
-  "ages": ["5-7"]
+  "ages": [
+    "5-7"
+  ],
+  "vercel_project": "zooquiz-app"
 }
