@@ -50,26 +50,34 @@ export function speak(text: string, lang: string): void {
     };
     const run = () => {
       // Голос выбираем ПОСЛЕДНЕЙ свежей выборкой и ставим ДО speak: иначе
-      // Chrome берёт системный голос по умолчанию («wa» читает «дабл-ю эй»).
+      // Chrome берёт системный голос по умолчанию.
       const voice = pickVoice();
+      const allVoices = synth.getVoices();
+      const ruVoice = allVoices.find((v) => norm(v.lang).startsWith('ru'))
+        || allVoices.find((v) => norm(v.lang).startsWith('uk'))
+        || null;
       let spoken = text;
       let spokenTag = tag;
+      let useVoice: SpeechSynthesisVoice | null = voice;
       if (tag === 'en-US') {
-        if (!voice) {
-          // Голоса английского нет: системный голос прочитает слог ПО БУКВАМ —
-          // читаем фонетикой (слогом), а не алфавитом.
+        const short = /^[a-z]{2,4}$/i.test(text);
+        if (!voice || (short && ruVoice)) {
+          // Короткий слог движок может прочитать ПО БУКВАМ («R-I»). Читаем
+          // кириллической фонетикой русским голосом: «ри», «ва» — это звук
+          // СЛОГА целиком, побуквенное чтение невозможно.
           spoken = enToPhoneticRu(text);
           spokenTag = 'ru-RU';
+          useVoice = ruVoice;
         } else {
-          // Озвучке даём «говорящее» написание слога (ri → rih, wa → wah):
-          // иначе движок может прочитать короткий слог по буквам (R-I).
+          // Длинные слова движок произносит целиком; на всякий случай —
+          // «говорящее» написание коротких слогов (ri → rih, wa → wah).
           spoken = enSpeechForm(text);
         }
       }
       const u = new SpeechSynthesisUtterance(spoken);
       u.lang = spokenTag;
       u.rate = 0.9;
-      if (voice) u.voice = voice;
+      if (useVoice) u.voice = useVoice;
       synth.speak(u);
     };
     const start = () => {
