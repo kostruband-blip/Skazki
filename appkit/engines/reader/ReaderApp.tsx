@@ -93,6 +93,7 @@ export default function ReaderApp({ data, lang }: { data: ReaderData; lang: Lang
       {screen === 'diploma' && (
         <Diploma lang={lang} slug={data.slug} sticker={data.images.sticker}
           data={{ ...data.diploma, image: data.images.celebrate }}
+          onReplay={() => { setScreen('read'); setI(0); setActive(null); }}
           onNext={() => setScreen('pro')} nextLabel={t(lang, 'proTitle')} />
       )}
 

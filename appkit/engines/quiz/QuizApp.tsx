@@ -97,6 +97,7 @@ export default function QuizApp({ data, lang }: { data: QuizData; lang: Lang }) 
       {screen === 'diploma' && (
         <Diploma lang={lang} slug={data.slug} sticker={data.images.sticker}
           data={{ ...data.diploma, image: data.images.celebrate }}
+          onReplay={() => { setScreen('quiz'); setI(0); setPicked(null); setScore(0); }}
           onNext={() => setScreen('pro')} nextLabel={t(lang, 'proTitle')} />
       )}
 

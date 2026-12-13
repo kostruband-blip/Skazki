@@ -11,8 +11,8 @@ export type DiplomaData = {
   image: string;
 };
 
-export function Diploma({ lang, slug, data, sticker, onNext, nextLabel }: {
-  lang: Lang; slug: string; data: DiplomaData; sticker?: string; onNext: () => void; nextLabel?: string;
+export function Diploma({ lang, slug, data, sticker, onNext, nextLabel, onReplay }: {
+  lang: Lang; slug: string; data: DiplomaData; sticker?: string; onNext: () => void; nextLabel?: string; onReplay?: () => void;
 }) {
   const [name, setName] = useState('');
   useEffect(() => { setName(load<string>(slug + ':name', '')); }, [slug]);
@@ -41,6 +41,11 @@ export function Diploma({ lang, slug, data, sticker, onNext, nextLabel }: {
           {t(lang, 'diplomaPrint')}
         </a>
       </div>
+      {onReplay ? (
+        <button type="button" className="ak-btn wide" style={{ marginTop: 14 }} onClick={onReplay}>
+          {t(lang, 'replay')}
+        </button>
+      ) : null}
       <button type="button" className="ak-btn ghost wide" style={{ marginTop: 14 }} onClick={onNext}>
         {nextLabel ?? t(lang, 'next')}
       </button>
