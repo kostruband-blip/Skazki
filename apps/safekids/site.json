@@ -1,8 +1,15 @@
 {
-  "site_url": "https://safekids-app.vercel.app",
+  "site_url": "https://safekids-quest.vercel.app",
   "title": "SafeKids — правила безопасности",
-  "vercel_names": ["safekids-app", "safekids-quest", "safety-kids"],
-  "metrika_id": "",
+  "vercel_names": [
+    "safekids-app",
+    "safekids-quest",
+    "safety-kids"
+  ],
+  "metrika_id": "115059491",
   "engine": "missions",
-  "ages": ["3-5"]
+  "ages": [
+    "3-5"
+  ],
+  "vercel_project": "safekids-app"
 }
