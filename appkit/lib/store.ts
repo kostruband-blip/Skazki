@@ -6,6 +6,28 @@ export function load<T>(key: string, fallback: T): T {
 export function save(key: string, value: unknown): void {
   try { localStorage.setItem('ak:' + key, JSON.stringify(value)); } catch { /* private mode */ }
 }
+// Нет голоса нужного языка — читаем слоги ФОНЕТИКОЙ («ва», «тэр»),
+// а не по буквам («дабл-ю эй»): это чтение по слогам, а не по буквам.
+const EN_PHONETIC: Array<[string, string]> = [
+  ['tion', 'шн'], ['ough', 'аф'], ['sh', 'ш'], ['ch', 'ч'], ['th', 'с'], ['ph', 'ф'], ['ng', 'нг'], ['qu', 'кв'],
+  ['ee', 'и'], ['oo', 'у'], ['ai', 'эй'], ['ay', 'эй'], ['ow', 'оу'], ['ou', 'ау'], ['oa', 'оу'], ['ea', 'и'],
+  ['er', 'ер'], ['ar', 'ар'], ['or', 'ор'], ['ir', 'ир'], ['ur', 'ур'],
+  ['a', 'а'], ['b', 'б'], ['c', 'к'], ['d', 'д'], ['e', 'э'], ['f', 'ф'], ['g', 'г'], ['h', 'х'], ['i', 'и'],
+  ['j', 'дж'], ['k', 'к'], ['l', 'л'], ['m', 'м'], ['n', 'н'], ['o', 'о'], ['p', 'п'], ['r', 'р'], ['s', 'с'],
+  ['t', 'т'], ['u', 'у'], ['v', 'в'], ['w', 'в'], ['x', 'кс'], ['y', 'и'], ['z', 'з'],
+];
+
+function enToPhoneticRu(text: string): string {
+  let out = '';
+  let rest = text.toLowerCase();
+  while (rest.length > 0) {
+    const hit = EN_PHONETIC.find(([from]) => rest.startsWith(from));
+    if (hit) { out += hit[1]; rest = rest.slice(hit[0].length); }
+    else { out += rest.charAt(0); rest = rest.slice(1); }
+  }
+  return out;
+}
+
 export function speak(text: string, lang: string): void {
   try {
     if (!('speechSynthesis' in window)) return;
@@ -19,12 +41,15 @@ export function speak(text: string, lang: string): void {
         || null;
     };
     const run = () => {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = tag;
-      u.rate = 0.9;
       // Голос выбираем ПОСЛЕДНЕЙ свежей выборкой и ставим ДО speak: иначе
       // Chrome берёт системный голос по умолчанию («wa» читает «дабл-ю эй»).
       const voice = pickVoice();
+      // Голоса языка нет: системный голос прочитает слог ПО БУКВАМ —
+      // читаем фонетикой (слогом), а не алфавитом.
+      const phonetic = tag === 'en-US' && !voice;
+      const u = new SpeechSynthesisUtterance(phonetic ? enToPhoneticRu(text) : text);
+      u.lang = phonetic ? 'ru-RU' : tag;
+      u.rate = 0.9;
       if (voice) u.voice = voice;
       synth.speak(u);
     };

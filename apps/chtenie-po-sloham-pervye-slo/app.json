@@ -162,28 +162,28 @@
     {
       "id": "water",
       "word": {
-        "ru": "вода",
-        "uk": "вода",
-        "en": "water"
+        "ru": "река",
+        "uk": "ріка",
+        "en": "river"
       },
       "syllables": {
         "ru": [
-          "во",
-          "да"
+          "ре",
+          "ка"
         ],
         "uk": [
-          "во",
-          "да"
+          "рі",
+          "ка"
         ],
         "en": [
-          "wa",
-          "ter"
+          "ri",
+          "ver"
         ]
       },
       "text": {
-        "ru": "Чистая прозрачная капелька дарит свежесть цветам, деревьям и зверятам.",
-        "uk": "Чиста прозора краплинка дарує свіжість квітам, деревам і звірятам.",
-        "en": "A clear sparkling droplet brings freshness to flowers, trees, and animals."
+        "ru": "Синяя речка течёт между зелёных берегов и несёт свои воды к морю.",
+        "uk": "Синя річка тече між зелених берегів і несе свої води до моря.",
+        "en": "A blue river flows between green banks and carries its waters to the sea."
       },
       "scene": "Весёлая голубая капля прыгает в прозрачный ручеёк, вокруг распускаются яркие колокольчики.",
       "image": "/images/chtenie-po-sloham-pervye-slo/img-water.png?v=3"
