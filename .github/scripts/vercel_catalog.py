@@ -714,6 +714,19 @@ def main():
                                 (probe_domain, result))
                 return 0
             domain = update_published_domain(v, folder, site_path, cfg)
+            # Свежий деплой свежего кода: без него домен продолжает отдавать
+            # старый билд (раньше published-флоу деплой не создавал).
+            repo = os.environ.get("GITHUB_REPOSITORY", "")
+            repo_id = os.environ.get("GITHUB_REPOSITORY_ID", "")
+            sha = os.environ.get("GITHUB_SHA", "")
+            if not (repo and repo_id and sha):
+                log("::error::GITHUB_REPOSITORY, GITHUB_REPOSITORY_ID and GITHUB_SHA must be set (run inside GitHub Actions).")
+                return 1
+            project = v.get_project(cfg["vercel_project"])
+            dep = v.deploy(project, repo_id, sha)
+            log("  started production deployment %s" % (dep.get("id") or dep.get("uid")))
+            wait_ready(v, dep)
+            log("  deployment READY: https://%s теперь отдаёт свежий код" % domain)
             write_output("published", folder)
             step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
             if step_summary:
