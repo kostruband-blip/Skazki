@@ -155,8 +155,10 @@ def phase_deploy(slug, sha, repo, repo_id):
         log("настройки проекта применены (rootDirectory=%s)" % folder)
     except vc.ApiError as e:
         log("::warning::patch_project: HTTP %s %s" % (e.status, str(e)[:150]))
+    # ВАЖНО: деплой БЕЗ project_settings — per-deployment настройки ломают
+    # rootDirectory (сборка уходит в корень репо). Настройки уже на проекте.
     try:
-        dep = v.deploy(project, repo_id, sha, project_settings=project_settings)
+        dep = v.deploy(project, repo_id, sha)
     except vc.ApiError as e:
         die("POST /v13/deployments: HTTP %s %s" % (e.status, str(e)[:200]))
     log("деплой запущен: %s" % (dep.get("id") or dep.get("uid")))
