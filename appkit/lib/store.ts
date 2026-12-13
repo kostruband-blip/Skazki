@@ -28,6 +28,14 @@ function enToPhoneticRu(text: string): string {
   return out;
 }
 
+// Озвучка слога: короткий открытый слог (ri, wa, ny) движок может прочитать
+// ПО БУКВАМ («R-I»). Даём «говорящее» написание: ri → rih, wa → wah, ny → nee —
+// движок произносит СЛОГ целиком, а не алфавит. Буквы (одиночные) и фразы не трогаем.
+function enSpeechForm(text: string): string {
+  if (!/^[a-z]{2,3}$/i.test(text) || !/[aeiouy]$/i.test(text)) return text;
+  return text.toLowerCase().endsWith('y') ? text.slice(0, -1) + 'ee' : text + 'h';
+}
+
 export function speak(text: string, lang: string): void {
   try {
     if (!('speechSynthesis' in window)) return;
@@ -44,11 +52,22 @@ export function speak(text: string, lang: string): void {
       // Голос выбираем ПОСЛЕДНЕЙ свежей выборкой и ставим ДО speak: иначе
       // Chrome берёт системный голос по умолчанию («wa» читает «дабл-ю эй»).
       const voice = pickVoice();
-      // Голоса языка нет: системный голос прочитает слог ПО БУКВАМ —
-      // читаем фонетикой (слогом), а не алфавитом.
-      const phonetic = tag === 'en-US' && !voice;
-      const u = new SpeechSynthesisUtterance(phonetic ? enToPhoneticRu(text) : text);
-      u.lang = phonetic ? 'ru-RU' : tag;
+      let spoken = text;
+      let spokenTag = tag;
+      if (tag === 'en-US') {
+        if (!voice) {
+          // Голоса английского нет: системный голос прочитает слог ПО БУКВАМ —
+          // читаем фонетикой (слогом), а не алфавитом.
+          spoken = enToPhoneticRu(text);
+          spokenTag = 'ru-RU';
+        } else {
+          // Озвучке даём «говорящее» написание слога (ri → rih, wa → wah):
+          // иначе движок может прочитать короткий слог по буквам (R-I).
+          spoken = enSpeechForm(text);
+        }
+      }
+      const u = new SpeechSynthesisUtterance(spoken);
+      u.lang = spokenTag;
       u.rate = 0.9;
       if (voice) u.voice = voice;
       synth.speak(u);
