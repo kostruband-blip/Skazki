@@ -91,6 +91,17 @@ jobs:
             git push origin HEAD:main
           fi
 
+      - name: Проверка lock-файла npm 11 (без деплоя)
+        env:
+          APP: ${{ inputs.app }}
+        run: |
+          set -euo pipefail
+          if ! OUT=$( (cd "apps/$APP" && npx -y npm@11 ci --ignore-scripts --dry-run --no-audit --no-fund) 2>&1 ); then
+            printf '%s\n' "$OUT" | grep -E "Missing|error code" | head -n 30 | sed 's/^/::error::/'
+            exit 1
+          fi
+          echo "lock-файл apps/$APP: npm ci (npm 11) проходит — деплой можно запускать"
+
       - name: Деплой проекта Vercel (deploy)
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
