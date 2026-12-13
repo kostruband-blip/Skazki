@@ -47,7 +47,23 @@ jobs:
               sys.exit(0)
           info = call("GET", "/v13/deployments/" + bad, **q)
           note("errorMessage=%r meta=%s" % (info.get("errorMessage"), json.dumps(info.get("meta"))[:300]))
-          ev = call("GET", "/v13/deployments/" + bad + "/events", direction="backward", limit="500", **q)
+          ev = None
+          for path, extra in (
+              ("/v3/deployments/" + bad + "/events", {"direction": "backward", "limit": "500"}),
+              ("/v2/deployments/" + bad + "/events", {"builds": "1", "direction": "backward", "limit": "500"}),
+          ):
+              url = "https://api.vercel.com" + path + "?" + urllib.parse.urlencode(dict(extra, **q))
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + TOKEN})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      ev = json.load(r)
+                      note("события через %s" % path)
+                      break
+              except urllib.error.HTTPError as e:
+                  note("события %s: HTTP %s" % (path, e.code))
+          if ev is None:
+              note("лог событий недоступен")
+              ev = {}
           lines = []
           for e in ev.get("events", []):
               t = e.get("text") or (e.get("payload") or {}).get("text") or ""
