@@ -6,9 +6,10 @@
     "pravila-bezopasnosti-na-doro-kids",
     "pravila-bezopasnosti-na-doro-quest"
   ],
-  "metrika_id": "",
+  "metrika_id": "115059464",
   "engine": "missions",
   "ages": [
     "3-5"
-  ]
+  ],
+  "vercel_project": "pravila-bezopasnosti-na-doro-app"
 }
