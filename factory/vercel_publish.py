@@ -53,21 +53,63 @@ def require_env(name, phase):
     return value
 
 
-def primary_domain(cfg):
+def candidate_names(cfg):
+    """Имена для адреса: все из vercel_names + новые, если все заняты (пример: safekids-pravila)."""
     names = [vc.slugify(n) for n in cfg.get("vercel_names") or [] if vc.slugify(n)]
     if not names:
         die("site.json: нет vercel_names")
-    return names[0] + ".vercel.app", names
+    base = names[0]
+    for suffix in ("-pravila", "-sait", "-deti", "-2", "-3", "-4"):
+        extra = vc.slugify(base + suffix)
+        if extra and extra not in names:
+            names.append(extra)
+    return names
+
+
+def resolve_domain(slug, cfg, phase="prepare"):
+    """Проект Vercel + СВОБОДНЫЙ адрес: первое свободное имя из vercel_names, иначе новое.
+    Домен прикрепляется к проекту (проба add_domain) — занятый чужой сайт отпадает."""
+    token = require_env("VERCEL_TOKEN", phase)
+    v = vc.Vercel(token, os.environ.get("VERCEL_TEAM_ID", "").strip())
+    try:
+        known = vc.known_projects()
+        v.resolve_scope(known)
+    except Exception as e:  # scope лучше определить, но не ронять публикацию
+        log("::warning::resolve_scope: %s" % e)
+    names = candidate_names(cfg)
+    folder = "apps/" + slug
+    project_name = cfg.get("vercel_project") or names[0]
+    project = v.get_project(project_name)
+    if project is None:
+        try:
+            project = v.create_project(project_name, folder, os.environ.get("GITHUB_REPOSITORY", ""))
+        except vc.ApiError as e:
+            die("создание проекта %s: HTTP %s %s" % (project_name, e.status, str(e)[:200]))
+        log("создан проект %s (rootDirectory=%s)" % (project_name, folder))
+    else:
+        if (project.get("rootDirectory") or "") not in (folder, ""):
+            die("проект %s принадлежит другой папке (%s)" % (project_name, project.get("rootDirectory")))
+        log("проект %s уже есть — переиспользуем" % project_name)
+    try:
+        domain = vc.pick_domain(v, project["id"], names)
+    except SystemExit as e:
+        die("не осталось свободного имени: %s" % e)
+    if domain not in v.domains(project["id"]):
+        die("алиас %s не привязан к проекту %s" % (domain, project["name"]))
+    log("настоящий адрес: https://%s (проект %s)" % (domain, project["name"]))
+    return v, project, names, domain
 
 
 def phase_prepare(slug):
     cfg = load_cfg(slug)
-    domain, _ = primary_domain(cfg)
+    # Сначала настоящий (свободный) адрес, потом счётчик — на этот адрес
+    _, project, _, domain = resolve_domain(slug, cfg, "prepare")
     if not cfg.get("metrika_id"):
         metrika_token = require_env("YANDEX_METRIKA_TOKEN", "prepare")
         cfg["metrika_id"] = vc.create_metrika(metrika_token, cfg.get("title") or slug, domain)
         log("создан счётчик Метрики %s для %s" % (cfg["metrika_id"], domain))
     cfg["site_url"] = "https://" + domain
+    cfg["vercel_project"] = project["name"]
     save_cfg(slug, cfg)
     log("site.json обновлён: site_url=%s metrika_id=%s" % (cfg["site_url"], cfg["metrika_id"]))
 
@@ -89,34 +131,14 @@ def http_check(url):
 
 
 def phase_deploy(slug, sha, repo, repo_id):
-    token = require_env("VERCEL_TOKEN", "deploy")
     cfg = load_cfg(slug)
     if not cfg.get("metrika_id"):
         die("deploy: metrika_id пуст — сначала фаза prepare")
     if not sha or len(sha) != 40:
         die("deploy: нужен 40-символьный SHA из origin/main")
 
-    v = vc.Vercel(token, os.environ.get("VERCEL_TEAM_ID", "").strip())
-    try:
-        known = vc.known_projects()
-        v.resolve_scope(known)
-    except Exception as e:  # scope лучше определить, но не ронять публикацию
-        log("::warning::resolve_scope: %s" % e)
-
-    _, names = primary_domain(cfg)
+    v, project, _, domain = resolve_domain(slug, cfg, "deploy")
     folder = "apps/" + slug
-    project_name = cfg.get("vercel_project") or names[0]
-    project = v.get_project(project_name)
-    if project is None:
-        try:
-            project = v.create_project(project_name, folder, repo)
-        except vc.ApiError as e:
-            die("создание проекта %s: HTTP %s %s" % (project_name, e.status, str(e)[:200]))
-        log("создан проект %s (rootDirectory=%s)" % (project_name, folder))
-    else:
-        if (project.get("rootDirectory") or "") not in (folder, ""):
-            die("проект %s принадлежит другой папке (%s)" % (project_name, project.get("rootDirectory")))
-        log("проект %s уже есть — переиспользуем" % project_name)
 
     project_settings = {
         "framework": "nextjs",
@@ -136,10 +158,9 @@ def phase_deploy(slug, sha, repo, repo_id):
     except SystemExit as e:
         die(str(e))
 
-    try:
-        domain = vc.pick_domain(v, project["id"], names)
-    except SystemExit as e:
-        die(str(e))
+    # Алиас должен принадлежать НАШЕМУ проекту (проверено в resolve_domain)
+    if domain not in v.domains(project["id"]):
+        die("алиас %s не привязан к проекту %s" % (domain, project["name"]))
     url = "https://" + domain
     log("алиас: %s" % url)
 
@@ -158,6 +179,9 @@ def phase_deploy(slug, sha, repo, repo_id):
     for marker in ("mc.yandex.ru/metrika/tag.js", "k.src=r"):
         if marker not in html:
             die("в сыром HTML нет %s" % marker)
+    # Наш счётчик на странице = алиас служит НАШЕМУ проекту, а не чужому сайту
+    if ("ym(%s,'init'" % cfg["metrika_id"]) not in html:
+        die("в сыром HTML нет ym(%s,'init' — это не наше приложение" % cfg["metrika_id"])
 
     cfg["site_url"] = url
     cfg["vercel_project"] = project["name"]

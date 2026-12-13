@@ -85,7 +85,7 @@ function contentPrompt(engine, topic, age) {
 Тема: ${topic}. Шаги идут по нарастанию: познакомиться → освоить → закрепить → применить. Никаких экстренных номеров в текстах (их добавляет движок из своей таблицы).`,
     reader: `Слова для чтения: "items":[8 объектов], каждый {"id":"latin-id","word":{ru,uk,en},"syllables":{"ru":["сло","ги"],"uk":[...],"en":[...]},"text":{ru,uk,en ≤120},"scene":"English illustration scene 12-25 words: subject, one clear action, setting; no text, letters, or numbers in the picture"}.
 Слоги разбей правильно для каждого языка. Тема: ${topic}. Слова простые, знакомые детям.`,
-    trainer: `Карточки тренажёра: "cards":[8 объектов], каждый {"id":"latin-id","letter":"одна буква","prompt":{ru,uk,en ≤80},"sound":{ru,uk,en ≤30},"scene":"English illustration scene 12-25 words: subject, one clear action, setting; no text, letters, or numbers in the picture"}.
+    trainer: `Карточки тренажёра: "cards":[8 объектов], каждый {"id":"latin-id","letter":{"ru":"одна буква","uk":"буква для украинского","en":"letter for English"},"prompt":{ru,uk,en ≤80},"sound":{ru,uk,en ≤30},"scene":"English illustration scene 12-25 words: subject, one clear action, setting; no text, letters, or numbers in the picture"}.
 Тема: ${topic}. Звук/действие должно быть весело повторять вслух.`,
     quiz: `Вопросы викторины: "questions":[6 объектов], каждый {"id":"latin-id","q":{ru,uk,en ≤120},"options":{"ru":[3 варианта ≤40],"uk":[3],"en":[3]},"correct":0|1|2,"scene":"English illustration scene 12-25 words: subject, one clear action, setting; no text, letters, or numbers in the picture"}.
 Тема: ${topic}. Ровно 3 варианта, правильный ответ у каждого вопроса разный по индексу (0,1,2 по кругу).`

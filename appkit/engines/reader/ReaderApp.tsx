@@ -34,7 +34,8 @@ export default function ReaderApp({ data, lang }: { data: ReaderData; lang: Lang
   const item = data.items[Math.min(i, total - 1)];
   const syls = item.syllables[lang] ?? item.syllables.ru;
 
-  const start = () => { setScreen('read'); setI(Math.min(done, free - 1)); setActive(null); };
+  // done >= free — всё уже пройдено: начинаем заново, а не с последней страницы
+  const start = () => { setScreen('read'); setI(done >= free ? 0 : done); setActive(null); };
   const next = () => {
     const completed = i + 1;
     if (completed > done) { setDone(completed); save(data.slug + ':done', completed); }
@@ -57,7 +58,7 @@ export default function ReaderApp({ data, lang }: { data: ReaderData; lang: Lang
           <p className="ak-p">{data.tagline[lang]}</p>
           <ProgressBar value={done} max={free} />
           <button type="button" className="ak-btn wide" onClick={start}>
-            {done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
+            {done >= free ? t(lang, 'again') : done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
           </button>
         </section>
       )}
@@ -92,6 +93,7 @@ export default function ReaderApp({ data, lang }: { data: ReaderData; lang: Lang
       {screen === 'diploma' && (
         <Diploma lang={lang} slug={data.slug} sticker={data.images.sticker}
           data={{ ...data.diploma, image: data.images.celebrate }}
+          onReplay={() => { setScreen('read'); setI(0); setActive(null); }}
           onNext={() => setScreen('pro')} nextLabel={t(lang, 'proTitle')} />
       )}
 

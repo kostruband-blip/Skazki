@@ -14,7 +14,7 @@ export type TrainerData = {
   slug: string; engine: 'trainer';
   title: Rec; tagline: Rec; age: string; palette: Record<string, string>;
   images: Record<string, string>;
-  cards: Array<{ id: string; image: string; letter: string; prompt: Rec; sound: Rec }>;
+  cards: Array<{ id: string; image: string; letter: string | Rec; prompt: Rec; sound: Rec }>;
   freeLevels: number;
   pro: { title: Rec; text: Rec; benefits: Rec[]; image: string };
   diploma: { title: Rec; text: Rec; image: string };
@@ -33,7 +33,8 @@ export default function TrainerApp({ data, lang }: { data: TrainerData; lang: La
   const total = data.cards.length;
   const card = data.cards[Math.min(i, total - 1)];
 
-  const start = () => { setScreen('card'); setI(Math.min(done, free - 1)); setJoy(false); };
+  // done >= free — всё уже пройдено: начинаем заново, а не с последней страницы
+  const start = () => { setScreen('card'); setI(done >= free ? 0 : done); setJoy(false); };
   const repeat = () => {
     speak(card.sound[lang], lang);
     setJoy(true);
@@ -57,7 +58,7 @@ export default function TrainerApp({ data, lang }: { data: TrainerData; lang: La
           <p className="ak-p">{data.tagline[lang]}</p>
           <ProgressBar value={done} max={free} />
           <button type="button" className="ak-btn wide" onClick={start}>
-            {done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
+            {done >= free ? t(lang, 'again') : done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
           </button>
         </section>
       )}
@@ -67,7 +68,7 @@ export default function TrainerApp({ data, lang }: { data: TrainerData; lang: La
           <StepLine lang={lang} index={i} total={free} kind="step" />
           <ProgressBar value={i} max={free} />
           <Mascot src={card.image} alt="" />
-          <p className="ak-word" aria-hidden="true">{card.letter}</p>
+          <p className="ak-word" aria-hidden="true">{typeof card.letter === 'string' ? card.letter : (card.letter[lang] ?? card.letter.ru)}</p>
           <h2 className="ak-h2 ak-center">{card.prompt[lang]}</h2>
           <p className="ak-p ak-center">{card.sound[lang]}</p>
           {joy && (
@@ -93,6 +94,7 @@ export default function TrainerApp({ data, lang }: { data: TrainerData; lang: La
       {screen === 'diploma' && (
         <Diploma lang={lang} slug={data.slug} sticker={data.images.sticker}
           data={{ ...data.diploma, image: data.images.celebrate }}
+          onReplay={() => { setScreen('card'); setI(0); setJoy(false); }}
           onNext={() => setScreen('pro')} nextLabel={t(lang, 'proTitle')} />
       )}
 

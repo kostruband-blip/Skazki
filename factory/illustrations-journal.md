@@ -127,3 +127,7 @@
 | 2026-12-12 | chtenie-po-sloham-pervye-slo | img-rainbow.png | @cf/black-forest-labs/flux-2-klein-4b | 3565829904 | 4 (фикс.) |
 | 2026-12-12 | chtenie-po-sloham-pervye-slo | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 1125097932 | 4 (фикс.) |
 | 2026-12-12 | chtenie-po-sloham-pervye-slo | img-mama.png | @cf/black-forest-labs/flux-2-klein-4b | 819882920 | 4 (фикс.) |
+| 2026-12-12 | safekids | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 2839390795 | 4 (фикс.) |
+| 2026-12-12 | safekids | probes/safekids--mascot-celebrate--klein-v1--seed723529987.png | @cf/black-forest-labs/flux-2-klein-4b | 723529987 | 4 (фикс.) |
+| 2026-12-12 | safekids | probes/safekids--mascot-celebrate--klein-v2--seed740307606.png | @cf/black-forest-labs/flux-2-klein-4b | 740307606 | 4 (фикс.) |
+| 2026-12-12 | safekids | probes/safekids--mascot-celebrate--klein-v3--seed757085225.png | @cf/black-forest-labs/flux-2-klein-4b | 757085225 | 4 (фикс.) |

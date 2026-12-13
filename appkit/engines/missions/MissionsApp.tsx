@@ -60,8 +60,8 @@ export default function MissionsApp({ data, lang }: { data: MissionsData; lang: 
           <p className="ak-p">{data.tagline[lang]}</p>
           <ProgressBar value={done} max={free} />
           <p className="ak-sub">{t(lang, 'step')} {Math.min(done + 1, free)} {t(lang, 'of')} {free}</p>
-          <button type="button" className="ak-btn wide" onClick={() => go('step', Math.min(done, free - 1))}>
-            {done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
+          <button type="button" className="ak-btn wide" onClick={() => go('step', done >= free ? 0 : done)}>
+            {done >= free ? t(lang, 'again') : done > 0 ? t(lang, 'welcomeBack') : t(lang, 'start')}
           </button>
           {done > 0 && (
             <>
@@ -106,6 +106,7 @@ export default function MissionsApp({ data, lang }: { data: MissionsData; lang: 
 
       {screen === 'diploma' && (
         <Diploma lang={lang} slug={data.slug} sticker={data.images.sticker} data={{ ...data.diploma, image: celebrate ? data.images.celebrate : data.diploma.image }}
+          onReplay={() => { setCelebrate(false); go('step', 0); }}
           onNext={() => go('pro')} nextLabel={t(lang, 'proTitle')} />
       )}
 
