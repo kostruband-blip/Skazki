@@ -1,68 +1,42 @@
-name: check_site
+name: Check published site
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  fix:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
-      - name: Проверка живого сайта lullaby (только чтение)
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Check site and deployed counter configuration
         run: |
-          python3 - <<'PYEOF'
-          import json, os, re, sys, urllib.request, urllib.parse, urllib.error
-          TOKEN = os.environ["VERCEL_TOKEN"]
-          TEAM = os.environ.get("VERCEL_TEAM_ID", "").strip()
-          def note(msg):
-              print("::notice::" + msg.replace("\n", "%0A")[:3000])
-          def call(method, path, **query):
-              url = "https://api.vercel.com" + path
-              if query:
-                  url += "?" + urllib.parse.urlencode(query)
-              req = urllib.request.Request(url, method=method,
-                  headers={"Authorization": "Bearer " + TOKEN})
-              try:
-                  with urllib.request.urlopen(req, timeout=60) as r:
-                      return json.load(r)
-              except urllib.error.HTTPError as e:
-                  note("HTTP %s %s" % (e.code, e.read().decode()[:200]))
-                  return {}
-          q = {"teamId": TEAM} if TEAM else {}
-          p = call("GET", "/v9/projects/sonny-shepot", **q)
-          note("проект: %s | rootDirectory=%r" % (p.get("name"), p.get("rootDirectory")))
-          deps = call("GET", "/v7/deployments", projectId=p.get("id", ""), limit="8", **q)
-          rows = []
-          for d in deps.get("deployments", []):
-              rows.append("%s %s sha=%s %s" % (
-                  d.get("uid", "")[:16], d.get("readyState"),
-                  (d.get("meta", {}) or {}).get("githubCommitSha", "")[:8],
-                  d.get("url", "")))
-          note("деплои:\n" + "\n".join(rows[:8]))
+          python - <<'PY'
+          import json, urllib.request
+          cfg = json.load(open('web/site.json', encoding='utf-8'))
+          url = cfg['site_url'].rstrip('/')
+          def get(path):
+              with urllib.request.urlopen(url + path, timeout=30) as response:
+                  return response.read().decode('utf-8')
+          html = get('/')
+          assert 'лунные' in html.lower() and 'metrika.js' in html, 'Не найдена страница или загрузчик Метрики'
+          live = json.loads(get('/site.json'))
+          assert str(live.get('metrika_id')) == str(cfg['metrika_id']), 'Счётчик на сайте не совпадает с репозиторием'
+          assert 'mc.yandex.ru/metrika/tag.js' in get('/metrika.js'), 'Не найден код счётчика'
+          print('::notice::Сайт отвечает, конфигурация счётчика и его загрузчик доступны.')
+          PY
+      - name: Verify Gemini story generation
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.error
+          cfg = json.load(open('web/site.json', encoding='utf-8'))
+          body = json.dumps({'prompt': 'Добрая история о прогулке по лесу', 'character': 'лисёнок', 'length': 'short', 'parents': False, 'language': 'ru'}).encode('utf-8')
+          req = urllib.request.Request(cfg['site_url'].rstrip('/') + '/api/generate', data=body, headers={'Content-Type': 'application/json'}, method='POST')
           try:
-              with urllib.request.urlopen("https://sonny-shepot.vercel.app", timeout=30) as r:
-                  html = r.read().decode("utf-8", "replace")
-          except Exception as e:
-              note("сайт недоступен: %r" % e)
-              sys.exit(1)
-          note("HTML: %d байт | старая надпись=%s | новая надпись=%s" % (
-              len(html),
-              "тихий дождь" in html,
-              "Пример: голос браузера" in html))
-          chunks = set(re.findall(r'/_next/static/[^"\']+\.js', html))
-          note("чанков в HTML: %d" % len(chunks))
-          rain_hits = []
-          for c in list(chunks)[:20]:
-              try:
-                  with urllib.request.urlopen("https://sonny-shepot.vercel.app" + c, timeout=30) as r:
-                      js = r.read().decode("utf-8", "replace")
-              except Exception:
-                  continue
-              if "start(\"rain\"" in js or "start('rain'" in js:
-                  rain_hits.append(c)
-          note("чанки с кодом звука дождя: %s" % (rain_hits if rain_hits else "НЕТ — звук дождя удалён"))
-          PYEOF
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  result = json.load(response)
+              assert result.get('title') and result.get('story'), 'Пустой ответ генератора'
+              print('::notice::Gemini успешно создал тестовую сказку.')
+          except urllib.error.HTTPError as exc:
+              print('::error::Генерация сказки вернула HTTP %s; ответ: %s' % (exc.code, exc.read().decode('utf-8')[:300]))
+              raise
+          PY
