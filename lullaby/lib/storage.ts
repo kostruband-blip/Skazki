@@ -5,3 +5,6 @@ export function saveStory(story:Story){const stories=[story,...readStories().fil
 export function deleteStory(id:string){const stories=readStories().filter(s=>s.id!==id);localStorage.setItem(STORY_KEY,JSON.stringify(stories));return stories}
 export function readProfile():Profile|null{try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||'null')}catch{return null}}
 export function saveProfile(p:Profile){localStorage.setItem(PROFILE_KEY,JSON.stringify(p))}
+const ADV_KEY='lullaby.adventures.v1';
+export function readDoneAdventures():string[]{try{const x=JSON.parse(localStorage.getItem(ADV_KEY)||'[]');return Array.isArray(x)?x.filter(v=>typeof v==='string').slice(0,20):[]}catch{return []}}
+export function markAdventure(id:string){const done=[...readDoneAdventures()];if(!done.includes(id))done.push(id);localStorage.setItem(ADV_KEY,JSON.stringify(done));return done}
