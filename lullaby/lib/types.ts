@@ -29,12 +29,13 @@ export const friends = [
 ] as const;
 export const adventures = [
  {id:'forest', emoji:'🌲', title:'Волшебный лес'},
- {id:'stars', emoji:'✨', title:'Дорога к звёздам'},
- {id:'sea', emoji:'🌊', title:'Морские друзья'},
+ {id:'space', emoji:'🚀', title:'Космос'},
+ {id:'sea', emoji:'🌊', title:'Подводный мир'},
+ {id:'dinos', emoji:'🦕', title:'Мир динозавров'},
+ {id:'kingdom', emoji:'🏰', title:'Сказочные королевства'},
+ {id:'animals', emoji:'🐾', title:'О животных'},
  {id:'meadow', emoji:'🌾', title:'Луг светлячков'},
- {id:'town', emoji:'🏮', title:'Город огоньков'},
  {id:'winter', emoji:'❄️', title:'Зимний дворец'},
- {id:'rainbow', emoji:'🌈', title:'Радужные облака'},
 ] as const;
 export type HeroId = typeof heroes[number]['id'];
 export type FriendId = typeof friends[number]['id'];
