@@ -276,6 +276,11 @@ CREATE TABLE webhook_events (
 3. `0003_audio_series_favorites.sql` — audio_assets, series, series_episodes, favorites.
 4. `0004_billing.sql` — subscriptions, usage_ledger, webhook_events.
 5. `0005_consent_audit.sql` — consent_records, audit_logs (+партиции на 12 месяцев).
-6. `0006_seed_library.sql` — генерация общей библиотеки (library.ts + library-more.json).
+6. `0006_auth_sessions.sql` — auth_sessions, auth_tokens, auth_login_attempts (PR-03:
+   серверные сессии и одноразовые токены; добавлено при реализации авторизации).
+7. `0007_seed_library.sql` — генерация общей библиотеки (library.ts + library-more.json)
+   — перенесена в PR-05 (требует редакторских статусов, PR-10).
 
 Каждая миграция идемпотентна (IF NOT EXISTS / DO $$); откат — down-скрипты в том же PR.
+Реализация: `server/db/migrations/`, применение — `npm run db:migrate` (advisory lock,
+schema_migrations), откат шага — `npm run db:rollback`.

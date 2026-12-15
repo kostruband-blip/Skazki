@@ -45,19 +45,19 @@ after(async () => {
   rmSync(dataDir, { recursive: true, force: true });
 });
 
-test('DB: миграции 0001–0005 применяются, schema_migrations учитывает версии', async () => {
+test('DB: миграции 0001–0006 применяются, schema_migrations учитывает версии', async () => {
   const res = await applyMigrations(db);
-  assert.equal(res.appliedNow.length, 5, `ожидалось 5 миграций: ${JSON.stringify(res)}`);
+  assert.equal(res.appliedNow.length, 6, `ожидалось 6 миграций: ${JSON.stringify(res)}`);
   const { rows } = await db.query('SELECT version FROM schema_migrations ORDER BY version');
-  assert.equal(rows.length, 5);
+  assert.equal(rows.length, 6);
   assert.ok(rows[0].version.startsWith('0001_'));
-  assert.ok(rows[4].version.startsWith('0005_'));
+  assert.ok(rows[5].version.startsWith('0006_'));
 });
 
 test('DB: повторное применение идемпотентно (0 новых)', async () => {
   const res = await applyMigrations(db);
   assert.equal(res.appliedNow.length, 0);
-  assert.equal(res.skipped.length, 5);
+  assert.equal(res.skipped.length, 6);
 });
 
 test('DB: созданы все 15 таблиц + schema_migrations', async () => {
@@ -69,6 +69,7 @@ test('DB: созданы все 15 таблиц + schema_migrations', async () =
     'parent_accounts', 'families', 'family_members', 'child_profiles', 'stories',
     'audio_assets', 'series', 'series_episodes', 'favorites', 'playback_position',
     'subscriptions', 'usage_ledger', 'consent_records', 'webhook_events', 'schema_migrations',
+    'auth_sessions', 'auth_tokens', 'auth_login_attempts',
   ]) {
     assert.ok(names.includes(t), `нет таблицы ${t}: ${names.join(', ')}`);
   }
@@ -194,12 +195,12 @@ test('DB: down-скрипты откатывают схему полностью
   const res = await applyMigrations(db, { down: true });
   assert.equal(res.downgraded.length, 1, 'за вызов откатывается одна миграция');
   // откатим оставшиеся
-  for (let i = 0; i < 4; i++) await applyMigrations(db, { down: true });
+  for (let i = 0; i < 5; i++) await applyMigrations(db, { down: true });
   const { rows } = await db.query(
     `SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('parent_accounts','stories','audit_logs')`,
   );
   assert.equal(rows.length, 0, `таблицы остались: ${JSON.stringify(rows)}`);
   // и миграции применимы заново
   const again = await applyMigrations(db);
-  assert.equal(again.appliedNow.length, 5);
+  assert.equal(again.appliedNow.length, 6);
 });

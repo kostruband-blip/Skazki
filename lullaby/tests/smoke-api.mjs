@@ -36,6 +36,9 @@ ok('generate-audio: текст сверх лимита → 400', audioTooLong.st
 const storyBadLang = await post('/api/generate-story', { profile: { name: 'Т', age: '4-5', companion: '' }, topic: 'kind', language: 'de' });
 ok('generate-story: неизвестный язык → 400', storyBadLang.status === 400);
 
+const authNoDb = await post('/api/v1/auth/login', { email: 'a@b.cc', password: 'password-1' });
+ok('PR-03: auth без БД (local mode) → контролируемый 503 (не 500)', authNoDb.status === 503, `status=${authNoDb.status}`);
+
 const tooBig = await fetch(base + '/api/generate-story', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.56' },
