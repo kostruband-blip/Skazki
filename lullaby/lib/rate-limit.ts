@@ -9,7 +9,7 @@ import { budgetMode, redisConfig, type BudgetDeps } from './budget';
 export type LimitDeps = BudgetDeps & { trustedProxyHops?: number };
 
 const requests = new Map<string, number[]>();
-const lua = `local now=tonumber(ARGV[1]); redis.call('ZREMRANGEBYSCORE',KEYS[1],'-inf',now-3600000); if redis.call('ZCARD',KEYS[1])>=tonumber(ARGV[2]) then return 0 end; redis.call('ZADD',KEYS[1],now,ARGV[3]); redis.call('PEXPIRE',KEYS[1],3600000); return 1`;
+export const RATE_LUA = `local now=tonumber(ARGV[1]); redis.call('ZREMRANGEBYSCORE',KEYS[1],'-inf',now-3600000); if redis.call('ZCARD',KEYS[1])>=tonumber(ARGV[2]) then return 0 end; redis.call('ZADD',KEYS[1],now,ARGV[3]); redis.call('PEXPIRE',KEYS[1],3600000); return 1`;
 
 export function resetRateLimitMemory() { requests.clear(); }
 
@@ -35,7 +35,7 @@ export async function allowRequest(req: Request, kind: 'story' | 'audio', deps: 
     const res = await fetchImpl(cfg.url, {
       method: 'POST',
       headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(['EVAL', lua, '1', key, String(now), String(limit), crypto.randomUUID()]),
+      body: JSON.stringify(['EVAL', RATE_LUA, '1', key, String(now), String(limit), crypto.randomUUID()]),
       signal: AbortSignal.timeout(3000),
     });
     const data = await res.json() as { result?: number | string; error?: unknown };

@@ -69,10 +69,25 @@ export function isStoryResponse(parsed: unknown): parsed is { title: string; tex
     && typeof p?.text === 'string' && !!p.text.trim() && p.text.length <= STORY_MAX_TEXT;
 }
 
-// F-13: консервативный резерв бюджета генерации — по выбранной длине сказки
-// (верхняя граница диапазона) + надбавка на системный промпт и служебные поля.
-export const STORY_PROMPT_OVERHEAD = 800;
-export function storyReserveChars(length: string): number {
-  const base = length === 'short' ? 1600 : length === 'medium' ? 3000 : 5200;
-  return base + STORY_PROMPT_OVERHEAD;
+// F-17: резерв бюджета генерации — на основе РЕАЛЬНЫХ ограничений входных данных
+// и максимального размера ответа. Фактическое потребление (системный промпт +
+// пользовательские данные + ответ + надбавка) не может превысить резерв:
+// ответ ограничен STORY_MAX_TEXT, вход — валидацией (см. ограничения ниже).
+// Ограничения валидации: name ≤ 40, companion ≤ 60, continuation ≤ 800,
+// customTopic ≤ 200, hero/friend ≤ 40, location ≤ 60, memory ≤ 10 × 60.
+// Токены считаются ОТДЕЛЬНО от символов, консервативно (≤ 1 токена на символ).
+export const STORY_RESERVE_JSON_OVERHEAD = 250;
+export type StoryReserve = { chars: number; tokens: number };
+export function estimateStoryReserve(input: StoryInput): StoryReserve {
+  const system = buildStorySystem(input);
+  const user = JSON.stringify({
+    profile: input.profile,
+    topic: input.topic === 'custom' ? input.customTopic.trim() : input.topic,
+    continuation: input.continuation,
+  });
+  const promptChars = system.length + user.length;
+  return {
+    chars: promptChars + STORY_MAX_TEXT + STORY_RESERVE_JSON_OVERHEAD,
+    tokens: promptChars + STORY_MAX_TOKENS + 128,
+  };
 }

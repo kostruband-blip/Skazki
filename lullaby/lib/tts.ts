@@ -43,3 +43,43 @@ export function partTimeoutMs(remainingMs: number, maxMs = TTS_PART_TIMEOUT_MS, 
 export function canStartPart(remainingMs: number, minMs = TTS_MIN_PART_MS): boolean {
   return remainingMs >= minMs;
 }
+
+// F-15: последовательный синтез частей с общим deadline. synth получает таймаут
+// части; медленный внешний запрос прерывается нашим таймером (двойная защита).
+// Результат никогда не содержит неполный файл при ошибке — только ok/error.
+export type SynthPart = (part: string, timeoutMs: number) => Promise<Uint8Array>;
+export type TtsRunOk = { ok: true; data: Uint8Array; sentCalls: number };
+export type TtsRunFail = { ok: false; kind: 'timeout' | 'error'; sentCalls: number };
+export type TtsRunResult = TtsRunOk | TtsRunFail;
+
+function withTimeout<T>(p: Promise<T>, ms: number, onTimeout: () => void): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => { onTimeout(); reject(new Error('part timeout')); }, ms);
+    p.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}
+
+export async function synthesizeTts(
+  plan: TtsPlan,
+  synth: SynthPart,
+  opts: { deadlineAt: number; now?: () => number; minPartMs?: number; slackMs?: number; partTimeoutMs?: number; abort?: (reason: string) => void },
+): Promise<TtsRunResult> {
+  const now = opts.now || Date.now;
+  const buffers: Uint8Array[] = [];
+  for (let i = 0; i < plan.parts.length; i++) {
+    const remaining = opts.deadlineAt - now();
+    if (!canStartPart(remaining, opts.minPartMs)) return { ok: false, kind: 'timeout', sentCalls: i };
+    const timeout = partTimeoutMs(remaining, opts.partTimeoutMs, opts.slackMs);
+    try {
+      const buf = await withTimeout(synth(plan.parts[i], timeout), timeout, () => opts.abort?.('part timeout'));
+      buffers.push(buf);
+    } catch {
+      return { ok: false, kind: 'error', sentCalls: i + 1 };
+    }
+  }
+  const total = buffers.reduce((n, b) => n + b.length, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const b of buffers) { out.set(b, off); off += b.length; }
+  return { ok: true, data: out, sentCalls: plan.parts.length };
+}

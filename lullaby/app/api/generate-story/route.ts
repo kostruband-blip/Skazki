@@ -1,16 +1,16 @@
 import { translate, type Language } from '@/lib/i18n';
 import { NextResponse } from 'next/server';
 import { allowRequest } from '@/lib/rate-limit';
-import { reserveBudget, releaseBudget } from '@/lib/budget';
+import { reserveBudget, settleBudget } from '@/lib/budget';
 import { demoStory } from '@/lib/demo';
 import { topics } from '@/lib/types';
-import { validateStoryBody, buildStorySystem, isStoryResponse, STORY_MAX_TEXT, STORY_MAX_TOKENS, storyReserveChars, STORY_PROMPT_OVERHEAD } from '@/lib/story';
+import { validateStoryBody, buildStorySystem, isStoryResponse, STORY_MAX_TEXT, STORY_MAX_TOKENS, estimateStoryReserve, STORY_RESERVE_JSON_OVERHEAD } from '@/lib/story';
 import { createOpenAIClient } from '@/lib/openai-client';
 import { guardBodySize, parseJsonBody } from '@/lib/guard';
 export const maxDuration = 60;
 export async function POST(req: Request) {
  try {
-  // F-16: размер тела → лимит по IP → разбор JSON (для платного пути)
+  // F-16/F-18: потоковое чтение тела → лимит по IP → разбор JSON (для платного пути)
   const sized = await guardBodySize(req, 32768);
   if (!sized.ok) return NextResponse.json({ error: sized.error }, { status: sized.status });
   const hasKey = !!process.env.OPENAI_API_KEY;
@@ -26,14 +26,14 @@ export async function POST(req: Request) {
    const story = demoStory(input.profile, input.topic, input.continuation, input.language as Language);
    return NextResponse.json({ ...story, demo: true });
   }
-  // F-13: резерв зависит от выбранной длины; F-12: maxRetries 0 — одна отправка = один резерв
-  const reservedChars = storyReserveChars(input.length);
-  const reserved = await reserveBudget('story', { calls: 1, chars: reservedChars });
-  if (reserved !== 'ok') return NextResponse.json({ error: reserved === 'limit' ? 'Слишком много запросов. Попробуйте позже.' : 'Сервис временно недоступен. Попробуйте позже.' }, { status: reserved === 'limit' ? 429 : 503 });
+  // F-17: резерв по реальным ограничениям входа + максимальному ответу; F-12: одна отправка = один резерв
+  const reserve = estimateStoryReserve(input);
+  const reserved = await reserveBudget('story', { calls: 1, chars: reserve.chars, tokens: reserve.tokens });
+  if (reserved.result !== 'ok') return NextResponse.json({ error: reserved.result === 'limit' ? 'Слишком много запросов. Попробуйте позже.' : 'Сервис временно недоступен. Попробуйте позже.' }, { status: reserved.result === 'limit' ? 429 : 503 });
+  const system = buildStorySystem(input);
+  const userContent = JSON.stringify({ profile: input.profile, topic: input.topic === 'custom' ? input.customTopic.trim() : translate(input.language as Language, topics.find((t) => t.id === input.topic)?.title || ''), continuation: input.continuation });
   try {
    const client = createOpenAIClient(process.env.OPENAI_API_KEY!);
-   const system = buildStorySystem(input);
-   const userContent = JSON.stringify({ profile: input.profile, topic: input.topic === 'custom' ? input.customTopic.trim() : translate(input.language as Language, topics.find((t) => t.id === input.topic)?.title || ''), continuation: input.continuation });
    const response = await client.chat.completions.create({
     model: 'gpt-4o-mini',
     messages: [
@@ -46,12 +46,16 @@ export async function POST(req: Request) {
    });
    const parsedRes = JSON.parse(response.choices[0]?.message?.content || '{}');
    if (!isStoryResponse(parsedRes)) throw new Error('Invalid response');
-   // F-13: фактическое потребление (промпт + ответ + надбавка) — лишний резерв возвращаем
-   const usedChars = system.length + userContent.length + JSON.stringify(parsedRes).length + STORY_PROMPT_OVERHEAD;
-   if (usedChars < reservedChars) await releaseBudget('story', { calls: 0, chars: reservedChars - usedChars });
+   // F-17: фактическое потребление — символы (промпт + ответ + надбавка);
+   // токены — ОТДЕЛЬНО: достоверные сведения провайдера, иначе консервативно удерживаем резерв
+   const usedChars = system.length + userContent.length + JSON.stringify(parsedRes).length + STORY_RESERVE_JSON_OVERHEAD;
+   const usageTokens = response.usage?.total_tokens;
+   const usedTokens = typeof usageTokens === 'number' && usageTokens >= 0 ? usageTokens : reserve.tokens;
+   await settleBudget('story', reserved.id, { calls: 1, chars: Math.min(usedChars, reserve.chars), tokens: Math.min(usedTokens, reserve.tokens) });
    return NextResponse.json({ title: parsedRes.title.slice(0, 160), text: parsedRes.text.slice(0, STORY_MAX_TEXT), demo: false });
   } catch {
-   // консервативно удерживаем резерв (одна отправка уже могла тарифицироваться)
+   // F-17: при ошибке удерживаем весь резерв (вызов мог тарифицироваться); settle — ровно один раз
+   await settleBudget('story', reserved.id, { calls: 1, chars: reserve.chars, tokens: reserve.tokens });
    return NextResponse.json({ error: 'Не удалось создать сказку. Попробуйте ещё раз.' }, { status: 502 });
   }
  } catch { return NextResponse.json({ error: 'Не удалось создать сказку. Попробуйте ещё раз.' }, { status: 502 }); }
