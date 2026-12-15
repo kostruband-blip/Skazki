@@ -3,11 +3,12 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Pool } from 'pg';
 
-export type TokenKind = 'verify_email' | 'reset_password';
+export type TokenKind = 'verify_email' | 'reset_password' | 'restore_account';
 
 const TTL: Record<TokenKind, string> = {
   verify_email: '24 hours',
   reset_password: '1 hour',
+  restore_account: '30 days', // квота отмены удаления (data-retention §2.3)
 };
 
 export function hashToken(token: string): string {
