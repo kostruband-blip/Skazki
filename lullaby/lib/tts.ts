@@ -52,9 +52,23 @@ export type TtsRunOk = { ok: true; data: Uint8Array; sentCalls: number };
 export type TtsRunFail = { ok: false; kind: 'timeout' | 'error'; sentCalls: number };
 export type TtsRunResult = TtsRunOk | TtsRunFail;
 
+// F-21: таймаут части — отдельный класс ошибки, чтобы HTTP-слой различал
+// timeout (504) и обычную ошибку провайдера (502)
+export class PartTimeoutError extends Error {
+  constructor() { super('part timeout'); this.name = 'PartTimeoutError'; }
+}
+
+// F-21: общий бюджет времени озвучки; env — только для тестов, не может
+// превысить штатный лимит 55с (clamp сверху сохраняет ограничение маршрута)
+export function ttsTotalBudgetMs(env: Record<string, string | undefined> = process.env): number {
+  const n = Number(env.TTS_TOTAL_BUDGET_MS);
+  if (!Number.isFinite(n)) return TTS_TOTAL_BUDGET_MS;
+  return Math.min(TTS_TOTAL_BUDGET_MS, Math.max(500, Math.floor(n)));
+}
+
 function withTimeout<T>(p: Promise<T>, ms: number, onTimeout: () => void): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => { onTimeout(); reject(new Error('part timeout')); }, ms);
+    const timer = setTimeout(() => { onTimeout(); reject(new PartTimeoutError()); }, ms);
     p.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
   });
 }
@@ -73,8 +87,9 @@ export async function synthesizeTts(
     try {
       const buf = await withTimeout(synth(plan.parts[i], timeout), timeout, () => opts.abort?.('part timeout'));
       buffers.push(buf);
-    } catch {
-      return { ok: false, kind: 'error', sentCalls: i + 1 };
+    } catch (e) {
+      const timedOut = e instanceof PartTimeoutError || (e as Error)?.name === 'PartTimeoutError';
+      return { ok: false, kind: timedOut ? 'timeout' : 'error', sentCalls: i + 1 };
     }
   }
   const total = buffers.reduce((n, b) => n + b.length, 0);

@@ -2,8 +2,13 @@
 // 1) guardBodySize — потоковое чтение тела с контролем байтов на каждом чанке;
 // 2) allowRequest — лимит по IP (для платного пути);
 // 3) parseJsonBody — разбор с контролем ошибок.
-// F-18: память ограничена лимитом + техническим буфером одного чанка: при
-// превышении лимита чтение прекращается немедленно, поток отменяется.
+// F-18: при превышении лимита чтение прекращается немедленно, поток отменяется.
+// F-22: чанки не накапливаются — декодирование инкрементально (TextDecoder stream),
+// поэтому одновременно существуют только: строка результата (≤ лимита символов),
+// текущий чанк и внутренний буфер декодера (≤ 4 байт). Пиковое потребление памяти
+// ограничено примерно лимитом тела и НЕ равен «лимит + один буфер» буквально:
+// строка UTF-8 и её байтовое представление — разные сущности, технические накладные
+// расходы рантайма не нормируются. Гарантия: чтение сверх лимита не производится.
 export type BodySizeOk = { ok: true; raw: string };
 export type BodyFail = { ok: false; status: 400 | 413; error: string };
 export type ParseOk<T> = { ok: true; body: T };
@@ -28,7 +33,8 @@ export async function guardBodySize(req: Request, maxBytes: number): Promise<Bod
   if (!stream) return { ok: true, raw: '' }; // отсутствие тела → пустое (parseJsonBody даст 400)
 
   const reader = stream.getReader();
-  const chunks: Uint8Array[] = [];
+  const decoder = new TextDecoder('utf-8', { fatal: true }); // F-22: декодирование на лету, без накопления чанков
+  let raw = '';
   let total = 0;
   try {
     for (;;) {
@@ -38,28 +44,20 @@ export async function guardBodySize(req: Request, maxBytes: number): Promise<Bod
       total += value.byteLength;
       if (total > maxBytes) {
         // превышение: чтение прекращается, остаток потока отменяется
-        chunks.length = 0;
+        raw = '';
         try { await reader.cancel('body too large'); } catch { /* поток уже оборван */ }
         return { ok: false, status: 413, error: 'Слишком большой запрос.' };
       }
-      chunks.push(value);
+      raw += decoder.decode(value, { stream: true }); // символ на границе чанка корректно доращивается
     }
+    raw += decoder.decode(); // финальная проверка хвоста UTF-8
+    return { ok: true, raw };
   } catch {
-    // разорванный поток / ошибка чтения / отмена запроса — контролируемый отказ
+    // разорванный поток / ошибка чтения / отмена запроса / невалидный UTF-8 — контролируемый отказ
     try { await reader.cancel('read error'); } catch {}
     return { ok: false, status: 400, error: 'Некорректный запрос.' };
   } finally {
     try { reader.releaseLock(); } catch {}
-  }
-
-  const merged = new Uint8Array(total);
-  let off = 0;
-  for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
-  try {
-    const raw = new TextDecoder('utf-8', { fatal: true }).decode(merged);
-    return { ok: true, raw };
-  } catch {
-    return { ok: false, status: 400, error: 'Некорректный запрос.' }; // невалидный UTF-8
   }
 }
 

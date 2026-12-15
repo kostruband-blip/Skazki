@@ -1,9 +1,16 @@
 // Логика генерации сказки (валидация + промпт) — вынесена из роута для тестов (F-05, F-02).
-import { isProfile, isTopic, heroes, friends, adventures, type Profile, type Topic } from './types';
+import { isProfile, isTopic, heroes, friends, adventures, topics, type Profile, type Topic } from './types';
+import { translate, type Language } from './i18n';
 import type { StoryLength } from './types';
 
 export const STORY_MAX_TEXT = 5600;
 export const STORY_MAX_TOKENS = 3500;
+// F-20: заголовок ограничивается на этапе валидации ответа, ДО расчёта потребления
+export const STORY_MAX_TITLE = 160;
+// F-20: лимит сырого JSON-ответа модели (учитывает экранирование: худший случай
+// \uXXXX — 6 символов на символ; (160 + 5600) × 6 + обёртка < 40000).
+// Ответ сверх лимита отбрасывается ЯВНО (резерв удерживается), не тихо обрезается.
+export const STORY_RAW_MAX = 40000;
 export const LENGTHS: Record<StoryLength, string> = {
   short: '1200–1600 символов',
   medium: '2500–3000 символов',
@@ -65,8 +72,24 @@ export function buildStorySystem(input: Pick<StoryInput, 'profile' | 'language' 
 
 export function isStoryResponse(parsed: unknown): parsed is { title: string; text: string } {
   const p = parsed as { title?: unknown; text?: unknown };
-  return typeof p?.title === 'string' && !!p.title.trim()
+  return typeof p?.title === 'string' && !!p.title.trim() && p.title.length <= STORY_MAX_TITLE
     && typeof p?.text === 'string' && !!p.text.trim() && p.text.length <= STORY_MAX_TEXT;
+}
+
+// F-20: единая сериализация пользовательского промпта — ОДНА и та же строка
+// уходит провайдеру и участвует в расчёте резерва (тема — с переводом, как в запросе).
+export function buildStoryUser(input: Pick<StoryInput, 'profile' | 'topic' | 'customTopic' | 'continuation' | 'language'>): string {
+  return JSON.stringify({
+    profile: input.profile,
+    topic: input.topic === 'custom' ? input.customTopic.trim() : translate(input.language as Language, topics.find((t) => t.id === input.topic)?.title || ''),
+    continuation: input.continuation,
+  });
+}
+
+// F-20: фактическое потребление символов — по СЫРОМУ ответу (JSON-экранирование учтено),
+// ДО обрезки полей. Сравнивается с резервом; превышение фиксируется явно (см. роут).
+export function computeStoryUsed(system: string, user: string, rawContent: string): number {
+  return system.length + user.length + rawContent.length + STORY_RESERVE_JSON_OVERHEAD;
 }
 
 // F-17: резерв бюджета генерации — на основе РЕАЛЬНЫХ ограничений входных данных
@@ -78,16 +101,18 @@ export function isStoryResponse(parsed: unknown): parsed is { title: string; tex
 // Токены считаются ОТДЕЛЬНО от символов, консервативно (≤ 1 токена на символ).
 export const STORY_RESERVE_JSON_OVERHEAD = 250;
 export type StoryReserve = { chars: number; tokens: number };
+// F-20: резерв и фактическое потребление — согласованная модель:
+// резерв = фактический промпт (system + user, ОДНА строка с запросом) + лимит сырого
+// ответа (STORY_RAW_MAX, покрывает JSON-экранирование) + надбавка; потребление
+// = тот же промпт + сырой ответ (≤ лимита, иначе ЯВНОЕ отбрасывание) + надбавка.
+// Токены: консервативная оценка ≤ 4 токенов на символ промпта (символ UTF-8 ≤ 4 байт,
+// токен ≥ 1 байта — гарантия для произвольного Unicode) + лимит max_tokens + запас.
 export function estimateStoryReserve(input: StoryInput): StoryReserve {
   const system = buildStorySystem(input);
-  const user = JSON.stringify({
-    profile: input.profile,
-    topic: input.topic === 'custom' ? input.customTopic.trim() : input.topic,
-    continuation: input.continuation,
-  });
+  const user = buildStoryUser(input);
   const promptChars = system.length + user.length;
   return {
-    chars: promptChars + STORY_MAX_TEXT + STORY_RESERVE_JSON_OVERHEAD,
-    tokens: promptChars + STORY_MAX_TOKENS + 128,
+    chars: promptChars + STORY_RAW_MAX + STORY_RESERVE_JSON_OVERHEAD,
+    tokens: 4 * promptChars + STORY_MAX_TOKENS + 256,
   };
 }

@@ -119,7 +119,7 @@ test('F-15: медленный внешний запрос прерываетс�
     { deadlineAt: start + 55000, partTimeoutMs: 80, slackMs: 10 },
   );
   assert.equal(run.ok, false);
-  assert.equal(run.kind, 'error'); // прервано нашим таймером → контролируемая ошибка
+  assert.equal(run.kind, 'timeout'); // F-21: таймаут классифицируется ОТДЕЛЬНО → HTTP 504, не 502
   assert.ok(Date.now() - start < 1000, `висел ${Date.now() - start}мс`);
 });
 

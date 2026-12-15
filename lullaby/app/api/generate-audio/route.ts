@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { allowRequest } from '@/lib/rate-limit';
 import { reserveBudget, settleBudget } from '@/lib/budget';
-import { planTts, synthesizeTts, TTS_TOTAL_BUDGET_MS, TTS_MAX_TEXT, TTS_OVERHEAD_PER_CALL } from '@/lib/tts';
+import { planTts, synthesizeTts, ttsTotalBudgetMs, TTS_MAX_TEXT, TTS_OVERHEAD_PER_CALL } from '@/lib/tts';
 import { createOpenAIClient } from '@/lib/openai-client';
 import { guardBodySize, parseJsonBody } from '@/lib/guard';
 export const maxDuration = 60;
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     );
     return new Uint8Array(await audio.arrayBuffer());
    },
-   { deadlineAt: Date.now() + TTS_TOTAL_BUDGET_MS },
+   { deadlineAt: Date.now() + ttsTotalBudgetMs(process.env) },
   );
   const sentChars = plan.parts.slice(0, run.sentCalls).reduce((n, p) => n + p.length, 0) + TTS_OVERHEAD_PER_CALL * run.sentCalls;
   if (!run.ok) {

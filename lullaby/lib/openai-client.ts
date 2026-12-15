@@ -9,6 +9,7 @@ export function createOpenAIClient(apiKey: string, fetchImpl?: typeof fetch): Op
     apiKey,
     timeout: 45000,
     maxRetries: 0, // F-12: не более одной отправки провайдеру на вызов
-    ...(fetchImpl ? { fetch: fetchImpl } : {}),
+    // явный транспорт: глобальный fetch (в тестах — управляемый mock-провайдер)
+    fetch: fetchImpl ?? globalThis.fetch,
   });
 }

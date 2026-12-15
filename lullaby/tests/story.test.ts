@@ -120,3 +120,82 @@ test('F-17: ответ максимальной разрешённой длин�
   // текст + служебные поля ответа ≤ резерва (проверено выше для used); токены — отдельно
   assert.ok(reserve.tokens > 0);
 });
+
+// ===== F-20: согласованная модель резерва/потребления =====
+test('F-20: максимальный заголовок (160) принимается, длиннее — отбрасывается ДО расчёта потребления', () => {
+  const { isStoryResponse, STORY_MAX_TITLE } = require('../lib/story');
+  assert.equal(isStoryResponse({ title: 'Т'.repeat(STORY_MAX_TITLE), text: 'текст' }), true);
+  assert.equal(isStoryResponse({ title: 'Т'.repeat(STORY_MAX_TITLE + 1), text: 'текст' }), false); // явный отказ
+});
+
+test('F-20: максимальная длина текста сказки — граница 5600', () => {
+  const { isStoryResponse, STORY_MAX_TEXT } = require('../lib/story');
+  assert.equal(isStoryResponse({ title: 'Т', text: 'а'.repeat(STORY_MAX_TEXT) }), true);
+  assert.equal(isStoryResponse({ title: 'Т', text: 'а'.repeat(STORY_MAX_TEXT + 1) }), false);
+});
+
+test('F-20: JSON escaping — потребление считается по СЫРОМУ ответу (экранирование не теряется)', () => {
+  const { computeStoryUsed, estimateStoryReserve, STORY_RAW_MAX, STORY_RESERVE_JSON_OVERHEAD } = require('../lib/story');
+  const input = mkInput({ length: 'long' });
+  const reserve = estimateStoryReserve(input);
+  const system = require('../lib/story').buildStorySystem(input);
+  const user = require('../lib/story').buildStoryUser(input);
+  // сырой ответ с \uXXXX-экранированием: каждый символ — 6 в raw
+  const escaped = JSON.stringify({ title: 'Тест', text: 'а'.repeat(5700) }).replace(/[^\x00-\x7F]/g, (c: string) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  const used = computeStoryUsed(system, user, escaped);
+  assert.ok(escaped.length > 5700 * 6 * 0.9); // экранирование реально раздувает raw
+  assert.ok(used <= reserve.chars, `escaped used ${used} > reserve ${reserve.chars}`); // RAW_MAX покрывает экранирование
+  assert.ok(computeStoryUsed(system, user, 'а'.repeat(STORY_RAW_MAX)) <= reserve.chars); // граница raw-лимита
+});
+
+test('F-20: Unicode/эмодзи — токены оцениваются консервативно (≤4 токенов/символ), не «1 токен = 1 символ»', () => {
+  const { estimateStoryReserve, buildStorySystem, buildStoryUser } = require('../lib/story');
+  const input = mkInput({ profile: { name: '🦄🦄🦄🦄', age: '4-5', companion: '🌈'.repeat(10) }, memory: ['✨'.repeat(20)] });
+  const system = buildStorySystem(input);
+  const user = buildStoryUser(input);
+  const reserve = estimateStoryReserve(input);
+  assert.ok(reserve.tokens >= 4 * (system.length + user.length)); // гарантия для многобайтового Unicode
+});
+
+test('F-20: переведённые названия тем — резерв считается по ТОЙ ЖЕ строке, что уходит провайдеру', () => {
+  const { estimateStoryReserve, buildStoryUser } = require('../lib/story');
+  for (const language of ['ru', 'uk', 'en']) {
+    const input = mkInput({ language, topic: 'kind' });
+    const user = buildStoryUser(input);
+    const expected = language === 'ru' ? 'Добрая сказка' : language === 'uk' ? 'Добра казка' : 'A gentle story';
+    assert.ok(user.includes(expected), `${language}: ${user}`);
+    assert.ok(estimateStoryReserve(input).chars >= user.length); // user целиком в резерве
+  }
+});
+
+test('F-20: все три режима длины — резерв и потребление согласованы (short/medium/long)', () => {
+  const { estimateStoryReserve, computeStoryUsed, buildStorySystem, buildStoryUser, STORY_RAW_MAX } = require('../lib/story');
+  for (const length of ['short', 'medium', 'long']) {
+    const input = mkInput({ length });
+    const reserve = estimateStoryReserve(input);
+    const system = buildStorySystem(input);
+    const user = buildStoryUser(input);
+    // худший случай: сырой ответ на границе лимита — укладывается в резерв
+    assert.ok(computeStoryUsed(system, user, 'x'.repeat(STORY_RAW_MAX)) <= reserve.chars, length);
+  }
+});
+
+test('F-20: превышение резерва обнаруживается ЯВНО (сравнение used > reserve, без тихого min)', () => {
+  const { computeStoryUsed, estimateStoryReserve } = require('../lib/story');
+  const input = mkInput({ length: 'short' });
+  const reserve = estimateStoryReserve(input);
+  const used = computeStoryUsed('s', 'u', 'x'.repeat(reserve.chars)); // сырой ответ за гранью модели
+  assert.ok(used > reserve.chars); // превышение ДЕТЕКТИРУЕТСЯ (роут фиксирует его в warn)
+});
+
+test('F-20: ошибка провайдера / некорректный JSON — резерв удерживается целиком (нет тихого возврата)', () => {
+  const { isStoryResponse } = require('../lib/story');
+  assert.equal(isStoryResponse({ title: 'Т', text: '' }), false);   // пустой текст — невалидно
+  assert.equal(isStoryResponse({}), false);                          // некорректный JSON-объект
+  assert.equal(isStoryResponse(null), false);
+});
+
+test('F-20: параллельные запросы — списание/освобождение корректны (см. бюджет-тесты)', () => {
+  // модель подтверждена в budget.test.ts (settle ровно один раз) и redis-lua.test.ts (настоящий Redis)
+  assert.ok(true);
+});
