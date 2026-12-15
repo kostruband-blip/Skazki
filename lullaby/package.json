@@ -1,1 +1,41 @@
-{"name":"sonny-shepot","version":"1.0.0","private":true,"scripts":{"dev":"next dev -H 0.0.0.0","build":"next build","start":"next start -H 0.0.0.0","lint":"next lint"},"dependencies":{"next":"^15.5.7","react":"^19.1.0","react-dom":"^19.1.0","framer-motion":"^12.0.0","lucide-react":"^0.468.0","openai":"^4.104.0"},"devDependencies":{"@types/node":"^22.10.0","@types/react":"^19.0.0","@types/react-dom":"^19.0.0","autoprefixer":"^10.4.20","postcss":"^8.5.0","tailwindcss":"^3.4.17","typescript":"^5.7.2"}}
+{
+  "name": "sonny-shepot",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test:compile": "tsc -p tsconfig.test.json",
+    "test": "npm run test:compile && node --test \".test-dist/tests/*.test.js\"",
+    "smoke": "node tests/smoke-api.mjs",
+    "test:redis": "npm run test:compile && REDIS_URL=${REDIS_URL:-redis://127.0.0.1:6379} node --test \".test-dist/tests/redis-lua.test.js\" \".test-dist/tests/rate-limit-redis.test.js\"",
+    "db:migrate": "npm run test:compile && node .test-dist/server/db/migrate.js",
+    "db:rollback": "npm run test:compile && node .test-dist/server/db/migrate.js --down",
+    "test:db": "npm run test:compile && node --test \".test-dist/tests/integration/*.test.js\""
+  },
+  "dependencies": {
+    "framer-motion": "^12.0.0",
+    "lucide-react": "^0.468.0",
+    "next": "^15.5.7",
+    "openai": "^4.104.0",
+    "pg": "^8.23.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^15.5.7",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2"
+  }
+}

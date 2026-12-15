@@ -1,0 +1,55 @@
+name: Lullaby library gen
+
+# Генерация библиотеки сказок (батч). ВЫНЕСЕНО из check_lullaby.yml (F-25):
+# это генератор контента, а не проверка сайта. Права минимальны: только коммит
+# сгенерированного файла.
+# Условия запуска (явные):
+#  - workflow_dispatch — ручной запуск (доступен после регистрации workflow на main);
+#  - push с изменением ЭТОГО файла — рабочий способ запуска генерации с рабочей ветки
+#    (push-запуск выполняет версию workflow из запушенной ветки, как lullaby-ci.yml).
+#    Автокоммит библиотеки изменяет только library-more.json, поэтому повторных
+#    запусков не вызывает (paths-фильтр не совпадает).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/gen-lullaby-library.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  gen:
+    name: Генерация сказок в библиотеку
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Генерация батча сказок
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
+          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
+        run: node lullaby/scripts/gen-library.mjs 20
+
+      - name: Коммит библиотеки
+        run: |
+          if [ -z "$(git status --porcelain lullaby/lib/library-more.json)" ]; then
+            echo "изменений нет"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add lullaby/lib/library-more.json
+            git commit -m "Lullaby: библиотека сказок (батч)"
+            # rebase перед push: параллельные коммиты в ветку не теряют батч
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
+
+# batch marker: 2
+
+# batch marker: 3 (retry after push conflict)

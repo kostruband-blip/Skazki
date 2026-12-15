@@ -1,0 +1,72 @@
+name: lullaby-ci
+
+# CI только для lullaby: lint, typecheck, unit-тесты, production build и API smoke.
+# Сайт не публикуется, соседние приложения не собираются, секреты не требуются.
+on:
+  push:
+    paths:
+      - 'lullaby/**'
+      - '.github/workflows/lullaby-ci.yml'
+  pull_request:
+    paths:
+      - 'lullaby/**'
+      - '.github/workflows/lullaby-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    # Временный Redis как CI service container (не production Redis)
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: lullaby
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lullaby/package-lock.json
+
+      - name: Зависимости
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Unit-тесты (rate limit, бюджет, IP, каталог, кэш, промпт, повторы SDK, deadline)
+        run: npm test
+
+      - name: Интеграционные тесты на настоящем Redis (бюджет Lua + rate limiter)
+        run: REDIS_URL=redis://127.0.0.1:6379 npm run test:redis
+
+      - name: Интеграционные тесты БД на настоящем PostgreSQL (миграции, схема, каскады)
+        run: npm run test:db
+
+      - name: Production build
+        run: npm run build
+
+      - name: API smoke (без реальных ключей)
+        run: |
+          npm run start &
+          for i in $(seq 1 45); do
+            if curl -sf http://localhost:3000/ > /dev/null; then break; fi
+            sleep 2
+          done
+          node tests/smoke-api.mjs
