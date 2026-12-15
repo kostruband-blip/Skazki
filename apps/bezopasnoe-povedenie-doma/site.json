@@ -1,0 +1,14 @@
+{
+  "site_url": "https://bezopasnoe-povedenie-doma-app.vercel.app",
+  "title": "Уютный и безопасный дом / Cozy and Safe Home",
+  "vercel_names": [
+    "bezopasnoe-povedenie-doma-app",
+    "bezopasnoe-povedenie-doma-kids",
+    "bezopasnoe-povedenie-doma-quest"
+  ],
+  "metrika_id": "",
+  "engine": "missions",
+  "ages": [
+    "3-5"
+  ]
+}

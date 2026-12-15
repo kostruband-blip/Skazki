@@ -131,3 +131,15 @@
 | 2026-12-12 | safekids | probes/safekids--mascot-celebrate--klein-v1--seed723529987.png | @cf/black-forest-labs/flux-2-klein-4b | 723529987 | 4 (фикс.) |
 | 2026-12-12 | safekids | probes/safekids--mascot-celebrate--klein-v2--seed740307606.png | @cf/black-forest-labs/flux-2-klein-4b | 740307606 | 4 (фикс.) |
 | 2026-12-12 | safekids | probes/safekids--mascot-celebrate--klein-v3--seed757085225.png | @cf/black-forest-labs/flux-2-klein-4b | 757085225 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | hero-mascot.png | @cf/black-forest-labs/flux-2-klein-4b | 1835783715 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | mascot-joy.png | @cf/black-forest-labs/flux-2-klein-4b | 217820834 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 678311233 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 2815871984 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | diploma-art.png | @cf/black-forest-labs/flux-2-klein-4b | 3525295863 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | sticker-reward.png | @cf/black-forest-labs/flux-2-klein-4b | 1367889318 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | img-meet-safe-home.png | @cf/black-forest-labs/flux-2-klein-4b | 1828379717 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | img-kitchen-hot-items.png | @cf/black-forest-labs/flux-2-klein-4b | 2337163716 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | img-tidy-up-toys.png | @cf/black-forest-labs/flux-2-klein-4b | 2527932283 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | img-sockets-and-wires.png | @cf/black-forest-labs/flux-2-klein-4b | 649870663 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | img-door-to-strangers.png | @cf/black-forest-labs/flux-2-klein-4b | 2087878848 | 4 (фикс.) |
+| 2026-12-15 | bezopasnoe-povedenie-doma | img-safe-home-hero.png | @cf/black-forest-labs/flux-2-klein-4b | 3214366575 | 4 (фикс.) |
