@@ -65,12 +65,16 @@ jobs:
           print('::notice::API доступен; валидация и маршрутизация работают, платный провайдер НЕ вызывался.')
           PY
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
       - name: PAID — real story generation (only if explicitly enabled)
         if: ${{ inputs.paid_generation == true }}
         run: |
           echo "::warning::Включена ПЛАТНАЯ проверка: будет выполнен реальный запрос к OpenAI (тратит средства аккаунта)."
           python - <<'PY'
-          import json, urllib.request, sys
+          import json, subprocess, sys, urllib.request, urllib.error
           def report_exception(kind, value, tb):
               print('::error::Платная проверка: %s: %s' % (kind.__name__, str(value).replace('\\n',' ')))
           sys.excepthook=report_exception
@@ -78,8 +82,15 @@ jobs:
           url=cfg['site_url'].rstrip('/')
           body=json.dumps({'profile':{'name':'Маша','age':'4-5','companion':'мишка'},'topic':'kind'}).encode()
           req=urllib.request.Request(url+'/api/generate-story',data=body,headers={'Content-Type':'application/json'},method='POST')
-          with urllib.request.urlopen(req,timeout=120) as r:
-              data=json.load(r)
-          assert data.get('title') and data.get('text'), 'Story missing'
-          print('::notice::Платная генерация прошла, demo=%s.' % data.get('demo'))
+          status, data = 0, None
+          try:
+              with urllib.request.urlopen(req,timeout=120) as r:
+                  status, data = r.status, json.load(r)
+          except urllib.error.HTTPError as e:
+              status, data = e.code, None
+          json.dump({'httpStatus': status, 'body': data}, open('/tmp/paid-response.json','w'))
+          # F-27: достоверное подтверждение — тестируемая функция; успех только при
+          # HTTP-успехе, непустых title/text и СТРОГО boolean demo === false
+          # (demo: true / отсутствует / null / "false" — ошибка проверки)
+          sys.exit(subprocess.run(['node','lullaby/scripts/verify-paid-response.cjs','/tmp/paid-response.json']).returncode)
           PY
