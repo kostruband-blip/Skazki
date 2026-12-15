@@ -9,3 +9,12 @@ const ADV_KEY='lullaby.adventures.v1';
 const LEGACY_WORLDS:Record<string,string>={stars:'space',town:'kingdom'};
 export function readDoneAdventures():string[]{try{const x=JSON.parse(localStorage.getItem(ADV_KEY)||'[]');const out:string[]=[];for(const v of Array.isArray(x)?x:[]){if(typeof v!=='string')continue;const id=LEGACY_WORLDS[v]||v;if(id==='rainbow'||out.includes(id))continue;out.push(id)}return out.slice(0,20)}catch{return []}}
 export function markAdventure(id:string){const done=[...readDoneAdventures()];if(!done.includes(id))done.push(id);localStorage.setItem(ADV_KEY,JSON.stringify(done));return done}
+
+// Фаза 5 (§7.4/«продолжение с позиции»): позиция прослушивания по каждой сказке.
+// Хранится локально, не покидает браузер. storage параметризован для тестов.
+const PROGRESS_KEY='lullaby.progress.v1';
+type Store={getItem(key:string):string|null;setItem(key:string,value:string):void};
+function readProgressMap(store:Store):Record<string,number>{try{const x=JSON.parse(store.getItem(PROGRESS_KEY)||'{}');if(!x||typeof x!=='object'||Array.isArray(x))return {};const out:Record<string,number>={};for(const [id,v] of Object.entries(x)){if(typeof v==='number'&&Number.isFinite(v)&&v>=0)out[id]=v}return out}catch{return {}}}
+export function readProgress(storyId:string,store:Store=globalThis.localStorage):number{if(!storyId)return 0;try{return readProgressMap(store)[storyId]||0}catch{return 0}}
+export function saveProgress(storyId:string,seconds:number,store:Store=globalThis.localStorage):void{if(!storyId)return;try{const map=readProgressMap(store);if(seconds>5)map[storyId]=Math.floor(seconds);else delete map[storyId];const ids=Object.keys(map);if(ids.length>30){for(const id of ids.slice(0,ids.length-30))delete map[id]}store.setItem(PROGRESS_KEY,JSON.stringify(map))}catch{}}
+export function clearProgress(storyId:string,store:Store=globalThis.localStorage):void{saveProgress(storyId,0,store)}
