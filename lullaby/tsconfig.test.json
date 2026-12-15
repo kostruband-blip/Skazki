@@ -26,6 +26,7 @@
   "include": [
     "lib/**/*.ts",
     "tests/**/*.ts",
+    "server/**/*.ts",
     "app/api/**/route.ts"
   ],
   "exclude": [

@@ -56,6 +56,9 @@ jobs:
       - name: Интеграционные тесты на настоящем Redis (бюджет Lua + rate limiter)
         run: REDIS_URL=redis://127.0.0.1:6379 npm run test:redis
 
+      - name: Интеграционные тесты БД на настоящем PostgreSQL (миграции, схема, каскады)
+        run: npm run test:db
+
       - name: Production build
         run: npm run build
 
