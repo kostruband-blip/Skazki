@@ -91,6 +91,8 @@ h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;margin:0}
 
 /* ---------- Миры ---------- */
 .worlds-section{position:relative;z-index:1;padding-top:52px}
+.popular-section{position:relative;z-index:1;padding-top:52px}
+.popular-sub{color:var(--muted);margin:6px 0 18px;font-size:15px}
 .section-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
 .worlds-title{font-size:24px;display:flex;align-items:center;gap:10px}
 .worlds-title::first-letter{color:var(--gold)}
