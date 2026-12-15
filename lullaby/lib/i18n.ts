@@ -89,6 +89,10 @@ const translations:Record<string,[string,string]> = {
   "Усі",
   "All"
  ],
+ "Новая сказка": [
+  "Нова казка",
+  "New story"
+ ],
  "Недавние": [
   "Нещодавні",
   "Recent"
