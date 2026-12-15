@@ -778,6 +778,22 @@ export const translations:Record<string,[string,string]> = {
 "Длина":["Довжина","Length"],
 "Не выбрано":["Не вибрано","Not selected"],
 "Мир":["Світ","World"],
-"Друг":["Друг","Friend"]
+"Друг":["Друг","Friend"],
+ "Сказки, сохранённые в кабинете, доступны на любом устройстве.":["Казки, збережені в кабінеті, доступні на будь-якому пристрої.","Stories saved in your account are available on any device."],
+ "Не удалось загрузить библиотеку.":["Не вдалося завантажити бібліотеку.","Failed to load the library."],
+ "В библиотеке пока нет сказок. Создайте сказку на главной и сохраните её в кабинет.":["У бібліотеці поки немає казок. Створіть казку на головній і збережіть її в кабінеті.","No stories in the library yet. Create a story on the home page and save it to your account."],
+ "Озвучиваем сказку…":["Озвучуємо казку…","Voicing the story…"],
+ "Озвучиваем…":["Озвучуємо…","Voicing…"],
+ "Озвучить":["Озвучити","Narrate"],
+ "Удалить сказку? Это действие нельзя отменить.":["Видалити казку? Цю дію не можна скасувати.","Delete the story? This cannot be undone."],
+ "Не удалось озвучить сказку. Попробуйте позже.":["Не вдалося озвучити казку. Спробуйте пізніше.","Failed to voice the story. Try again later."],
+ "Войдите в кабинет, чтобы сохранять сказки в облаке.":["Увійдіть у кабінет, щоб зберігати казки в хмарі.","Sign in to save stories to your account."],
+ "Сказка сохранена в кабинете.":["Казку збережено в кабінеті.","The story was saved to your account."],
+ "Не удалось сохранить сказку. Попробуйте позже.":["Не вдалося зберегти казку. Спробуйте пізніше.","Failed to save the story. Try again later."],
+ "Войти в кабинет":["Увійти в кабінет","Sign in to your account"],
+ "Сохранено в кабинете":["Збережено в кабінеті","Saved to your account"],
+ "Сохранить в кабинет":["Зберегти в кабінет","Save to account"],
+ "Назад на 15 секунд":["Назад на 15 секунд","Back 15 seconds"],
+ "Вперёд на 15 секунд":["Уперед на 15 секунд","Forward 15 seconds"]
 };
 export const translate=(language:Language,text:string):string=>language==='ru'?text:translations[text]?.[language==='uk'?0:1]||text;
