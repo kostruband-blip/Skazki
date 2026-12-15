@@ -771,6 +771,13 @@ export const translations:Record<string,[string,string]> = {
 "Все прежние сессии завершены. Войдите с новым паролем.":["Усі попередні сесії завершено. Увійдіть з новим паролем.","All previous sessions were ended. Sign in with the new password."],
 "Восстановление":["Відновлення","Recovery"],
 "доступа":["доступу","access"],
-"Аккаунт":["Обліковий запис","Account"]
+"Аккаунт":["Обліковий запис","Account"],
+"ПРЕДПРОСМОТР ПАРАМЕТРОВ":["ПЕРЕГЛЯД ПАРАМЕТРІВ","PARAMETER PREVIEW"],
+"Герой":["Герой","Hero"],
+"Тема":["Тема","Theme"],
+"Длина":["Довжина","Length"],
+"Не выбрано":["Не вибрано","Not selected"],
+"Мир":["Світ","World"],
+"Друг":["Друг","Friend"]
 };
 export const translate=(language:Language,text:string):string=>language==='ru'?text:translations[text]?.[language==='uk'?0:1]||text;
