@@ -7,6 +7,7 @@ import { Moon, Users, ShieldCheck, KeyRound, LogOut, Trash2, UserPlus, MonitorSm
 import { translate, type Language } from '@/lib/i18n';
 import AccountLibrary from '@/components/AccountLibrary';
 import BillingPanel from '@/components/BillingPanel';
+import PrivacyCard from '@/components/PrivacyCard';
 
 type Child = {
   id: string;
@@ -286,6 +287,7 @@ export default function AccountPage() {
 
             <AccountLibrary api={api} t={t} lang={lang} />
             <BillingPanel api={api} t={t} lang={lang} />
+            <PrivacyCard api={api} t={t} />
 
             <section className="account-card">
               <h2><MonitorSmartphone size={17} /> {t('Активные сессии')}</h2>
