@@ -1,6 +1,8 @@
 # Полный аудит проекта «Сонный шёпот» (TASK 0 — Final Re-Audit)
 
-Дата: 2026-12-15 · HEAD SHA: `694f07f5799179faa081e08d12d05873afb796a5`
+Дата: 2026-12-15 · Верификация TASK 0.1: 2026-12-15
+HEAD SHA: `f118b68579ca022d4d8bb49646f7d631da7ef6cc` · main: `7d4a3b5a6fe7b8fd9c9583ab05a3a4089328fd34`
+ВСЕ результаты тестов ниже получены заново на HEAD `f118b685` (не на предыдущих коммитах).
 Ветка: `arena/5346ed6a-skazki` · PR: #63 (OPEN, MERGEABLE) · main: `7d4a3b5a` (Merge PR #62)
 
 Обозначения статусов: **DONE** — реализовано и покрыто тестами · **PARTIAL** — работает частично ·
@@ -11,10 +13,10 @@ UI-заготовка без серверного механизма помеч�
 
 | Параметр | Значение |
 |---|---|
-| HEAD SHA | `694f07f5` (в т.ч. bot-коммит библиотеки) |
+| HEAD SHA | `f118b68579ca022d4d8bb49646f7d631da7ef6cc` (проверен повторно) |
 | В main слито | PR #62 (ранняя часть ветки: каталог, кэш, редизайн 2.0, генератор) |
-| Не в main | **27 коммитов** (PR #63): 60 файлов, +10 206/−1 094 — аудиты F-01…F-27, фазы UI 3–6, workflow, тесты |
-| CI на HEAD | последний **зелёный** push/PR-run покрывает `2272ea07` (человеческий коммит); bot-коммит `694f07f5` (только `library-more.json`) **не триггерит workflows** (стандартное поведение GITHUB_TOKEN), его PR-run в состоянии `action_required` (ожидает одобрения workflow) |
+| Не в main | **28 коммитов** (PR #63): **64 файла**, +10 594/−1 094 — аудиты F-01…F-27, фазы UI 3–6, workflow, тесты, документация TASK 0 |
+| CI на HEAD | **зелёный на HEAD `f118b685`**: push-run `49587134141` ✓ и PR-run `49587156477` ✓ (оба привязаны к HEAD). Примечание: bot-коммиты библиотеки (`694f07f5`) отдельно не запускают workflows (стандартное ограничение GITHUB_TOKEN) — содержимое покрыто составным запуском на HEAD |
 | Тесты (локально, HEAD) | `npm test` **135: 118 pass, 0 fail, 17 skipped** (redis-integration); `test:redis` **17/17** (Redis 7.2.5); smoke API **10/10** |
 | Lint / typecheck / build | ✓ / ✓ / ✓ |
 
@@ -42,7 +44,7 @@ UI-заготовка без серверного механизма помеч�
 
 ## 4. Библиотека, серии, продолжения — PARTIAL
 
-- **Библиотека** — DONE: `lullaby/lib/library.ts` (5 серий × 4 эпизода), `lullaby/lib/library-more.json` (**60 новых сказок**, план 100 слотов; генерация `lullaby/scripts/gen-library.mjs` (Gemini) через `gen-lullaby-library.yml`; RU/UK/EN в каждой записи), категории/фильтры из данных (`lullaby/lib/catalog.ts`: темы, миры, возраст, настроения, длительность; счётчики `categoryCounts`; популярные `popularPicks`).
+- **Библиотека** — PARTIAL: `lullaby/lib/library.ts` (**20 сказок**: 5 серий × 4 эпизода) + `lullaby/lib/library-more.json` (**60 новых** из плана 100 слотов; **всего сейчас 80 сказок**; генерация `lullaby/scripts/gen-library.mjs` (Gemini) через `gen-lullaby-library.yml`; RU/UK/EN в каждой записи), категории/фильтры из данных (`lullaby/lib/catalog.ts`: темы, миры, возраст, настроения, длительность; счётчики `categoryCounts`; популярные `popularPicks`).
 - **Серии** — PARTIAL: существуют только предзаполненные серии библиотеки (эпизоды 1–4); **создание пользовательских серий, модель Series/SeriesEpisode — MISSING** (нет ни в данных, ни в API).
 - **Продолжения** — PARTIAL: «Продолжить историю завтра» (`continueStory` в App.tsx) переносит хвост текста (≤750 символов) в поле `continuation` следующей генерации; **непротиворечивость персонажей между эпизодами не моделируется** (только имена героя/друга/мира в промпте).
 
@@ -103,6 +105,31 @@ UI-заготовка без серверного механизма помеч�
 
 ## 12. Тесты — DONE по API-слою; пробелы ниже
 
+### 12.1 Автоматические проверки (выполнены на HEAD `f118b685`, воспроизводимы командами)
+
+| Проверка | Команда | Результат на HEAD |
+|---|---|---|
+| Unit + интеграционные | `npm test` | 135: 118 pass, 0 fail, 17 skipped (redis-integration) |
+| Redis-интеграция (настоящий Redis 7.2.5) | `REDIS_URL=… npm run test:redis` | 17/17 |
+| API smoke (10 сценариев) | `npm run smoke` (against `next start`) | 10/10 |
+| Lint | `npm run lint` | 0 warnings |
+| TypeScript | `npm run typecheck` | ✓ |
+| Production build | `npx next build` | ✓ (8/8 static pages) |
+| CI pipeline | GitHub Actions `lullaby-ci.yml` | ✓ на HEAD (runs 49587134141 / 49587156477) |
+
+### 12.2 Проверки, требующие РУЧНОГО выполнения / внешней среды (автотестами НЕ покрыты)
+
+| Проверка | Почему не автоматизирована | Где выполнить |
+|---|---|---|
+| MP3-воспроизведение в Chrome/Safari/Firefox | нужен реальный браузер | ручная проверка / Playwright (PR-01) |
+| Клавиатура и screen reader (доступность плеера) | нужны assistive-инструменты | ручная проверка |
+| Таймер сна и фоновое воспроизведение на устройстве | нужен реальный девайс/экран блокировки | ручная проверка |
+| Мобильная матрица 360/390/430/768/1024/1440 × RU/UA/EN | нет браузерного рантайма в CI | Фаза 7 / PR-01 |
+| Реальные запросы OpenAI (text/TTS) | среда без доступа к api.openai.com; деньги | прод-проверка владельцем |
+| Production Redis/прокси Vercel (fail-closed на живом стенде) | нет production-окружения | стейдж-проверка |
+| Нагрузочное поведение (параллельные семьи) | нет нагрузочного стенда | PR-01 (k6/autocannon) |
+| Платёжные сценарии | платежей нет (MISSING) | этап 8 (sandbox) |
+
 - **Есть**: 135 автотестов (unit + redis-integration на настоящем Redis 7.2.5 + smoke 10 API-проверок); CI `lullaby-ci.yml` (lint → tsc → unit → redis-service → build → smoke).
 - **Критические пробелы тестирования (MISSING)**: e2e/браузерные (плеер, конструктор), нагрузочные, тесты изоляции аккаунтов (нет самих аккаунтов), платёжные sandbox-тесты, тесты БД, security-тесты авторизации (нет авторизации), регрессия мобильных вёрсток.
 
@@ -113,7 +140,7 @@ UI-заготовка без серверного механизма помеч�
 | Генерация сказки (RU/UK/EN) | DONE | `app/api/generate-story/route.ts`, `lib/story.ts` |
 | TTS-озвучка + кэш | DONE | `app/api/generate-audio/route.ts`, `lib/tts.ts`, `lib/audio-cache.ts` |
 | Плеер (таймер, фон, позиция, мини-плеер) | PARTIAL | `components/App.tsx`, `lib/storage.ts` |
-| Библиотека готовых сказок (~100) | PARTIAL (70/100) | `lib/library.ts`, `lib/library-more.json`, `scripts/gen-library.mjs` |
+| Библиотека готовых сказок (~100) | PARTIAL (**80 фактически**: 20 серий + 60 новых из плана 100 новых) | `lib/library.ts`, `lib/library-more.json`, `scripts/gen-library.mjs` |
 | Серии | PARTIAL (предзаполненные) | `lib/library.ts` |
 | Продолжение истории | PARTIAL | `components/App.tsx` (`continueStory`) |
 | Локальное хранение | DONE | `lib/storage.ts` |
