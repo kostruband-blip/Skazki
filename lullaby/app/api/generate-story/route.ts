@@ -51,15 +51,16 @@ export async function POST(req: Request) {
    const usedChars = computeStoryUsed(system, userContent, rawContent);
    const usageTokens = response.usage?.total_tokens;
    const usedTokens = typeof usageTokens === 'number' && usageTokens >= 0 ? usageTokens : reserve.tokens;
-   // F-20: превышение фиксируется ЯВНО (только числа, без содержимого), а не тихо минится
-   if (usedChars > reserve.chars || usedTokens > reserve.tokens) {
+   // F-20/F-24: превышение фиксируется ЯВНО; списывается ФАКТ целиком (без тихого
+   // Math.min) — settle вернёт 'overrun', превышение не проходит как обычное списание
+   const settleResult = await settleBudget('story', reserved.id, {
+    calls: 1,
+    chars: usedChars,
+    tokens: usedTokens,
+   });
+   if (settleResult === 'overrun') {
     console.warn(JSON.stringify({ evt: 'budget-overrun', kind: 'story', usedChars, reserveChars: reserve.chars, usedTokens, reserveTokens: reserve.tokens }));
    }
-   await settleBudget('story', reserved.id, {
-    calls: 1,
-    chars: Math.min(usedChars, reserve.chars),
-    tokens: Math.min(usedTokens, reserve.tokens),
-   });
    return NextResponse.json({ title: parsedRes.title.slice(0, 160), text: parsedRes.text.slice(0, STORY_MAX_TEXT), demo: false });
   } catch {
    // F-17: при ошибке удерживаем весь резерв (вызов мог тарифицироваться); settle — ровно один раз

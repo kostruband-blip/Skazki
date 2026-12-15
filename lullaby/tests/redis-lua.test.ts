@@ -70,6 +70,20 @@ test('настоящий Redis: повторный settle — no-op (GETDEL, н�
   }, redisPort);
 });
 
+test('настоящий Redis: F-24 overrun — settle с фактом сверх резерва списывается честно (ответ 2)', { skip }, async () => {
+  await withRealRedis(async (env, port) => {
+    await cleanup(port);
+    const env2 = { ...env, BUDGET_STORY_CHARS_PER_DAY: '10000', BUDGET_STORY_CALLS_PER_DAY: '10', BUDGET_STORY_TOKENS_PER_DAY: '10000' };
+    const r = await reserveBudget('story', { calls: 1, chars: 100, tokens: 50 }, { env: env2 });
+    if (r.result !== 'ok') throw new Error('no id');
+    // факт сверх резерва → статус 'overrun' (Lua вернул 2), списан ФАКТ целиком
+    assert.equal(await settleBudget('story', r.id, { calls: 1, chars: 5000, tokens: 300 }, { env: env2 }), 'overrun');
+    const usedChars = await redisCommand(port, ['GET', `sleepy:budget:story:chars:${today()}`]);
+    assert.equal(Number(usedChars), 5000); // не 100 (тихий min) — честный учёт
+    await cleanup(port);
+  }, redisPort);
+});
+
 test('настоящий Redis: отрицательная заявка отклоняется Lua (-3 → limit)', { skip }, async () => {
   await withRealRedis(async (env, port) => {
     await cleanup(port);

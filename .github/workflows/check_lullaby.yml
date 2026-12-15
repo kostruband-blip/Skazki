@@ -1,35 +1,29 @@
-name: Lullaby library gen
+name: Check Sleepy Whisper
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  gen:
-    name: Генерация сказок в библиотеку
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Генерация 10 сказок
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
-          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
-        run: node lullaby/scripts/gen-library.mjs 10
-
-      - name: Коммит библиотеки
+      - name: Check site, analytics and demo API
         run: |
-          if [ -z "$(git status --porcelain lullaby/lib/library-more.json)" ]; then
-            echo "изменений нет"
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add lullaby/lib/library-more.json
-            git commit -m "Lullaby: библиотека сказок +10"
-            git pull --rebase origin "${GITHUB_REF_NAME}"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
+          python - <<'PY'
+          import json, urllib.request, urllib.error, sys
+          def report_exception(kind, value, tb):
+              print('::error::Проверка сайта: %s: %s' % (kind.__name__, str(value).replace('\n',' ')))
+          sys.excepthook=report_exception
+          cfg=json.load(open('lullaby/site.json', encoding='utf-8'))
+          url=cfg['site_url'].rstrip('/')
+          with urllib.request.urlopen(url+'/',timeout=40) as r:
+              html=r.read().decode('utf-8')
+          assert 'Сонный Шёпот' in html and str(cfg['metrika_id']) in html, 'Page or counter missing'
+          body=json.dumps({'profile':{'name':'Маша','age':'4-5','companion':'мишка'},'topic':'kind'}).encode()
+          req=urllib.request.Request(url+'/api/generate-story',data=body,headers={'Content-Type':'application/json'},method='POST')
+          with urllib.request.urlopen(req,timeout=60) as r:
+              data=json.load(r)
+          assert data.get('title') and data.get('text'), 'Story missing'
+          print('::notice::Сайт и счётчик доступны; API создал сказку, demo=%s.' % data.get('demo'))
+          PY

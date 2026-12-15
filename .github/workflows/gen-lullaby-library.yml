@@ -1,0 +1,40 @@
+name: Lullaby library gen
+
+# Генерация библиотеки сказок (батч по 10). ВЫНЕСЕНО из check_lullaby.yml (F-25):
+# это генератор контента, а не проверка сайта. Запуск — только вручную (workflow_dispatch),
+# без автоматических триггеров. Права минимальны: только коммит сгенерированного файла.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gen:
+    name: Генерация сказок в библиотеку
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Генерация 10 сказок
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
+          GEMINI_KEY_3: ${{ secrets.GEMINI_KEY_3 }}
+        run: node lullaby/scripts/gen-library.mjs 10
+
+      - name: Коммит библиотеки
+        run: |
+          if [ -z "$(git status --porcelain lullaby/lib/library-more.json)" ]; then
+            echo "изменений нет"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add lullaby/lib/library-more.json
+            git commit -m "Lullaby: библиотека сказок +10"
+            git push
+          fi

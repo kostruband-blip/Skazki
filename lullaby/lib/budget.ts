@@ -15,6 +15,10 @@ export type BudgetDeps = {
   now?: () => number;
 };
 
+// F-23: максимум одиночной заявки (не дневного бюджета) — согласован с lib/story.ts
+export const MAX_RESERVE_CHARS = 50000;
+export const MAX_RESERVE_TOKENS = 40000;
+
 const DEFAULTS: Record<BudgetKind, Required<BudgetUsage>> = {
   story: { calls: 150, chars: 500000, tokens: 600000 },
   audio: { calls: 200, chars: 300000, tokens: 0 },
@@ -81,13 +85,13 @@ local v=redis.call('GETDEL',KEYS[1])
 if not v then return 0 end
 local rc,rk,rt=string.match(v,'^(%d+):(%d+):(%d+)$')
 if not rc then return 0 end
-local uc=math.min(tonumber(ARGV[1]),tonumber(rc))
-local uk=math.min(tonumber(ARGV[2]),tonumber(rk))
-local ut=math.min(tonumber(ARGV[3]),tonumber(rt))
+local uc=math.max(0,tonumber(ARGV[1]));local uk=math.max(0,tonumber(ARGV[2]));local ut=math.max(0,tonumber(ARGV[3]))
+local over=0
+if uc>tonumber(rc) or uk>tonumber(rk) or ut>tonumber(rt) then over=1 end
 redis.call('DECRBY',KEYS[2],tonumber(rc)-uc)
 redis.call('DECRBY',KEYS[3],tonumber(rk)-uk)
 redis.call('DECRBY',KEYS[4],tonumber(rt)-ut)
-return 1`;
+return 1+over`;
 
 type MemResv = Required<BudgetUsage>;
 const memory = new Map<string, Required<BudgetUsage>>();
@@ -122,7 +126,10 @@ export async function reserveBudget(kind: BudgetKind, usage: BudgetUsage, deps: 
   const mode = budgetMode(env);
   if (mode === 'fail') return { result: 'unavailable' };
   const rawTokens = usage.tokens ?? 0;
-  if (!Number.isFinite(usage.calls) || !Number.isFinite(usage.chars) || !Number.isFinite(rawTokens) || usage.calls < 0 || usage.chars < 0 || rawTokens < 0 || Math.floor(usage.calls) > 100 || Math.floor(usage.chars) > 20000 || Math.floor(rawTokens) > 40000) return { result: 'limit' };
+  // F-23: максимум одиночной заявки согласован с максимальным резервом story
+  // (системный промпт + пользовательские данные + STORY_RAW_MAX + надбавка ≈ 44 300
+  // < MAX_RESERVE_CHARS). Дневной бюджет остаётся главной защитой от перерасхода.
+  if (!Number.isFinite(usage.calls) || !Number.isFinite(usage.chars) || !Number.isFinite(rawTokens) || usage.calls < 0 || usage.chars < 0 || rawTokens < 0 || Math.floor(usage.calls) > 100 || Math.floor(usage.chars) > MAX_RESERVE_CHARS || Math.floor(rawTokens) > MAX_RESERVE_TOKENS) return { result: 'limit' };
   const tokens = Math.floor(rawTokens);
   const calls = Math.floor(usage.calls), chars = Math.floor(usage.chars);
   const lim = budgetLimits(env)[kind];
@@ -149,27 +156,31 @@ export async function reserveBudget(kind: BudgetKind, usage: BudgetUsage, deps: 
   } catch { return { result: 'unavailable' }; }
 }
 
-// F-17: финализация резерва ровно один раз. used = фактическое использование
-// (≤ зарезервированного); излишек возвращается. Повторный вызов — no-op.
-// Ошибка Redis при settle не бросается: резерв остаётся удержанным (консервативно).
-export async function settleBudget(kind: BudgetKind, id: string, used: BudgetUsage, deps: BudgetDeps = {}): Promise<'settled' | 'noop'> {
+// F-17/F-24: финализация резерва ровно один раз. used = фактическое использование;
+// излишек резерва возвращается. Если факт ПРЕВЫШАЕТ резерв — списывается факт
+// целиком (без тихого Math.min) и возвращается 'overrun' — превышение никогда не
+// проходит как обычное успешное списание. Повторный вызов — no-op. Ошибка Redis при
+// settle не бросается: резерв остаётся удержанным (консервативно).
+export type SettleResult = 'settled' | 'overrun' | 'noop';
+export async function settleBudget(kind: BudgetKind, id: string, used: BudgetUsage, deps: BudgetDeps = {}): Promise<SettleResult> {
   const env = deps.env || process.env;
   const now = deps.now || Date.now;
   const fetchImpl = deps.fetchImpl || fetch;
   if (!idSafe(id)) return 'noop';
   const mode = budgetMode(env);
-  const uc = Math.max(0, Math.floor(used.chars || 0));
-  const uk = Math.max(0, Math.floor(used.calls || 0));
-  const ut = Math.max(0, Math.floor(used.tokens || 0));
+  // щедрые капы защиты от некорректных данных; факт сверх резерва НЕ капается (overrun)
+  const uc = Math.min(Math.max(0, Math.floor(used.chars || 0)), 200000);
+  const uk = Math.min(Math.max(0, Math.floor(used.calls || 0)), 200);
+  const ut = Math.min(Math.max(0, Math.floor(used.tokens || 0)), 200000);
   if (mode === 'memory') {
     const r = reservations.get(id);
     if (!r) return 'noop';
     reservations.delete(id);
     const slot = memorySlot(env, kind, now);
-    slot.chars = Math.max(0, slot.chars - (r.chars - Math.min(uc, r.chars)));
-    slot.calls = Math.max(0, slot.calls - (r.calls - Math.min(uk, r.calls)));
-    slot.tokens = Math.max(0, slot.tokens - (r.tokens - Math.min(ut, r.tokens)));
-    return 'settled';
+    slot.chars += uc - r.chars;   // uc > r.chars → честное списание сверх резерва
+    slot.calls += uk - r.calls;
+    slot.tokens += ut - r.tokens;
+    return (uc > r.chars || uk > r.calls || ut > r.tokens) ? 'overrun' : 'settled';
   }
   if (mode === 'fail') return 'noop';
   const cfg = redisConfig(env);
@@ -183,6 +194,7 @@ export async function settleBudget(kind: BudgetKind, id: string, used: BudgetUsa
       signal: AbortSignal.timeout(3000),
     });
     const data = await res.json() as { result?: number | string; error?: unknown };
-    return Number(data.result) === 1 ? 'settled' : 'noop';
+    const n = Number(data.result);
+    return n === 2 ? 'overrun' : n === 1 ? 'settled' : 'noop';
   } catch { return 'noop'; }
 }
