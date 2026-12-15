@@ -839,5 +839,8 @@ export const translations:Record<string,[string,string]> = {
  "Показать":["Показати","Show"],
  "Всего":["Усього","Total"],
  "Записей нет.":["Записів немає.","No entries."],
+ "Остановить воспроизведение":["Зупинити відтворення","Stop playback"],
+ "Изменить":["Змінити","Edit"],
+ "Email подтверждён":["Email підтверджено","Email verified"],
 };
 export const translate=(language:Language,text:string):string=>language==='ru'?text:translations[text]?.[language==='uk'?0:1]||text;

@@ -63,21 +63,32 @@ export default function CloudSaveButton({
     );
   }
 
+  if (state === 'saved') {
+    return (
+      <span>
+        <span className="quiet-link fav-on" role="status">
+          <Check size={15} /> {t('Сохранено в кабинете')}
+        </span>{' '}
+        <a className="quiet-link" href="/account">
+          {t('Открыть библиотеку')}
+        </a>
+      </span>
+    );
+  }
+
   return (
     <button
-      className={state === 'saved' ? 'quiet-link fav-on' : 'quiet-link'}
+      className="quiet-link"
       onClick={() => void save()}
       disabled={state === 'saving'}
       aria-live="polite"
     >
       {state === 'saving' ? (
         <LoaderCircle className="spin" size={15} />
-      ) : state === 'saved' ? (
-        <Check size={15} />
       ) : (
         <CloudUpload size={15} />
       )}{' '}
-      {state === 'saved' ? t('Сохранено в кабинете') : t('Сохранить в кабинет')}
+      {t('Сохранить в кабинет')}
     </button>
   );
 }

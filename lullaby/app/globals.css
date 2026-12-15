@@ -105,6 +105,8 @@ h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;margin:0}
 .mini-player .mini-meta strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .mini-player .mini-meta span{color:var(--muted);font-size:12px}
 .mini-player .mini-progress{position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.library-progress{position:relative;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.library-progress span{display:block;height:100%;background:var(--gold);border-radius:2px}
 .mini-player .mini-progress span{display:block;height:100%;background:var(--gold);border-radius:2px}
 .resume-row{display:flex;align-items:center;gap:12px;justify-content:center;margin:10px 0 4px}
 .resume-button{padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--text);cursor:pointer;font-size:14px}
@@ -362,7 +364,7 @@ input[type=range]{accent-color:var(--gold)}
 .account-card h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:9px}
 .account-card h2 svg{color:var(--gold)}
 .account-card p.sub{color:var(--muted);font-size:11.5px;margin:4px 0 12px;line-height:1.7}
-.account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .account-row:first-of-type{border-top:0}
 .account-row .meta{color:var(--muted);font-size:11px}
 .account-row strong{font-size:12.5px}

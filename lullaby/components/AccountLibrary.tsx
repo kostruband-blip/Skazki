@@ -273,7 +273,7 @@ export default function AccountLibrary({ api, t, lang }: { api: Api; t: (s: stri
                 {s.world ? ` · ${s.world}` : ''} · {s.language.toUpperCase()}
               </div>
               {isPlaying && (
-                <div className="mini-progress" aria-hidden="true">
+                <div className="library-progress" aria-hidden="true">
                   <span style={{ width: `${duration ? (progress / duration) * 100 : 0}%` }} />
                 </div>
               )}
