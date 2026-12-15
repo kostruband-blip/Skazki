@@ -352,3 +352,29 @@ input[type=range]{accent-color:var(--gold)}
  .age-options button{min-width:80px;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* ---------- Личный кабинет (/account, ЭТАП 3) ---------- */
+.account-wrap{max-width:760px;margin:0 auto;padding:30px 28px 70px;position:relative;z-index:1}
+.account-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}
+.account-head h1{font-size:30px}
+.account-head h1 em{color:var(--gold);font-style:italic}
+.account-card{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:22px 24px;margin-bottom:16px}
+.account-card h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:9px}
+.account-card h2 svg{color:var(--gold)}
+.account-card p.sub{color:var(--muted);font-size:11.5px;margin:4px 0 12px;line-height:1.7}
+.account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.account-row:first-of-type{border-top:0}
+.account-row .meta{color:var(--muted);font-size:11px}
+.account-row strong{font-size:12.5px}
+.account-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mini-button{background:var(--input);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 13px;font-size:11px;font-weight:700}
+.mini-button:hover{border-color:var(--gold);color:var(--gold)}
+.mini-button.danger{color:#e8a2a2}
+.mini-button.danger:hover{border-color:#e8a2a2}
+.account-form{display:grid;gap:12px;margin-top:14px}
+.account-form input,.account-form select{width:100%;padding:13px 15px;border-radius:10px;background:var(--input);border:1px solid var(--line);color:var(--text);outline:none;font-size:13px}
+.account-form input:focus,.account-form select:focus{border-color:var(--gold)}
+.account-tabs{display:flex;gap:8px;margin:14px 0 6px}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:9.5px;font-weight:800;letter-spacing:.4px}
+.badge.ok{background:#8fbf9f22;color:var(--ok);border:1px solid #8fbf9f55}
+.badge.warn{background:#f3c96b1c;color:var(--gold);border:1px solid #f3c96b4d}
