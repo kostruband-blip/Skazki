@@ -1,0 +1,171 @@
+{
+  "slug": "bezopasnoe-povedenie-doma",
+  "engine": "missions",
+  "title": {
+    "ru": "Уютный и безопасный дом",
+    "uk": "Затишний та безпечний дім",
+    "en": "Cozy and Safe Home"
+  },
+  "tagline": {
+    "ru": "Весёлые правила безопасности для малышей",
+    "uk": "Веселі правила безпеки для малюків",
+    "en": "Fun safety rules for little explorers"
+  },
+  "age": "4-6",
+  "palette": {
+    "primary": "#E86D48",
+    "bg": "#FDFBF7",
+    "text": "#3A2E2B"
+  },
+  "images": {
+    "mascot": "/images/bezopasnoe-povedenie-doma/hero-mascot.png?v=1",
+    "joy": "/images/bezopasnoe-povedenie-doma/mascot-joy.png?v=1",
+    "celebrate": "/images/bezopasnoe-povedenie-doma/mascot-celebrate.png?v=1",
+    "pro": "/images/bezopasnoe-povedenie-doma/pro-card.png?v=1",
+    "sticker": "/images/bezopasnoe-povedenie-doma/sticker-reward.png?v=1"
+  },
+  "freeLevels": 4,
+  "pro": {
+    "image": "/images/bezopasnoe-povedenie-doma/pro-card.png?v=1",
+    "title": {
+      "ru": "Полный курс безопасности в Telegram-боте",
+      "uk": "Повний курс безпеки у Telegram-боті",
+      "en": "Full Safety Course in Telegram Bot"
+    },
+    "text": {
+      "ru": "Развивайте навыки безопасности вашего ребёнка в интерактивном формате! Больше увлекательных сюжетных игр, озвученных историй и веселых тестов в удобном формате бот-ассистента.",
+      "uk": "Розвивайте навички безпеки вашої дитини в інтерактивному форматі! Більше цікавих сюжетних ігор, озвучених історій та веселих тестів у зручному боті.",
+      "en": "Develop your child's safety skills interactively! Enjoy more engaging story games, voiced audio tales, and fun quizzes in our easy bot assistant."
+    },
+    "benefits": [
+      {
+        "ru": "50+ детских видео и сказок",
+        "uk": "50+ дитячих відео та казок",
+        "en": "50+ children's videos and fairy tales"
+      },
+      {
+        "ru": "Персональные советы родителям",
+        "uk": "Персональні поради батькам",
+        "en": "Personalized tips for parents"
+      },
+      {
+        "ru": "Доступ к материалам без ограничений",
+        "uk": "Доступ до матеріалів без обмежень",
+        "en": "Unlimited access to all materials"
+      }
+    ]
+  },
+  "diploma": {
+    "image": "/images/bezopasnoe-povedenie-doma/diploma-art.png?v=1",
+    "title": {
+      "ru": "Именная грамота юного эксперта",
+      "uk": "Іменна грамота юного експерта",
+      "en": "Personalized Young Expert Diploma"
+    },
+    "text": {
+      "ru": "После прохождения всех шагов вы можете скачать и распечатать яркую грамоту с именем вашего ребёнка. Повесьте её на стену, чтобы гордиться успехами малыша!",
+      "uk": "Після проходження всіх кроків ви можете завантажити та роздрукувати яскраву грамоту з ім'ям вашої дитини. Повісьте її на стіну, щоб пишатися успіхами малюка!",
+      "en": "After completing all steps, you can download and print a bright diploma with your child's name. Hang it on the wall to celebrate your kid's success!"
+    }
+  },
+  "steps": [
+    {
+      "id": "meet-safe-home",
+      "title": {
+        "ru": "Знакомство с безопасным домом",
+        "uk": "Знайомство з безпечним домом",
+        "en": "Welcome to the Safe Home"
+      },
+      "text": {
+        "ru": "Наш дом — это лучшее место для игр! Медвежонок Миша показывает, как сделать каждую комнату уютной и безопасной. Давай вместе узнаем, какие предметы любят порядок и аккуратность.",
+        "uk": "Наш дім — це найкраще місце для ігор! Ведмедик Мишко показує, як зробити кожну кімнату затишною та безпечною. Давай разом дізнаємося, які предмети люблять порядок.",
+        "en": "Our home is the best place to play! Teddy Bear shows how to make every room cozy and safe. Let's learn together which things love order and careful hands."
+      },
+      "scene": "Cute teddy bear smiling brightly and pointing at a colorful cozy living room with soft cushions and wooden toys on a shelf.",
+      "image": "/images/bezopasnoe-povedenie-doma/img-meet-safe-home.png?v=1"
+    },
+    {
+      "id": "kitchen-hot-items",
+      "title": {
+        "ru": "Горячая плита и чайник",
+        "uk": "Гаряча плита та чайник",
+        "en": "Hot Stove and Kettle"
+      },
+      "text": {
+        "ru": "На кухне варится вкусный суп. Плита и чайник горячие — их трогать нельзя, чтобы не обжечь пальчики. Готовить еду помогают взрослые, а мы можем расставить пластиковые тарелочки.",
+        "uk": "На кухні вариться смачний суп. Плита та чайник гарячі — їх чіпати не можна, щоб не обпекти пальчики. Готувати їжу допомагають дорослі, а ми розставляємо посуд.",
+        "en": "Yummy soup is cooking in the kitchen. The stove and kettle are hot, so do not touch them. Adults cook the food, while we can help by setting plastic plates."
+      },
+      "scene": "Friendly mother cooking at a clean stove while a little girl safely stands far away holding a plastic toy cup in the kitchen.",
+      "image": "/images/bezopasnoe-povedenie-doma/img-kitchen-hot-items.png?v=1"
+    },
+    {
+      "id": "tidy-up-toys",
+      "title": {
+        "ru": "Порядок на полу",
+        "uk": "Порядок на підлозі",
+        "en": "Clean and Clear Floor"
+      },
+      "text": {
+        "ru": "Когда кубики и машинки стоят на полочках, ходить по комнате легко и приятно. Если игрушки лежат на полу, на них можно случайно наступить. Помоги игрушкам найти свои домики!",
+        "uk": "Коли кубики та машинки стоять на поличках, ходити кімнатою легко й приємно. Якщо іграшки лежать на підлозі, можна спіткнутися. Допоможи іграшкам знайти свої домівки!",
+        "en": "When blocks and cars are on shelves, walking around is easy and pleasant. Scattered toys on the floor can cause trips. Let's put all toys in their boxes!"
+      },
+      "scene": "Cheerful toddler putting colorful plastic building blocks into a yellow toy box in a bright bedroom.",
+      "image": "/images/bezopasnoe-povedenie-doma/img-tidy-up-toys.png?v=1"
+    },
+    {
+      "id": "sockets-and-wires",
+      "title": {
+        "ru": "Розетки и провода",
+        "uk": "Розетки та дроти",
+        "en": "Sockets and Wires"
+      },
+      "text": {
+        "ru": "Розетки и электрические провода переносят ток для приборов. Малыши их не трогают и ничего в них не вставляют. Включать мультики и лампу всегда помогают мамы и папы.",
+        "uk": "Розетки та електричні дроти несуть струм для приладів. Малюки їх не чіпають і нічого туди не вставляють. Вмикати мультики та лампу завжди допомагають батьки.",
+        "en": "Outlets and electric wires carry power for appliances. Little ones do not touch them or put anything inside. Parents always turn on lamps and TVs safely."
+      },
+      "scene": "Father plugging in a nightlight while a curious boy watches calmly from a safe distance sitting on a soft rug.",
+      "image": "/images/bezopasnoe-povedenie-doma/img-sockets-and-wires.png?v=1"
+    },
+    {
+      "id": "door-to-strangers",
+      "title": {
+        "ru": "Кто там за дверью?",
+        "uk": "Хто там за дверима?",
+        "en": "Who Is at the Door?"
+      },
+      "text": {
+        "ru": "Если кто-то стучит или звонит в дверь, мы не бежим открывать сами. Мы зовём взрослых, ведь только они знают, кто пришёл в гости. Открывать дверь — работа взрослых!",
+        "uk": "Якщо хтось стукає чи дзвонить у двері, ми не біжимо відчиняти самі. Ми кличемо дорослих, адже тільки вони знають гостей. Відчиняти двері — робота дорослих!",
+        "en": "When someone knocks or rings the doorbell, we do not open it ourselves. We call grown-ups because only they check who came. Opening doors is for adults!"
+      },
+      "scene": "Little girl calling her mother when hearing a doorbell ring in a bright hallway with a closed front wooden door.",
+      "image": "/images/bezopasnoe-povedenie-doma/img-door-to-strangers.png?v=1"
+    },
+    {
+      "id": "safe-home-hero",
+      "title": {
+        "ru": "Герой безопасного дома",
+        "uk": "Герой безпечного дому",
+        "en": "Safe Home Hero"
+      },
+      "text": {
+        "ru": "Молодец! Ты знаешь, как беречь пальчики, убирать игрушки и звать взрослых. Теперь твой дом в полной безопасности, а ты становишься настоящим хранителем уюта и порядка!",
+        "uk": "Молодець! Ти знаєш, як берегти пальчики, прибирати іграшки та кликати дорослих. Тепер твій дім у цілковитій безпеці, а ти стаєш справжнім охоронцем затишку!",
+        "en": "Great job! You know how to keep hands safe, put away toys, and call adults. Now your home is safe, and you are a true helper of comfort!"
+      },
+      "scene": "Happy boy wearing a superhero cape standing proudly beside teddy bear in a clean safe sunny living room.",
+      "image": "/images/bezopasnoe-povedenie-doma/img-safe-home-hero.png?v=1"
+    }
+  ],
+  "imageScenes": {
+    "hero-mascot": "A friendly golden retriever puppy carefully walking around a cozy living room, stepping over tidy toys on a soft carpet.",
+    "mascot-joy": "The cute golden retriever puppy joyfully jumping in the air in a bright room with a wagging tail and happy eyes.",
+    "mascot-celebrate": "A happy golden retriever puppy standing on a colorful rug while festive colorful confetti floats gently around in the air.",
+    "pro-card": "A happy young child and a friendly golden retriever puppy sitting together next to a large beautifully wrapped gift box with a red ribbon.",
+    "diploma-art": "A proud smiling young child standing in a cozy room, holding a rolled diploma scroll tied with a bright red ribbon.",
+    "sticker-reward": "A shiny golden award medal with a smooth bright red ribbon, designed in a clean vector style."
+  }
+}
