@@ -1,6 +1,6 @@
 export type Language = 'ru'|'uk'|'en';
 export const languageCodes:Record<Language,string>={ru:'ru-RU',uk:'uk-UA',en:'en-US'};
-const translations:Record<string,[string,string]> = {
+export const translations:Record<string,[string,string]> = {
  "Главная": [
   "Головна",
   "Home"
@@ -699,6 +699,7 @@ const translations:Record<string,[string,string]> = {
 "Голос изменится при следующем воспроизведении.":["Голос зміниться під час наступного відтворення.", "The voice will change on the next playback."],
 "Лунный голос":["Місячний голос", "Moonlight voice"],
 "Голос устройства":["Голос пристрою", "Device voice"],
-"На устройстве доступен один голос для этого языка.":["На пристрої доступний один голос для цієї мови.", "One voice is available for this language on your device."]
+"На устройстве доступен один голос для этого языка.":["На пристрої доступний один голос для цієї мови.", "One voice is available for this language on your device."],
+"Не удалось воспроизвести аудио. Попробуйте ещё раз.":["Не вдалося відтворити аудіо. Спробуйте ще раз.","Could not play the audio. Please try again."]
 };
 export const translate=(language:Language,text:string):string=>language==='ru'?text:translations[text]?.[language==='uk'?0:1]||text;
