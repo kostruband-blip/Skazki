@@ -22,6 +22,18 @@ test('ЭТАП 1: строки ошибок плеера присутствую�
   }
 });
 
+test('UI кабинета: ключевые строки переведены на UK/EN', () => {
+  const accountStrings = [
+    'Регистрация родителя', 'Детские профили', 'Активные сессии', 'Удаление аккаунта',
+    'Смена пароля', 'Забыли пароль?', 'Аккаунт',
+  ];
+  for (const s of accountStrings) {
+    const entry = translations[s];
+    assert.ok(entry, `нет перевода для: ${s}`);
+    assert.ok(entry[0].trim().length > 0 && entry[1].trim().length > 0, `пустой перевод: ${s}`);
+  }
+});
+
 test('ЭТАП 1: translate() возвращает перевод для uk и en по ключу-строке', () => {
   const key = 'Не удалось воспроизвести аудио. Попробуйте ещё раз.';
   assert.equal(translate('ru', key), key);

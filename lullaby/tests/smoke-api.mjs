@@ -39,6 +39,10 @@ ok('generate-story: неизвестный язык → 400', storyBadLang.statu
 const authNoDb = await post('/api/v1/auth/login', { email: 'a@b.cc', password: 'password-1' });
 ok('PR-03: auth без БД (local mode) → контролируемый 503 (не 500)', authNoDb.status === 503, `status=${authNoDb.status}`);
 
+const accountPage = await fetch(base + '/account');
+const accountHtml = accountPage.ok ? await accountPage.text() : '';
+ok('UI: страница /account отдаётся и содержит кабинет', accountPage.status === 200 && (accountHtml.includes('account-wrap') || accountHtml.includes('Аккаунт')), `status=${accountPage.status}`);
+
 const tooBig = await fetch(base + '/api/generate-story', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.56' },
