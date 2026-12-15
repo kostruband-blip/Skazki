@@ -1,29 +1,85 @@
 name: Check Sleepy Whisper
+
+# Проверка живого сайта (F-26): ПО УМОЛЧАНИЮ только бесплатные вызовы —
+# страница/счётчик и проверки роутов до обращения к платному провайдеру
+# (валидация отклоняет некорректный вход ДО резерва и OpenAI — денег не тратит).
+# Платная генерация выполняется ТОЛЬКО при явном включении владельцем
+# input 'paid_generation' — с честным предупреждением в логе.
+# Глубокая проверка логики генерации — интеграционные тесты с mock-провайдером
+# (lullaby/tests/route-story.test.ts, бесплатны и детерминированы).
 on:
   workflow_dispatch:
+    inputs:
+      paid_generation:
+        description: 'ПЛАТНО: разрешить реальную генерацию сказки через OpenAI (тратит средства аккаунта)'
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check site, analytics and demo API
+
+      - name: Check site and analytics (free)
         run: |
           python - <<'PY'
           import json, urllib.request, urllib.error, sys
           def report_exception(kind, value, tb):
-              print('::error::Проверка сайта: %s: %s' % (kind.__name__, str(value).replace('\n',' ')))
+              print('::error::Проверка сайта: %s: %s' % (kind.__name__, str(value).replace('\\n',' ')))
           sys.excepthook=report_exception
           cfg=json.load(open('lullaby/site.json', encoding='utf-8'))
           url=cfg['site_url'].rstrip('/')
           with urllib.request.urlopen(url+'/',timeout=40) as r:
               html=r.read().decode('utf-8')
           assert 'Сонный Шёпот' in html and str(cfg['metrika_id']) in html, 'Page or counter missing'
+          print('::notice::Сайт и счётчик доступны.')
+          PY
+
+      - name: Check API routing without paid provider (free)
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.error, sys
+          def report_exception(kind, value, tb):
+              print('::error::Проверка API: %s: %s' % (kind.__name__, str(value).replace('\\n',' ')))
+          sys.excepthook=report_exception
+          cfg=json.load(open('lullaby/site.json', encoding='utf-8'))
+          url=cfg['site_url'].rstrip('/')
+          def post(path, payload):
+              req=urllib.request.Request(url+path,data=json.dumps(payload).encode(),
+                  headers={'Content-Type':'application/json'},method='POST')
+              try:
+                  with urllib.request.urlopen(req,timeout=60) as r:
+                      return r.status
+              except urllib.error.HTTPError as e:
+                  return e.code
+          # Некорректный вход отклоняется ДО резерва и провайдера — проверка
+          # маршрутизации/валидации без единого обращения к платному OpenAI.
+          s=post('/api/generate-story',{'profile':{'name':'','age':'99'},'topic':'unknown-xyz'})
+          assert s==400, 'generate-story: ожидался 400 для некорректного ввода, получено %s' % s
+          s=post('/api/generate-audio',{'text':'','voice':'nope','speed':99})
+          assert s==400, 'generate-audio: ожидался 400 для некорректного ввода, получено %s' % s
+          print('::notice::API доступен; валидация и маршрутизация работают, платный провайдер НЕ вызывался.')
+          PY
+
+      - name: PAID — real story generation (only if explicitly enabled)
+        if: ${{ inputs.paid_generation == true }}
+        run: |
+          echo "::warning::Включена ПЛАТНАЯ проверка: будет выполнен реальный запрос к OpenAI (тратит средства аккаунта)."
+          python - <<'PY'
+          import json, urllib.request, sys
+          def report_exception(kind, value, tb):
+              print('::error::Платная проверка: %s: %s' % (kind.__name__, str(value).replace('\\n',' ')))
+          sys.excepthook=report_exception
+          cfg=json.load(open('lullaby/site.json', encoding='utf-8'))
+          url=cfg['site_url'].rstrip('/')
           body=json.dumps({'profile':{'name':'Маша','age':'4-5','companion':'мишка'},'topic':'kind'}).encode()
           req=urllib.request.Request(url+'/api/generate-story',data=body,headers={'Content-Type':'application/json'},method='POST')
-          with urllib.request.urlopen(req,timeout=60) as r:
+          with urllib.request.urlopen(req,timeout=120) as r:
               data=json.load(r)
           assert data.get('title') and data.get('text'), 'Story missing'
-          print('::notice::Сайт и счётчик доступны; API создал сказку, demo=%s.' % data.get('demo'))
+          print('::notice::Платная генерация прошла, demo=%s.' % data.get('demo'))
           PY
