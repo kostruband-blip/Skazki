@@ -16,6 +16,8 @@ type Stats = {
   analytics: Record<string, number>;
   costs: { total_usd: number; by_operation: Record<string, number> };
   errors: { failed_webhooks: number; failed_logins_24h: number };
+  storage: { db_bytes: number; top_tables: Array<{ table: string; total_bytes: number }> };
+  jobs: { queued: number; running: number; done: number; failed: number; oldest_queued_seconds: number };
 };
 
 type AuditRow = {
@@ -137,6 +139,15 @@ export default function AdminPage() {
                 {t('Ошибки')}: webhook failed = {stats.errors.failed_webhooks}, {t('неудачные входы за 24ч')} = {stats.errors.failed_logins_24h}
                 <br />
                 {t('Аналитика')}: {Object.entries(stats.analytics).map(([k, v]) => `${k}=${v}`).join(', ') || '—'}
+              </div>
+            </Card>
+            <Card title={`${t('Обслуживание')}`}>
+              <div className="meta">
+                {t('База данных')}: <strong>{mb(stats.storage.db_bytes)}</strong>
+                {' '}({stats.storage.top_tables.slice(0, 4).map((x) => `${x.table} ${mb(x.total_bytes)}`).join(', ') || '—'})
+                <br />
+                {t('Очередь задач')}: {t('в очереди')} = {stats.jobs.queued}, {t('выполняются')} = {stats.jobs.running}, {t('ошибок')} = {stats.jobs.failed}
+                {' — '}{t('старейшая в очереди')} = {stats.jobs.oldest_queued_seconds} {t('сек')}
               </div>
             </Card>
             <Card title={<span><ScrollText size={15} /> {t('Журнал аудита')}</span>}>

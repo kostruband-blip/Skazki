@@ -133,6 +133,12 @@ test('ADMIN: без сессии → 401; не админ → 403; админ (A
   assert.ok(b.stats.families.total >= 2);
   assert.ok(b.stats.accounts.total >= 2);
   assert.equal(typeof b.stats.errors.failed_logins_24h, 'number');
+  // ЭТАП 12: наблюдаемость — хранилище и очередь задач (без персональных данных)
+  assert.ok(b.stats.storage.db_bytes > 0, 'размер БД в статистике');
+  assert.ok(Array.isArray(b.stats.storage.top_tables) && b.stats.storage.top_tables.length > 0, 'топ-таблицы в статистике');
+  assert.equal(typeof b.stats.jobs.queued, 'number');
+  assert.equal(typeof b.stats.jobs.failed, 'number');
+  assert.equal(typeof b.stats.jobs.oldest_queued_seconds, 'number');
   assert.ok(!JSON.stringify(b.stats).includes('admin@test.local'), 'email не должен попадать в статистику');
 });
 

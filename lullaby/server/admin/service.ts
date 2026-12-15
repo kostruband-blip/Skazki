@@ -5,6 +5,7 @@
 import type { Pool } from 'pg';
 import { getAuthContext } from '../auth/context';
 import { jsonError } from '../auth/http';
+import { jobStats, type JobStats } from '../jobs/queue';
 
 export interface AdminContext {
   parentId: string;
@@ -52,6 +53,8 @@ export interface AdminStats {
   analytics: Record<string, number>;
   costs: { total_usd: number; by_operation: Record<string, number> };
   errors: { failed_webhooks: number; failed_logins_24h: number };
+  storage: { db_bytes: number; top_tables: Array<{ table: string; total_bytes: number }> };
+  jobs: JobStats;
 }
 
 function mapCounts(rows: Array<Record<string, unknown>>, keyField: string): Record<string, number> {
@@ -113,6 +116,16 @@ export async function adminStats(db: Pool, now = new Date()): Promise<AdminStats
     db.query(`SELECT count(*)::int AS n FROM auth_login_attempts WHERE attempted_at > $1`, [since24]),
   ]);
   const a = accounts.rows[0];
+  const [dbSize, topTables, jobs] = await Promise.all([
+    db.query(`SELECT pg_database_size(current_database())::bigint AS n`),
+    db.query(
+      `SELECT c.relname AS t, pg_total_relation_size(c.oid)::bigint AS n
+       FROM pg_class c JOIN pg_namespace ns ON ns.oid = c.relnamespace
+       WHERE ns.nspname = 'public' AND c.relkind = 'r'
+       ORDER BY pg_total_relation_size(c.oid) DESC LIMIT 8`,
+    ),
+    jobStats(db),
+  ]);
   return {
     families: { total: Number(familiesTotal.rows[0].n), active_30d: Number(familiesActive.rows[0].n) },
     accounts: { total: Number(a.total), last_7d: Number(a.last7), last_30d: Number(a.last30) },
@@ -134,6 +147,11 @@ export async function adminStats(db: Pool, now = new Date()): Promise<AdminStats
       failed_webhooks: Number(failedWebhooks.rows[0].n),
       failed_logins_24h: Number(failedLogins.rows[0].n),
     },
+    storage: {
+      db_bytes: Number(dbSize.rows[0].n),
+      top_tables: topTables.rows.map((r) => ({ table: String(r.t), total_bytes: Number(r.n) })),
+    },
+    jobs,
   };
 }
 

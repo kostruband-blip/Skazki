@@ -16,6 +16,9 @@ export function getDb(): Pool | null {
       max: 5,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,
+      // Защита от «зависших» запросов (ЭТАП 12): долгий запрос — ошибка, а не деградация.
+      statement_timeout: 30_000,
+      query_timeout: 35_000,
       // SSL определяется connection string (sslmode=require у внешних провайдеров)
     });
   }
