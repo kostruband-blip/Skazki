@@ -1,64 +1,57 @@
+// ЭТАП 9: валидация продуктовой аналитики. Приватность конструктивно:
+// принимаются только коды каталога; идентификаторы/свободный текст не проходят;
+// размер пакета ограничен.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMetrikaLoader } from '../lib/analytics';
+import {
+  validateAnalyticsInput,
+  validateAnalyticsBatch,
+  ANALYTICS_EVENTS,
+} from '../server/analytics/service';
 
-// Фейковый DOM: head с журналом добавленных скриптов
-const fakeDom = () => {
-  const appended: any[] = [];
-  const doc = {
-    createElement: (_t: string) => {
-      const el: any = { src: '', async: false, removed: false, attrs: {} as Record<string, string> };
-      el.setAttribute = (k: string, v: string) => { el.attrs[k] = v; };
-      el.remove = () => { el.removed = true; const i = appended.indexOf(el); if (i >= 0) appended.splice(i, 1); };
-      return el;
-    },
-    head: { appendChild: (el: any) => { appended.push(el); } },
-  };
-  return { doc, win: {} as Record<string, unknown>, appended };
-};
-
-test('F-14: accept → decline → accept — скрипт подключается заново, ym восстанавливается', () => {
-  const { doc, win, appended } = fakeDom();
-  const loader = createMetrikaLoader(win, doc, 114970007);
-
-  // accept
-  loader.load();
-  assert.equal(loader.isLoaded(), true);
-  assert.equal(appended.length, 1);
-  assert.equal(typeof win.ym, 'function');
-  const firstScript = appended[0];
-  assert.equal(firstScript.attrs['data-lullaby-consent'], 'accepted');
-
-  // decline
-  loader.unload();
-  assert.equal(loader.isLoaded(), false);
-  assert.equal(appended.length, 0);
-  assert.equal(firstScript.removed, true);
-  assert.equal(typeof win.ym, 'function'); // заглушка — будущие события не отправляются
-  const noop = win.ym as () => void;
-  noop(); // не должно бросать
-
-  // повторный accept — КЛЮЧЕВОЙ КЕЙС F-14: загрузка возобновляется
-  loader.load();
-  assert.equal(loader.isLoaded(), true);
-  assert.equal(appended.length, 1);
-  assert.notEqual(appended[0], firstScript); // новый скрипт
-  assert.equal(typeof (win.ym as any).a, 'object'); // это stub с очередью, а не заглушка
-  assert.ok(((win.ym as any).a as unknown[]).length >= 1); // init-вызов записан
+test('validateAnalyticsInput: корректные события каталога проходят; lang/topic опциональны', () => {
+  for (const event of ANALYTICS_EVENTS) {
+    const r = validateAnalyticsInput({ event });
+    assert.ok(r.ok, `событие ${event} должно приниматься`);
+    assert.equal(r.ok && r.value.lang, null);
+    assert.equal(r.ok && r.value.topic, null);
+  }
+  const full = validateAnalyticsInput({ event: 'story_saved_cloud', lang: 'uk', topic: 'sleep' });
+  assert.ok(full.ok);
+  assert.equal(full.ok && full.value.lang, 'uk');
+  assert.equal(full.ok && full.value.topic, 'sleep');
 });
 
-test('повторный load без unload — идемпотентен (нет двойного скрипта)', () => {
-  const { doc, win, appended } = fakeDom();
-  const loader = createMetrikaLoader(win, doc, 1);
-  loader.load();
-  loader.load();
-  assert.equal(appended.length, 1);
-  assert.equal(loader.isLoaded(), true);
+test('validateAnalyticsInput: неизвестные событие/язык/тема → ошибка', () => {
+  assert.equal(validateAnalyticsInput({ event: 'page_view' }).ok, false);
+  assert.equal(validateAnalyticsInput({ event: '' }).ok, false);
+  assert.equal(validateAnalyticsInput({ event: 'audio_played', lang: 'de' }).ok, false);
+  assert.equal(validateAnalyticsInput({ event: 'audio_played', topic: 'custom-text' }).ok, false);
+  assert.equal(validateAnalyticsInput(null).ok, false);
+  assert.equal(validateAnalyticsInput('audio_played').ok, false);
 });
 
-test('unload без load безопасен', () => {
-  const { doc, win } = fakeDom();
-  const loader = createMetrikaLoader(win, doc, 1);
-  loader.unload();
-  assert.equal(loader.isLoaded(), false);
+test('validateAnalyticsInput: идентификаторы и свободный текст игнорируются (не сохраняются)', () => {
+  const r = validateAnalyticsInput({
+    event: 'audio_played',
+    lang: 'ru',
+    family_id: '11111111-2222-3333-4444-555555555555',
+    child_name: 'Соня',
+    email: 'x@y.z',
+    text: 'свободный текст',
+  });
+  assert.ok(r.ok);
+  assert.deepEqual(r.ok && r.value, { event: 'audio_played', lang: 'ru', topic: null });
+});
+
+test('validateAnalyticsBatch: пустой/неправильный тип → ошибка; лимит 20; одна ошибка валит пакет', () => {
+  assert.equal(validateAnalyticsBatch([]).ok, false);
+  assert.equal(validateAnalyticsBatch({}).ok, false);
+  const okBatch = validateAnalyticsBatch([{ event: 'checkout_started' }, { event: 'premium_cta', lang: 'en' }]);
+  assert.ok(okBatch.ok);
+  assert.equal(okBatch.ok && okBatch.values.length, 2);
+  const big = validateAnalyticsBatch(Array.from({ length: 21 }, () => ({ event: 'premium_cta' })));
+  assert.equal(big.ok, false);
+  const mixed = validateAnalyticsBatch([{ event: 'premium_cta' }, { event: 'evil' }]);
+  assert.equal(mixed.ok, false);
 });
