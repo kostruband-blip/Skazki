@@ -45,3 +45,22 @@ test('Фаза 5: повреждённые данные не ломают чте
   assert.equal(readProgress('story-1', negative), 0);
   assert.equal(readProgress('story-2', negative), 0);
 });
+
+// Фаза 6: избранное и недавние (локально, без браузера)
+import { readFavorites, toggleFavorite, readRecent, touchRecent } from '../lib/storage';
+
+test('Фаза 6: избранное — добавление/удаление переключением', () => {
+  const store = mockStore();
+  assert.deepEqual(toggleFavorite('s1', store), ['s1']);
+  assert.deepEqual(toggleFavorite('s2', store), ['s2', 's1']);
+  assert.deepEqual(toggleFavorite('s1', store), ['s2']);
+  assert.deepEqual(readFavorites(store), ['s2']);
+});
+
+test('Фаза 6: недавние — порядок возврата, уникальность, лимит 20', () => {
+  const store = mockStore();
+  touchRecent('s1', store); touchRecent('s2', store); touchRecent('s1', store);
+  assert.deepEqual(readRecent(store), ['s1', 's2']);
+  for (let i = 0; i < 25; i++) touchRecent(`x${i}`, store);
+  assert.equal(readRecent(store).length, 20);
+});

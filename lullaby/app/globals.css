@@ -92,6 +92,12 @@ h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;margin:0}
 /* ---------- Миры ---------- */
 .worlds-section{position:relative;z-index:1;padding-top:52px}
 .popular-section{position:relative;z-index:1;padding-top:52px}
+.history-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.history-tabs button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:13px}
+.history-tabs button.active{background:var(--card);color:var(--text);border-color:var(--gold)}
+.history-actions .fav{padding:7px 10px}
+.history-actions .fav.active{color:var(--gold);border-color:var(--gold)}
+.card-progress{display:flex;align-items:center;gap:6px;color:var(--gold);font-size:12px}
 .mini-player{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:10px;width:min(680px,calc(100vw - 28px));padding:10px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.45)}
 .mini-player .mini-meta{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;background:none;border:0;color:var(--text);cursor:pointer;text-align:left}
 .mini-player .mini-meta strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
