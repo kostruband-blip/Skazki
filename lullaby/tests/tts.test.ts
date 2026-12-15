@@ -40,3 +40,30 @@ test('максимум одной части при тексте до CHUNK', ()
   assert.equal(planTts('а'.repeat(TTS_CHUNK)).calls, 1);
   assert.equal(planTts('а'.repeat(TTS_CHUNK + 1) + '. конец').calls, 2);
 });
+
+// F-15: общий deadline озвучки — таймаут части и старт новой части
+test('F-15: таймаут части ограничен оставшимся временем (с запасом на обработку)', () => {
+  const { partTimeoutMs, canStartPart, TTS_PART_TIMEOUT_MS } = require('../lib/tts');
+  assert.equal(partTimeoutMs(55000), TTS_PART_TIMEOUT_MS); // много времени → обычный таймаут
+  assert.equal(partTimeoutMs(30000), 29000);               // остаток - 1с запаса
+  assert.equal(partTimeoutMs(900), 0);                     // почти нет времени
+  assert.equal(canStartPart(2000), true);
+  assert.equal(canStartPart(1999), false);                 // новая часть не начинается
+  assert.equal(canStartPart(0), false);
+});
+
+test('F-15: симуляция длинной озвучки — контролируемый отказ вместо обрыва', () => {
+  const { partTimeoutMs, canStartPart, TTS_TOTAL_BUDGET_MS } = require('../lib/tts');
+  let now = 0;
+  const deadline = TTS_TOTAL_BUDGET_MS;
+  let done = 0, refused = false;
+  for (let i = 0; i < 4; i++) {
+    const remaining = deadline - now;
+    if (!canStartPart(remaining)) { refused = true; break; }
+    // «часть занимает почти свой таймаут» (модель худшего случая)
+    now += Math.max(partTimeoutMs(remaining), 1000) + 50;
+    done++;
+  }
+  assert.equal(done, 2);      // две части успели (худший случай), третья — нет
+  assert.equal(refused, true); // отказ контролируемый
+});

@@ -68,3 +68,11 @@ export function isStoryResponse(parsed: unknown): parsed is { title: string; tex
   return typeof p?.title === 'string' && !!p.title.trim()
     && typeof p?.text === 'string' && !!p.text.trim() && p.text.length <= STORY_MAX_TEXT;
 }
+
+// F-13: консервативный резерв бюджета генерации — по выбранной длине сказки
+// (верхняя граница диапазона) + надбавка на системный промпт и служебные поля.
+export const STORY_PROMPT_OVERHEAD = 800;
+export function storyReserveChars(length: string): number {
+  const base = length === 'short' ? 1600 : length === 'medium' ? 3000 : 5200;
+  return base + STORY_PROMPT_OVERHEAD;
+}

@@ -36,5 +36,19 @@ ok('generate-audio: текст сверх лимита → 400', audioTooLong.st
 const storyBadLang = await post('/api/generate-story', { profile: { name: 'Т', age: '4-5', companion: '' }, topic: 'kind', language: 'de' });
 ok('generate-story: неизвестный язык → 400', storyBadLang.status === 400);
 
+const tooBig = await fetch(base + '/api/generate-story', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.56' },
+  body: JSON.stringify({ pad: 'ю'.repeat(20000) }),
+});
+ok('F-16: слишком большое тело → 413', tooBig.status === 413);
+
+const badJson = await fetch(base + '/api/generate-story', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.57' },
+  body: '{сломанный json',
+});
+ok('F-16: некорректный JSON → контролируемый 400', badJson.status === 400);
+
 console.log(failed ? `ПРОВАЛ: ${failed}` : 'Все smoke-проверки прошли');
 process.exit(failed ? 1 : 0);

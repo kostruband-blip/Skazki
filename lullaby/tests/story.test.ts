@@ -44,3 +44,17 @@ test('промпт содержит место, память и постоянн
   assert.ok(sys.includes('Лисёнок'));
   assert.ok(sys.includes('4200–5200 символов'));
 });
+
+// F-13: резерв бюджета генерации зависит от выбранной длины
+test('F-13: длинная сказка резервирует больше короткой (консервативная верхняя граница + надбавка)', () => {
+  const { storyReserveChars, STORY_PROMPT_OVERHEAD } = require('../lib/story');
+  const short = storyReserveChars('short');
+  const medium = storyReserveChars('medium');
+  const long = storyReserveChars('long');
+  assert.equal(short, 1600 + STORY_PROMPT_OVERHEAD);
+  assert.equal(medium, 3000 + STORY_PROMPT_OVERHEAD);
+  assert.equal(long, 5200 + STORY_PROMPT_OVERHEAD);
+  assert.ok(short < medium && medium < long);
+  // верхние границы диапазонов из ТЗ: 1600 / 3000 / 5200
+  assert.ok(long >= 5200);
+});

@@ -39,8 +39,14 @@ jobs:
       - name: TypeScript
         run: npm run typecheck
 
-      - name: Unit-тесты (rate limit, бюджет, IP, каталог, кэш, промпт)
+      - name: Unit-тесты (rate limit, бюджет, IP, каталог, кэш, промпт, повторы SDK, deadline)
         run: npm test
+
+      - name: Интеграционные тесты Lua на настоящем Redis (атомарность, конкурентность)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq redis-server
+          sudo redis-server --daemonize yes --port 6379 --save '' --appendonly no
+          REDIS_URL=redis://127.0.0.1:6379 npm run test:redis
 
       - name: Production build
         run: npm run build
