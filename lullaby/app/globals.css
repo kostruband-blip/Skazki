@@ -183,7 +183,8 @@ h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;margin:0}
 .history-page{position:relative;z-index:1;padding-top:46px;padding-bottom:60px}
 .history-page h1{font-size:clamp(36px,4vw,50px);margin:14px 0 12px}
 .history-page>p{max-width:750px;line-height:1.8}
-.library-filter{max-width:340px;margin-bottom:6px}
+.library-filters{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
+.library-filter{max-width:340px;min-width:200px;flex:1}
 .history-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
 .history-card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .25s,transform .25s}
 .history-card:hover{border-color:#4a5b82;transform:translateY(-3px)}
