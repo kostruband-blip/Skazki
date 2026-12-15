@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Moon, Users, ShieldCheck, KeyRound, LogOut, Trash2, UserPlus, MonitorSmartphone } from 'lucide-react';
 import { translate, type Language } from '@/lib/i18n';
+import AccountLibrary from '@/components/AccountLibrary';
 
 type Child = {
   id: string;
@@ -281,6 +282,8 @@ export default function AccountPage() {
                 </form>
               )}
             </section>
+
+            <AccountLibrary api={api} t={t} lang={lang} />
 
             <section className="account-card">
               <h2><MonitorSmartphone size={17} /> {t('Активные сессии')}</h2>
