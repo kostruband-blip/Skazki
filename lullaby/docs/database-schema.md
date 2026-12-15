@@ -277,9 +277,15 @@ CREATE TABLE webhook_events (
 4. `0004_billing.sql` — subscriptions, usage_ledger, webhook_events.
 5. `0005_consent_audit.sql` — consent_records, audit_logs (+партиции на 12 месяцев).
 6. `0006_auth_sessions.sql` — auth_sessions, auth_tokens, auth_login_attempts (PR-03:
-   серверные сессии и одноразовые токены; добавлено при реализации авторизации).
-7. `0007_seed_library.sql` — генерация общей библиотеки (library.ts + library-more.json)
-   — перенесена в PR-05 (требует редакторских статусов, PR-10).
+   серверные сессии и одноразовые токены).
+7. `0007_story_soft_delete.sql` — мягкое удаление сказок (PR-05, data-retention.md §2.1).
+8. `0008_analytics.sql` — analytics_events: продуктовые события без идентификаторов
+   (ЭТАП 9, MASTER §9).
+9. `0009_privacy.sql` — удаление аккаунта/семьи: deletion_requested_at, обезличивание
+   платёжных записей (ЭТАП 11, data-retention §2.3).
+10. `0010_indexes.sql` — индексы горячих путей (ЭТАП 12, performance.md §1).
+11. `0011_jobs.sql` — app_jobs: очередь длительных задач (ЭТАП 12, performance.md §3;
+    операционная таблица, не входит в 12 сущностей MASTER §2.2).
 
 Каждая миграция идемпотентна (IF NOT EXISTS / DO $$); откат — down-скрипты в том же PR.
 Реализация: `server/db/migrations/`, применение — `npm run db:migrate` (advisory lock,
