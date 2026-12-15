@@ -47,3 +47,5 @@ jobs:
             git commit -m "Lullaby: библиотека сказок +10"
             git push
           fi
+
+# batch marker: 2
