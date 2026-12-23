@@ -37,10 +37,8 @@ const yes = (k) => (has(k) ? 'задано' : 'НЕ задано');
 const rows = [
   ['OPENAI_API_KEY', 'включает генерацию новых сказок и озвучку голосом',
     'без него: сказка собирается из готовых фрагментов, озвучивает голос браузера'],
-  ['STORY_PROVIDER', 'включает бесплатную генерацию сказок через Google Gemini (карта не нужна)',
-    'не задано: используется OpenAI (нужна карта) или сборная сказка'],
-  ['GEMINI_API_KEY … GEMINI_KEY_3 (до 8 ключей)', 'ключи Google AI Studio; карусель «ключ × модель» сама выбирает рабочий',
-    'без ключей Gemini-режим не включится. Модели берутся из API и в коде не зашиты'],
+  ['GEMINI_API_KEY … GEMINI_KEY_3 (до 8 ключей)', 'бесплатная генерация сказок через Google AI Studio, без карты',
+    'задан ключ — Gemini включается сам, отдельная переменная не нужна. Модели берутся из API и в коде не зашиты'],
   ['DATABASE_URL', 'аккаунты, облачная библиотека, синхронизация, кэш обложек',
     'без неё: «Сохранить в кабинет» и вход в кабинет недоступны'],
   ['KV_REST_API_URL / KV_REST_API_TOKEN', 'лимиты и бюджеты в production (Upstash Redis, бесплатно, без карты)',
@@ -60,10 +58,12 @@ for (const [name, what, without] of rows) {
   if (!done) console.log(`    ${without}`);
 }
 
-const providerGemini = (env.STORY_PROVIDER || '').trim().toLowerCase() === 'gemini';
 const openai = has('OPENAI_API_KEY');
 const GEMINI_KEY_NAMES = ['GEMINI_API_KEY','GEMINI_API_KEY_2','GEMINI_API_KEY_3','GEMINI_API_KEY_4','GEMINI_API_KEY_5','GEMINI_KEY','GEMINI_KEY_2','GEMINI_KEY_3'];
 const geminiKeyCount = GEMINI_KEY_NAMES.filter((n) => has(n)).length;
+// STORY_PROVIDER больше не обязателен: провайдер определяется по наличию ключей Gemini
+const explicitProvider = (env.STORY_PROVIDER || '').trim().toLowerCase();
+const providerGemini = explicitProvider === 'gemini' || (explicitProvider !== 'openai' && geminiKeyCount > 0);
 const db = has('DATABASE_URL');
 console.log('\nИТОГ:');
 console.log(`  • Сказки:      ${openai && (!providerGemini || geminiKeyCount > 0)
