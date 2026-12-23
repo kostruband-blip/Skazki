@@ -332,3 +332,52 @@ test('АВТОВЫБОР: явный STORY_PROVIDER важнее — для сл
   assert.equal(storyProvider({ ...both, STORY_PROVIDER: 'gemini' }), 'gemini');
   assert.equal(storyProvider({ STORY_PROVIDER: 'чепуха' }), 'openai', 'мусор в переменной не ломает работу');
 });
+
+// ── Посредники со своим OpenAI-совместимым адресом (OpenRouter и т.п.) ───────────
+// Владелец спрашивал: «подойдёт ли бесплатный OpenRouter». Технически — да, но такой
+// адрес означает, что текст уходит ТРЕТЬЕЙ СТОРОНЕ. Поэтому: имя ребёнка прячем,
+// а озвучку нейросетью не обещаем (tts-1 есть только на api.openai.com).
+import { isOfficialOpenAI } from '../lib/openai-client';
+
+test('ПОСРЕДНИК: официальный адрес OpenAI распознаётся, чужой — нет', () => {
+  assert.equal(isOfficialOpenAI({}), true, 'по умолчанию — сам OpenAI');
+  assert.equal(isOfficialOpenAI({ OPENAI_BASE_URL: 'https://api.openai.com/v1' }), true);
+  assert.equal(isOfficialOpenAI({ OPENAI_BASE_URL: 'https://openrouter.ai/api/v1' }), false);
+  assert.equal(isOfficialOpenAI({ OPENAI_BASE_URL: 'не адрес' }), false, 'мусор считаем чужим, это безопаснее');
+});
+
+test('ПОСРЕДНИК: имя ребёнка защищено и при своём адресе, а не только при Gemini', () => {
+  const viaRouter = { OPENAI_BASE_URL: 'https://openrouter.ai/api/v1', OPENAI_API_KEY: 'sk-or-x' } as Record<string, string | undefined>;
+  assert.equal(storyProvider(viaRouter), 'openai', 'провайдер остаётся openai');
+  assert.equal(nameProtectionEnabled(viaRouter), true, 'но имя ребёнка третьей стороне не отдаём');
+  assert.equal(neuralTtsAvailable(viaRouter), false, 'озвучки у посредника нет — не обещаем');
+  assert.equal(capabilities(viaRouter).tts, 'browser', 'интерфейс сразу предложит голос браузера');
+  assert.equal(capabilities(viaRouter).nameProtection, true);
+});
+
+test('ПОСРЕДНИК: настоящий OpenAI работает как раньше — с озвучкой и без меток', () => {
+  const official = { OPENAI_API_KEY: 'sk-real' } as Record<string, string | undefined>;
+  assert.equal(nameProtectionEnabled(official), false);
+  assert.equal(neuralTtsAvailable(official), true);
+  assert.equal(capabilities(official).tts, 'ai');
+});
+
+test('ПОСРЕДНИК: в запрос к чужому адресу имя ребёнка не уходит', async () => {
+  resetDispatch();
+  const sent: { url: string; body: string }[] = [];
+  const fetchImpl = (async (url: string | URL | Request, init: RequestInit = {}) => {
+    sent.push({ url: String(url), body: String(init.body ?? '') });
+    return new Response(JSON.stringify({ id: '1', object: 'chat.completion', created: 0, model: 'free/model',
+      choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: JSON.stringify({ title: `Сказка для ${NAME_TOKEN}`, text: `${NAME_TOKEN} уснула.` }) } }] }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }) as unknown as typeof fetch;
+  const env = { OPENAI_BASE_URL: 'https://openrouter.ai/api/v1', OPENAI_API_KEY: 'sk-or-x', STORY_MODEL: 'some/free-model' } as Record<string, string | undefined>;
+  const client = createOpenAIClient('sk-or-x', fetchImpl, env);
+  const msgs = storyMessages('Маша') as { role: 'system' | 'user'; content: string }[];
+  const r = await client.chat.completions.create({ model: 'gpt-4o-mini', messages: msgs });
+  assert.ok(sent[0].url.startsWith('https://openrouter.ai/'), 'запрос ушёл по заданному адресу');
+  assert.ok(sent[0].body.includes('some/free-model'), 'модель подставлена');
+  assert.ok(!sent[0].body.includes('Маша'), 'имя ребёнка третьей стороне не отправлено');
+  const parsed = JSON.parse(String(r.choices[0].message.content)) as { text: string };
+  assert.equal(parsed.text, 'Маша уснула.', 'родитель получил сказку с настоящим именем');
+});
