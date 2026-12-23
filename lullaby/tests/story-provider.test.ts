@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createOpenAIClient, storyProvider, storyBaseUrl, storyModel, storyApiKey, geminiKeyCount,
-  neuralTtsAvailable, stripJsonFences, OPENAI_MODEL, NeuralTtsUnavailableError,
+  neuralTtsAvailable, stripJsonFences, OPENAI_MODEL, NeuralTtsUnavailableError, nameProtectionEnabled,
 } from '../lib/openai-client';
 import { capabilities } from '../lib/capabilities';
 import { API_BASE, KEY_NAMES, resetDispatch, keyTag } from '../lib/gemini-dispatch';
@@ -193,7 +193,7 @@ test('APP: интерфейс узнаёт возможности сервера
 // «Used to improve our products: Yes» — присланный текст может использоваться
 // для улучшения их продуктов. Имя ребёнка туда уходить не должно.
 import {
-  anonymizeMessages, restoreName, scrubName, extractChildName, nameForms, nameProtectionEnabled, NAME_TOKEN,
+  anonymizeMessages, restoreName, scrubName, extractChildName, nameForms, NAME_TOKEN,
 } from '../lib/openai-client';
 
 const storyMessages = (name: string) => ([
@@ -299,4 +299,36 @@ test('ВКЛЮЧАТЕЛЬ: озвучка при Gemini не ходит в Open
   await assert.rejects(() => client.audio.speech.create({ model: 'tts-1', voice: 'nova', input: 'x', response_format: 'mp3' }),
     (e: Error) => e instanceof NeuralTtsUnavailableError);
   assert.equal(g.calls.length, 0, 'ни одного сетевого запроса');
+});
+
+// ── STORY_PROVIDER больше не обязателен ─────────────────────────────────────────
+// Владелец спросил, зачем эта переменная нужна. Убрали: провайдер определяется по
+// наличию ключей Gemini. Явное значение оставлено только как выбор при ключах обоих.
+test('АВТОВЫБОР: ключ Gemini в окружении сам включает Gemini, без STORY_PROVIDER', async () => {
+  resetDispatch();
+  const env = { GEMINI_API_KEY: 'AIzaAUTO-SECRET', OPENAI_API_KEY: 'включено' } as Record<string, string | undefined>;
+  assert.equal(storyProvider(env), 'gemini', 'достаточно ключа Google');
+  assert.equal(neuralTtsAvailable(env), false, 'озвучка нейросетью выключена — голос браузера');
+  assert.equal(nameProtectionEnabled(env), true, 'защита имени включается сама');
+  assert.equal(capabilities(env).stories, 'ai');
+  assert.equal(capabilities(env).tts, 'browser');
+  const g = fakeGemini();
+  const client = createOpenAIClient('включено', g.fetchImpl, env);
+  await client.chat.completions.create({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: 'x' }] });
+  assert.ok(g.calls.some((c) => c.url.includes(':generateContent')), 'запрос ушёл в Gemini, а не в OpenAI');
+});
+
+test('АВТОВЫБОР: без ключей Gemini остаётся прежний OpenAI', () => {
+  assert.equal(storyProvider({}), 'openai');
+  assert.equal(storyProvider({ OPENAI_API_KEY: 'sk-real' }), 'openai');
+  assert.equal(neuralTtsAvailable({ OPENAI_API_KEY: 'sk-real' }), true);
+  assert.equal(nameProtectionEnabled({ OPENAI_API_KEY: 'sk-real' }), false, 'для OpenAI поведение прежнее');
+});
+
+test('АВТОВЫБОР: явный STORY_PROVIDER важнее — для случая, когда заданы ключи обоих', () => {
+  const both = { GEMINI_API_KEY: 'AIzaX', OPENAI_API_KEY: 'sk-real' } as Record<string, string | undefined>;
+  assert.equal(storyProvider(both), 'gemini', 'по умолчанию при обоих ключах — Gemini');
+  assert.equal(storyProvider({ ...both, STORY_PROVIDER: 'openai' }), 'openai', 'владелец может выбрать OpenAI явно');
+  assert.equal(storyProvider({ ...both, STORY_PROVIDER: 'gemini' }), 'gemini');
+  assert.equal(storyProvider({ STORY_PROVIDER: 'чепуха' }), 'openai', 'мусор в переменной не ломает работу');
 });

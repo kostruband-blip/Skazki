@@ -15,11 +15,12 @@ import { generateContent as geminiGenerateContent, geminiKeys } from './gemini-d
 // Никаких «совместимых адресов» и захардкоженных имён моделей.
 //
 // По умолчанию (никаких новых переменных) поведение прежнее байт в байт: OpenAI,
-// модель gpt-4o-mini, без обёрток. Переключение — только по решению владельца:
-//   STORY_PROVIDER=gemini + один или несколько ключей GEMINI_API_KEY…, плюс
+// модель gpt-4o-mini, без обёрток. Чтобы включить бесплатный Gemini, достаточно:
+//   GEMINI_API_KEY=<ключ AI Studio> (+ GEMINI_API_KEY_2…5, GEMINI_KEY… — до восьми), плюс
 //   OPENAI_API_KEY=<любая непустая строка> — «включатель» генерации в нетронутом роуте.
-// Необязательно: OPENAI_BASE_URL (свой OpenAI-совместимый адрес для openai),
-// STORY_NAME_PROTECTION=off.
+// STORY_PROVIDER больше НЕ нужен: провайдер определяется по наличию ключей Gemini.
+// Необязательно: STORY_PROVIDER (явный выбор, если заданы ключи обоих провайдеров),
+// OPENAI_BASE_URL (свой OpenAI-совместимый адрес для openai), STORY_NAME_PROTECTION=off.
 export type StoryProvider = 'openai' | 'gemini';
 type Env = Record<string, string | undefined>;
 
@@ -28,9 +29,17 @@ export const OPENAI_MODEL = 'gpt-4o-mini';
 // Проверено по документации Google 2026-12-23: бесплатный уровень есть и карта не нужна;
 // gemini-2.5-flash отключён 1 декабря 2026 — поэтому имена моделей не хардкодятся.
 
-/** Провайдер генерации текста сказки (по умолчанию — OpenAI, как было). */
+/**
+ * Провайдер генерации текста сказки.
+ *
+ * STORY_PROVIDER задавать НЕ обязательно: если в окружении есть хоть один ключ Gemini,
+ * используется Gemini, иначе — OpenAI. Явное STORY_PROVIDER=gemini|openai всегда важнее
+ * и нужно только для редкого случая, когда заданы ключи обоих провайдеров.
+ */
 export function storyProvider(env: Env = process.env): StoryProvider {
-  return (env.STORY_PROVIDER || '').trim().toLowerCase() === 'gemini' ? 'gemini' : 'openai';
+  const explicit = (env.STORY_PROVIDER || '').trim().toLowerCase();
+  if (explicit === 'gemini' || explicit === 'openai') return explicit;
+  return geminiKeys(env).length ? 'gemini' : 'openai';
 }
 
 export function storyBaseUrl(env: Env = process.env): string | undefined {
