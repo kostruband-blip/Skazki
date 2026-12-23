@@ -7,6 +7,7 @@
 // Возвращаются ТОЛЬКО булевы признаки и названия режимов. Никаких ключей, адресов и прочих
 // секретов здесь нет и быть не может (правило «секреты не в браузер»).
 import { storyProvider, neuralTtsAvailable, nameProtectionEnabled } from './openai-client';
+import { geminiKeys } from './gemini-dispatch';
 import { imageGenEnabled } from './cover-provider';
 
 export type Capabilities = {
@@ -23,7 +24,7 @@ export function capabilities(env: Record<string, string | undefined> = process.e
   // Роут генерации включается по OPENAI_API_KEY (ограничение аудита F-27: роут не меняем),
   // плюс нужен ключ самого провайдера — иначе генерация невозможна и сказка собирается из фрагментов.
   const routeGate = Boolean((env.OPENAI_API_KEY || '').trim());
-  const providerKey = provider === 'gemini' ? Boolean((env.GEMINI_API_KEY || '').trim()) : routeGate;
+  const providerKey = provider === 'gemini' ? geminiKeys(env).length > 0 : routeGate;
   return {
     stories: routeGate && providerKey ? 'ai' : 'assembled',
     tts: neuralTtsAvailable(env) ? 'ai' : 'browser',

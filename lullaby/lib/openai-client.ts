@@ -1,32 +1,32 @@
 import OpenAI from 'openai';
+import { generateContent as geminiGenerateContent, geminiKeys } from './gemini-dispatch';
 
 // F-12: повторные отправки провайдеру запрещены. Каждая отправка должна
 // тарифицироваться бюджетом ДО факта, поэтому SDK не должен повторять запросы
 // скрытно: maxRetries: 0 — ровно одна отправка на логический вызов.
 //
 // Анти-привязка к поставщику (architecture.md §7): текст сказки можно генерировать
-// не только OpenAI. У Google Gemini есть OpenAI-совместимый адрес API, поэтому
-// достаточно сменить базовый адрес, ключ и имя модели — код роута при этом НЕ
-// меняется (ограничение аудита F-27 соблюдено: /api/generate-story не тронут).
+// не только OpenAI. Код роута при этом НЕ меняется (ограничение аудита F-27
+// соблюдено: /api/generate-story не тронут) — подмена происходит здесь.
+//
+// Gemini подключается ТОЛЬКО по принципу фабрики (lib/gemini-dispatch.ts):
+// нативный REST v1beta/models/{модель}:generateContent, заголовок x-goog-api-key,
+// карусель «ключ × модель», динамический список моделей, паузы и липкий курсор.
+// Никаких «совместимых адресов» и захардкоженных имён моделей.
 //
 // По умолчанию (никаких новых переменных) поведение прежнее байт в байт: OpenAI,
 // модель gpt-4o-mini, без обёрток. Переключение — только по решению владельца:
-//   STORY_PROVIDER=gemini, GEMINI_API_KEY=<ключ AI Studio>, OPENAI_API_KEY=<тот же ключ>
-// Необязательно: STORY_MODEL (см. ниже), OPENAI_BASE_URL (свой OpenAI-совместимый
-// адрес: OpenRouter, Groq, свой прокси и т.п.), STORY_NAME_PROTECTION=off.
+//   STORY_PROVIDER=gemini + один или несколько ключей GEMINI_API_KEY…, плюс
+//   OPENAI_API_KEY=<любая непустая строка> — «включатель» генерации в нетронутом роуте.
+// Необязательно: OPENAI_BASE_URL (свой OpenAI-совместимый адрес для openai),
+// STORY_NAME_PROTECTION=off.
 export type StoryProvider = 'openai' | 'gemini';
 type Env = Record<string, string | undefined>;
 
-export const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/';
-// Проверено по документации Google 2026-12-23:
-//   • адрес OpenAI-совместимого API — generativelanguage.googleapis.com/v1beta/openai/;
-//   • бесплатный уровень существует без карты, у gemini-helium и gemini-4-hydrogen
-//     вход и выход на нём «Free of charge» (страница pricing);
-//   • gemini-2.5-flash ОТКЛЮЧЁН 1 декабря 2026 — поэтому модель по умолчанию другая.
-// Модель переопределяется переменной STORY_MODEL без правки кода: если Google её
-// выведет, владелец меняет одну переменную в Vercel.
-export const GEMINI_MODEL = 'gemini-helium';
 export const OPENAI_MODEL = 'gpt-4o-mini';
+// Имя модели Gemini здесь НЕ задаётся: модели приходят из models.list (принцип фабрики).
+// Проверено по документации Google 2026-12-23: бесплатный уровень есть и карта не нужна;
+// gemini-2.5-flash отключён 1 декабря 2026 — поэтому имена моделей не хардкодятся.
 
 /** Провайдер генерации текста сказки (по умолчанию — OpenAI, как было). */
 export function storyProvider(env: Env = process.env): StoryProvider {
@@ -34,15 +34,19 @@ export function storyProvider(env: Env = process.env): StoryProvider {
 }
 
 export function storyBaseUrl(env: Env = process.env): string | undefined {
+  // Gemini ходит своим диспетчером (нативный REST), поэтому базовый адрес SDK нужен
+  // только для OpenAI-совместимых провайдеров.
   const custom = (env.OPENAI_BASE_URL || '').trim();
-  if (custom) return custom;
-  return storyProvider(env) === 'gemini' ? GEMINI_BASE_URL : undefined;
+  return custom || undefined;
 }
 
 export function storyModel(env: Env = process.env): string {
-  const custom = (env.STORY_MODEL || '').trim();
-  if (custom) return custom;
-  return storyProvider(env) === 'gemini' ? GEMINI_MODEL : OPENAI_MODEL;
+  return (env.STORY_MODEL || '').trim() || OPENAI_MODEL;
+}
+
+/** Сколько ключей Gemini задано в окружении (0…8). Сами ключи не возвращаются. */
+export function geminiKeyCount(env: Env = process.env): number {
+  return geminiKeys(env).length;
 }
 
 /**
@@ -50,7 +54,7 @@ export function storyModel(env: Env = process.env): string {
  * Для Gemini — GEMINI_API_KEY (если задан), иначе то, что передал роут.
  */
 export function storyApiKey(passedKey: string, env: Env = process.env): string {
-  if (storyProvider(env) === 'gemini') return (env.GEMINI_API_KEY || '').trim() || passedKey;
+  if (storyProvider(env) === 'gemini') return geminiKeys(env)[0] || passedKey;
   return passedKey;
 }
 
@@ -175,6 +179,18 @@ function needsWrapper(env: Env): boolean {
   return storyProvider(env) === 'gemini' || Boolean((env.OPENAI_BASE_URL || '').trim()) || Boolean((env.STORY_MODEL || '').trim());
 }
 
+/** Достаёт system/user из сообщений в формате OpenAI. */
+function splitMessages(messages: { role?: string; content?: unknown }[]): { system?: string; user: string } {
+  let system: string | undefined;
+  let user = '';
+  for (const m of messages || []) {
+    if (typeof m?.content !== 'string') continue;
+    if (m.role === 'system') system = system ? system + '\n' + m.content : m.content;
+    else if (m.role === 'user') user = user ? user + '\n' + m.content : m.content;
+  }
+  return { system, user };
+}
+
 export function createOpenAIClient(apiKey: string, fetchImpl?: typeof fetch, env: Env = process.env): OpenAI {
   const provider = storyProvider(env);
   const client = new OpenAI({
@@ -186,13 +202,13 @@ export function createOpenAIClient(apiKey: string, fetchImpl?: typeof fetch, env
     fetch: fetchImpl ?? globalThis.fetch,
   });
   if (!needsWrapper(env)) return client; // прежнее поведение: OpenAI без обёрток
-  return wrapClient(client, provider, env);
+  return wrapClient(client, provider, env, fetchImpl ?? globalThis.fetch);
 }
 
 // Обёртка нужна только для смены провайдера/модели: роут вызывает
 // chat.completions.create({ model: 'gpt-4o-mini', … }) с жёстко заданной моделью,
 // поэтому имя модели и адрес подменяются здесь, не трогая сам роут (F-27).
-function wrapClient(client: OpenAI, provider: StoryProvider, env: Env): OpenAI {
+function wrapClient(client: OpenAI, provider: StoryProvider, env: Env, fetchImpl: typeof fetch): OpenAI {
   const chat = {
     completions: {
       create: async (params: ChatParams, options?: unknown) => {
@@ -204,9 +220,27 @@ function wrapClient(client: OpenAI, provider: StoryProvider, env: Env): OpenAI {
           childName = anon.name;
           outgoing = { ...outgoing, messages: anon.messages } as unknown as ChatParams;
         }
-        const res = await (client.chat.completions.create as (p: ChatParams, o?: unknown) => Promise<unknown>)(outgoing, options) as {
-          choices?: { message?: { content?: string | null } }[];
+        const p = outgoing as unknown as {
+          messages?: { role?: string; content?: unknown }[]; temperature?: number; max_tokens?: number;
         };
+        let res: { choices?: { message?: { content?: string | null } }[]; usage?: { total_tokens?: number }; model?: string };
+        if (provider === 'gemini') {
+          // Принцип фабрики: нативный REST + карусель «ключ × модель».
+          const { system, user } = splitMessages(p.messages || []);
+          const out = await geminiGenerateContent({
+            prompt: user,
+            systemInstruction: system,
+            temperature: typeof p.temperature === 'number' ? p.temperature : 0.1,
+            maxOutputTokens: typeof p.max_tokens === 'number' ? p.max_tokens : 4096,
+          }, env, fetchImpl);
+          res = {
+            model: out.model,
+            usage: { total_tokens: out.totalTokens },
+            choices: [{ message: { content: out.text } }],
+          };
+        } else {
+          res = await (client.chat.completions.create as (pp: ChatParams, o?: unknown) => Promise<typeof res>)(outgoing, options);
+        }
         let content = res?.choices?.[0]?.message?.content;
         if (typeof content === 'string') {
           if (content.includes('```')) content = stripJsonFences(content);

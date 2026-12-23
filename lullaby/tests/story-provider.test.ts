@@ -1,18 +1,19 @@
 // tests/story-provider.test.ts — бесплатный провайдер сказок (Gemini) и честные возможности.
 //
-// Зачем: владелец не хочет (или не может) привязывать карту к OpenAI. У Google Gemini
-// есть OpenAI-совместимый адрес API, поэтому сказки можно генерировать бесплатно,
-// БЕЗ изменения роута /api/generate-story (ограничение аудита F-27 соблюдено) —
-// подменяются только базовый адрес, ключ и имя модели в lib/openai-client.ts.
-// По умолчанию поведение прежнее байт в байт.
+// Зачем: владелец не хочет (или не может) привязывать карту к OpenAI. Сказки можно
+// генерировать бесплатным Gemini БЕЗ изменения роута /api/generate-story (ограничение
+// аудита F-27 соблюдено) — подмена происходит в lib/openai-client.ts.
+// Gemini подключается ТОЛЬКО по принципу фабрики (lib/gemini-dispatch.ts): нативный REST,
+// карусель «ключ × модель», динамический список моделей. По умолчанию поведение прежнее байт в байт.
 import './alias-register';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createOpenAIClient, storyProvider, storyBaseUrl, storyModel, storyApiKey,
-  neuralTtsAvailable, stripJsonFences, GEMINI_BASE_URL, GEMINI_MODEL, OPENAI_MODEL, NeuralTtsUnavailableError,
+  createOpenAIClient, storyProvider, storyBaseUrl, storyModel, storyApiKey, geminiKeyCount,
+  neuralTtsAvailable, stripJsonFences, OPENAI_MODEL, NeuralTtsUnavailableError,
 } from '../lib/openai-client';
 import { capabilities } from '../lib/capabilities';
+import { API_BASE, KEY_NAMES, resetDispatch, keyTag } from '../lib/gemini-dispatch';
 
 const countedFetch = (handler: (url: string, init: RequestInit) => Response) => {
   const calls: { url: string; body: string; auth: string }[] = [];
@@ -38,26 +39,56 @@ test('PROVIDER: по умолчанию — прежний OpenAI, без обё
   assert.equal(neuralTtsAvailable({}), false);
 });
 
-test('PROVIDER: режим gemini включает бесплатный адрес и модель', () => {
+test('PROVIDER: режим gemini — нативный REST, ключи из окружения, имя модели не задаётся в коде', () => {
   const env = { STORY_PROVIDER: 'gemini' } as Record<string, string | undefined>;
   assert.equal(storyProvider(env), 'gemini');
-  assert.equal(storyBaseUrl(env), GEMINI_BASE_URL);
-  assert.equal(storyModel(env), GEMINI_MODEL);
+  assert.equal(API_BASE, 'https://generativelanguage.googleapis.com/v1beta/models', 'нативный REST, не «совместимый адрес»');
+  assert.equal(storyBaseUrl(env), undefined, 'SDK-адрес для Gemini не подменяется — ходит свой диспетчер');
   assert.equal(storyApiKey('passed', { ...env, GEMINI_API_KEY: 'g-key' }), 'g-key');
   assert.equal(neuralTtsAvailable({ ...env, OPENAI_API_KEY: 'k', GEMINI_API_KEY: 'g' }), false, 'у Gemini в проекте нет озвучки');
+  assert.equal(geminiKeyCount({ GEMINI_API_KEY: 'a', GEMINI_KEY_3: 'b', GEMINI_KEY: 'a' }), 2, 'ключи уникальны, порядок KEY_NAMES');
+  assert.equal(KEY_NAMES.length, 8, 'поддерживается до восьми ключей');
 });
 
-test('PROVIDER: запрос сказки уходит на адрес Gemini с ключом Gemini и нужной моделью', async () => {
+// Поддельный Gemini: models.list + generateContent, всё локально, без сети.
+function fakeGemini(opts: { models?: string[]; text?: string; usage?: number } = {}) {
+  const models = opts.models ?? ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+  const calls: { url: string; body: string; key: string }[] = [];
+  const fetchImpl = (async (url: string | URL | Request, init: RequestInit = {}) => {
+    const u = String(url);
+    const headers = (init.headers || {}) as Record<string, string>;
+    const key = headers['x-goog-api-key'] || headers['X-Goog-Api-Key'] || '';
+    calls.push({ url: u, body: String(init.body ?? ''), key });
+    if (u.includes(':generateContent')) {
+      return new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: opts.text ?? '{"title":"Т","text":"текст"}' }] } }],
+        usageMetadata: { totalTokenCount: opts.usage ?? 77 },
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({
+      models: models.map((m) => ({ name: 'models/' + m, displayName: m, supportedGenerationMethods: ['generateContent'] })),
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }) as unknown as typeof fetch;
+  return { fetchImpl, calls };
+}
+
+test('PROVIDER: запрос сказки уходит в нативный REST Gemini с ключом в заголовке', async () => {
+  resetDispatch();
   const env = { STORY_PROVIDER: 'gemini', GEMINI_API_KEY: 'g-secret' } as Record<string, string | undefined>;
-  const c = countedFetch(() => okJson('{"title":"Т","text":"текст"}'));
-  const client = createOpenAIClient('ignored-key', c.fetchImpl, env);
-  await client.chat.completions.create({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: 'x' }] });
-  assert.equal(c.calls.length, 1, 'ровно одна отправка (F-12 сохранён)');
-  assert.ok(c.calls[0].url.startsWith(GEMINI_BASE_URL), `адрес: ${c.calls[0].url}`);
-  assert.ok(!c.calls[0].url.includes('g-secret'), 'ключ не в URL');
-  assert.equal(c.calls[0].auth, 'Bearer g-secret', 'ключ в заголовке');
-  assert.ok(c.calls[0].body.includes(GEMINI_MODEL), 'модель подменена на gemini');
-  assert.ok(!c.calls[0].body.includes('gpt-4o-mini'), 'жёстко зашитая модель роута заменена');
+  const g = fakeGemini();
+  const client = createOpenAIClient('ignored-key', g.fetchImpl, env);
+  const r = await client.chat.completions.create({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: 'x' }] });
+  const gen = g.calls.filter((c) => c.url.includes(':generateContent'));
+  assert.equal(gen.length, 1, 'ровно одна отправка (F-12 сохранён)');
+  assert.ok(gen[0].url.startsWith(API_BASE + '/'), `адрес: ${gen[0].url}`);
+  assert.ok(gen[0].url.endsWith(':generateContent'), 'нативный метод generateContent');
+  assert.ok(!gen[0].url.includes('g-secret'), 'ключа нет в URL');
+  assert.equal(gen[0].key, 'g-secret', 'ключ в заголовке x-goog-api-key');
+  assert.ok(gen[0].url.includes('gemini-3.5-flash-lite'), 'модель взята из models.list, а не из кода');
+  assert.ok(!gen[0].body.includes('gpt-4o-mini'), 'жёстко зашитая модель роута не уходит провайдеру');
+  assert.ok(gen[0].body.includes('"responseMimeType":"application/json"'), 'просим JSON');
+  assert.equal(r.usage?.total_tokens, 77, 'расход токенов берётся из ответа провайдера');
+  assert.equal(r.model, 'gemini-3.5-flash-lite');
 });
 
 test('PROVIDER: по умолчанию запрос идёт в OpenAI с прежней моделью', async () => {
@@ -72,9 +103,10 @@ test('PROVIDER: по умолчанию запрос идёт в OpenAI с пр�
 test('PROVIDER: ответ в ```json``` становится чистым JSON (иначе роут не разобрал бы)', async () => {
   assert.equal(stripJsonFences('```json\n{"a":1}\n```'), '{"a":1}');
   assert.equal(stripJsonFences('  {"a":1}  '), '  {"a":1}  ', 'обычный JSON не трогаем');
+  resetDispatch();
   const env = { STORY_PROVIDER: 'gemini', GEMINI_API_KEY: 'g' } as Record<string, string | undefined>;
-  const c = countedFetch(() => okJson('```json\n{"title":"Тихая сказка","text":"Жил-был…"}\n```'));
-  const client = createOpenAIClient('k', c.fetchImpl, env);
+  const g = fakeGemini({ text: '```json\n{"title":"Тихая сказка","text":"Жил-был…"}\n```' });
+  const client = createOpenAIClient('k', g.fetchImpl, env);
   const r = await client.chat.completions.create({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: 'x' }] });
   const parsed = JSON.parse(String(r.choices[0].message.content)) as { title: string };
   assert.equal(parsed.title, 'Тихая сказка');
@@ -205,18 +237,14 @@ test('ИМЯ: метка возвращается в текст сказки, в
 });
 
 test('ИМЯ: полный круг — в Google уходит метка, родителю возвращается имя', async () => {
+  resetDispatch();
   const env = { STORY_PROVIDER: 'gemini', GEMINI_API_KEY: 'g-secret' } as Record<string, string | undefined>;
-  const sent: string[] = [];
-  const fetchImpl = (async (_u: string | URL | Request, init: RequestInit = {}) => {
-    sent.push(String(init.body ?? ''));
-    return new Response(JSON.stringify({
-      id: '1', object: 'chat.completion', created: 0, model: 'x',
-      choices: [{ index: 0, message: { role: 'assistant', content: JSON.stringify({ title: `Сказка для ${NAME_TOKEN}`, text: `${NAME_TOKEN} закрыла глазки и уснула.` }) }, finish_reason: 'stop' }],
-    }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-  }) as unknown as typeof fetch;
-  const client = createOpenAIClient('k', fetchImpl, env);
+  const g = fakeGemini({ text: JSON.stringify({ title: `Сказка для ${NAME_TOKEN}`, text: `${NAME_TOKEN} закрыла глазки и уснула.` }) });
+  const client = createOpenAIClient('k', g.fetchImpl, env);
   const msgs = storyMessages('Даша') as { role: 'system' | 'user'; content: string }[];
   const r = await client.chat.completions.create({ model: 'gpt-4o-mini', messages: msgs });
+  const sent = g.calls.filter((c) => c.url.includes(':generateContent')).map((c) => c.body);
+  assert.equal(sent.length, 1);
   assert.ok(!sent[0].includes('Даша'), 'имя ребёнка не отправлено провайдеру');
   assert.ok(!sent[0].includes('Даши'), 'и падежные формы не отправлены');
   assert.ok(sent[0].includes('[ИМЯ]'), 'вместо имени ушла метка');

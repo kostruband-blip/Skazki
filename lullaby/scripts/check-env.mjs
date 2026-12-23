@@ -37,10 +37,10 @@ const yes = (k) => (has(k) ? 'задано' : 'НЕ задано');
 const rows = [
   ['OPENAI_API_KEY', 'включает генерацию новых сказок и озвучку голосом',
     'без него: сказка собирается из готовых фрагментов, озвучивает голос браузера'],
-  ['STORY_PROVIDER / GEMINI_API_KEY', 'бесплатная генерация сказок через Google Gemini (карта не нужна)',
-    'без них: используется OpenAI (нужна карта) или сборная сказка'],
-  ['STORY_MODEL', 'какой моделью Gemini писать сказки (по умолчанию gemini-helium)',
-    'не задано: gemini-helium — бесплатная на бесплатном уровне Google'],
+  ['STORY_PROVIDER', 'включает бесплатную генерацию сказок через Google Gemini (карта не нужна)',
+    'не задано: используется OpenAI (нужна карта) или сборная сказка'],
+  ['GEMINI_API_KEY … GEMINI_KEY_3 (до 8 ключей)', 'ключи Google AI Studio; карусель «ключ × модель» сама выбирает рабочий',
+    'без ключей Gemini-режим не включится. Модели берутся из API и в коде не зашиты'],
   ['DATABASE_URL', 'аккаунты, облачная библиотека, синхронизация, кэш обложек',
     'без неё: «Сохранить в кабинет» и вход в кабинет недоступны'],
   ['KV_REST_API_URL / KV_REST_API_TOKEN', 'лимиты и бюджеты в production (Upstash Redis, бесплатно, без карты)',
@@ -62,11 +62,12 @@ for (const [name, what, without] of rows) {
 
 const providerGemini = (env.STORY_PROVIDER || '').trim().toLowerCase() === 'gemini';
 const openai = has('OPENAI_API_KEY');
-const geminiReady = providerGemini && has('GEMINI_API_KEY') && openai;
+const GEMINI_KEY_NAMES = ['GEMINI_API_KEY','GEMINI_API_KEY_2','GEMINI_API_KEY_3','GEMINI_API_KEY_4','GEMINI_API_KEY_5','GEMINI_KEY','GEMINI_KEY_2','GEMINI_KEY_3'];
+const geminiKeyCount = GEMINI_KEY_NAMES.filter((n) => has(n)).length;
 const db = has('DATABASE_URL');
 console.log('\nИТОГ:');
-console.log(`  • Сказки:      ${openai && (!providerGemini || has('GEMINI_API_KEY'))
-  ? `генерируются нейросетью (${providerGemini ? 'Gemini, бесплатно' : 'OpenAI'})`
+console.log(`  • Сказки:      ${openai && (!providerGemini || geminiKeyCount > 0)
+  ? `генерируются нейросетью (${providerGemini ? `Gemini, бесплатно, ключей: ${geminiKeyCount}` : 'OpenAI'})`
   : 'собираются из готовых фрагментов (нейросеть не подключена)'}`);
 console.log(`  • Озвучка:     ${openai && !providerGemini ? 'голос нейросети' : 'голос браузера'}`);
 if (openai && !(has('KV_REST_API_URL') || has('UPSTASH_REDIS_REST_URL')) && !(has('KV_REST_API_TOKEN') || has('UPSTASH_REDIS_REST_TOKEN'))) {
@@ -74,11 +75,15 @@ if (openai && !(has('KV_REST_API_URL') || has('UPSTASH_REDIS_REST_URL')) && !(ha
   console.log('    генерация сказок будет отвечать «Сервис временно недоступен». Подключите Upstash —');
   console.log('    это бесплатно и без карты (docs/connect-services.md, шаг 2).');
 }
-if (providerGemini && has('GEMINI_API_KEY') && openai) {
+if (providerGemini && geminiKeyCount === 0) {
+  console.log('  ! STORY_PROVIDER=gemini, но ни один ключ Gemini не задан (GEMINI_API_KEY … GEMINI_KEY_3).');
+  console.log('    Возьмите бесплатный ключ в aistudio.google.com и добавьте в Vercel.');
+}
+if (providerGemini && geminiKeyCount > 0 && !openai) {
   console.log('  • Имя ребёнка: не отправляется в Google (заменяется меткой и возвращается после ответа)');
 }
 if (providerGemini && has('GEMINI_API_KEY') && !openai) {
-  console.log('  ! Gemini настроен, но генерация не включится: роут включается по OPENAI_API_KEY —');
+  console.log('  ! Ключи Gemini заданы, но генерация не включится: роут включается по OPENAI_API_KEY —');
   console.log('    задайте OPENAI_API_KEY = тот же ключ Gemini (подробнее: docs/connect-services.md)');
 }
 console.log(`  • Кабинет:     ${db ? 'доступен' : 'недоступен (нет базы данных)'}`);
