@@ -45,11 +45,11 @@ after(async () => {
   rmSync(dataDir, { recursive: true, force: true });
 });
 
-test('DB: миграции 0001–0011 применяются, schema_migrations учитывает версии', async () => {
+test('DB: миграции 0001–0012 применяются, schema_migrations учитывает версии', async () => {
   const res = await applyMigrations(db);
-  assert.equal(res.appliedNow.length, 11, `ожидалось 11 миграций: ${JSON.stringify(res)}`);
+  assert.equal(res.appliedNow.length, 12, `ожидалось 12 миграций: ${JSON.stringify(res)}`);
   const { rows } = await db.query('SELECT version FROM schema_migrations ORDER BY version');
-  assert.equal(rows.length, 11);
+  assert.equal(rows.length, 12);
   assert.ok(rows[0].version.startsWith('0001_'));
   assert.ok(rows[10].version.startsWith('0011_'));
 });
@@ -57,7 +57,7 @@ test('DB: миграции 0001–0011 применяются, schema_migrations
 test('DB: повторное применение идемпотентно (0 новых)', async () => {
   const res = await applyMigrations(db);
   assert.equal(res.appliedNow.length, 0);
-  assert.equal(res.skipped.length, 11);
+  assert.equal(res.skipped.length, 12);
 });
 
 test('DB: созданы все таблицы + schema_migrations', async () => {
@@ -194,13 +194,16 @@ test('DB: UNIQUE(story_id, params_hash) в audio_assets (повторная оз
 test('DB: down-скрипты откатывают схему полностью', async () => {
   const res = await applyMigrations(db, { down: true });
   assert.equal(res.downgraded.length, 1, 'за вызов откатывается одна миграция');
-  // откатим оставшиеся
-  for (let i = 0; i < 10; i++) await applyMigrations(db, { down: true });
+  // откатим оставшиеся: количество миграций не зашито в тест — откат идёт до конца
+  for (let i = 0; i < 50; i++) {
+    const step = await applyMigrations(db, { down: true });
+    if (step.downgraded.length === 0) break;
+  }
   const { rows } = await db.query(
     `SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('parent_accounts','stories','audit_logs')`,
   );
   assert.equal(rows.length, 0, `таблицы остались: ${JSON.stringify(rows)}`);
   // и миграции применимы заново
   const again = await applyMigrations(db);
-  assert.equal(again.appliedNow.length, 11);
+  assert.equal(again.appliedNow.length, 12);
 });
