@@ -189,11 +189,26 @@ export function anonymizeMessages(messages: Msg[]): { messages: Msg[]; name: str
   return { messages: out, name };
 }
 
+/**
+ * Имя ребёнка с большой буквы — как принято в русском языке.
+ *
+ * Владелец прислал готовую сказку: «Его звали юра… юра был очень чутким». Имя
+ * подставлялось ровно так, как его набрали в форме. В русском имя собственное
+ * всегда пишется с прописной буквы, поэтому поднимаем первую букву каждой части:
+ * «юра» → «Юра», «анна мария» → «Анна Мария», «жан-поль» → «Жан-Поль».
+ */
+export function normalizeChildName(raw: string): string {
+  const name = (raw || '').trim();
+  if (!name) return '';
+  return name.replace(/(^|[\s\-–—])(\p{Ll})/gu, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
+}
+
 /** Возвращает настоящее имя в текст сказки вместо метки. */
 export function restoreName(text: string, name: string): string {
   if (!name) return text;
+  const nice = normalizeChildName(name);
   // модель могла добавить к метке падежное окончание — убираем его, ставим имя
-  return text.replace(/\[ИМЯ\](?:[а-яё]{1,2})?/giu, name);
+  return text.replace(/\[ИМЯ\](?:[а-яё]{1,2})?/giu, nice);
 }
 
 type ChatParams = Parameters<OpenAI['chat']['completions']['create']>[0];

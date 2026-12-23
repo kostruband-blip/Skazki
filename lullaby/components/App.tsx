@@ -9,6 +9,7 @@ import { library, type LibraryStory } from '@/lib/library';
 import moreData from '@/lib/library-more.json';
 import { matchFilter, filterCatalog, categoryCounts, popularPicks } from '@/lib/catalog';
 import { audioCacheKey } from '@/lib/audio-cache';
+import { splitForSpeech, estimateSpeechSeconds, spokenChars } from '@/lib/browser-voice';
 import CloudSaveButton from '@/components/CloudSaveButton';
 import AccountLink from '@/components/AccountLink';
 import { deleteStory, markAdventure, readDoneAdventures, readProfile, readStories, saveProfile, saveStory, readProgress, saveProgress, clearProgress, readFavorites, toggleFavorite, readRecent, touchRecent } from '@/lib/storage';
@@ -59,13 +60,67 @@ function Player({story,onClose,onContinue,language,voicePrefs,minimized,onMinimi
  const persistPos=()=>{if(!browserOnly&&audio.current&&audio.current.currentTime>5)saveProgress(story.id,audio.current.currentTime)};
  useEffect(()=>{if(!browserOnly){resumePos.current=readProgress(story.id);setSavedPos(resumePos.current)}else{resumePos.current=0;setSavedPos(0)}},[story.id,browserOnly]);
  const setActive=(v:boolean)=>{playingRef.current=v;setPlaying(v)};
- const stopAll=()=>{persistPos();loadController.current?.abort();audio.current?.pause();if(typeof window!=='undefined'&&'speechSynthesis'in window)window.speechSynthesis.cancel();sound.stop();playingRef.current=false;setPlaying(false);};
+ // Чтение голосом браузера по фразам. Раньше весь текст отдавался одной речевой
+ // единицей, и на длинной сказке браузер молчал (жалоба владельца 2026-12-23).
+ const speech=useRef<{chunks:string[];index:number;started:boolean;totalChars:number;totalSeconds:number;watch:ReturnType<typeof setInterval>|null}>({chunks:[],index:0,started:false,totalChars:0,totalSeconds:0,watch:null});
+ const clearSpeechWatch=()=>{if(speech.current.watch){clearInterval(speech.current.watch);speech.current.watch=null}};
+ const pickVoiceFor=(lang:Language)=>{const voices=window.speechSynthesis.getVoices();const base=lang.toLowerCase().split(/[-_]/)[0];const matching=voices.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===base);return {count:voices.length,voice:matching.find(v=>v.voiceURI===voicePrefs.selected[lang])||matching[0]}};
+ const storyLang=():Language=>(story.language||'ru') as Language;
+ const speechRate=()=>storyLang()==='en'?.65:.8;
+ const speakChunk=()=>{
+  if(!mounted.current)return;
+  const synth=window.speechSynthesis,st=speech.current;
+  if(st.index>=st.chunks.length){clearSpeechWatch();sound.stop();setActive(false);utterance.current=null;setProgress(st.totalSeconds);return}
+  const text=st.chunks[st.index];
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=languageCodes[storyLang()];u.rate=speechRate();u.pitch=1.1;u.volume=1;
+  const picked=pickVoiceFor(storyLang());if(picked.voice)u.voice=picked.voice;
+  u.onstart=()=>{if(mounted.current){st.started=true;setActive(true)}};
+  u.onend=()=>{if(!mounted.current)return;st.index++;const done=spokenChars(st.chunks,st.index);setProgress(st.totalChars?Math.min(st.totalSeconds,Math.round(st.totalSeconds*done/st.totalChars)):0);speakChunk()};
+  u.onerror=(event)=>{if(!mounted.current)return;if(event.error==='canceled'||event.error==='interrupted')return;clearSpeechWatch();sound.stop();setActive(false);utterance.current=null;setError(t("Не удалось включить голос браузера. Попробуйте ещё раз."))};
+  utterance.current=u;
+  try{synth.speak(u)}catch{clearSpeechWatch();sound.stop();setActive(false);setError(t("Не удалось включить голос браузера. Попробуйте ещё раз."))}
+ };
+ // Сторож: Chromium умеет молча замирать посреди длинного чтения.
+ const startSpeechWatch=()=>{clearSpeechWatch();speech.current.watch=setInterval(()=>{try{const synth=window.speechSynthesis;if(!playingRef.current)return;if(!synth.speaking&&!synth.pending)synth.resume();else if(!synth.paused)synth.resume()}catch{}},4000)};
+
+ const stopAll=()=>{persistPos();loadController.current?.abort();audio.current?.pause();clearSpeechWatch();speech.current.chunks=[];speech.current.index=0;speech.current.started=false;if(typeof window!=='undefined'&&'speechSynthesis'in window)window.speechSynthesis.cancel();sound.stop();playingRef.current=false;setPlaying(false);};
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;persistPos();loadController.current?.abort();audio.current?.pause();window.speechSynthesis?.cancel();if(url.current)URL.revokeObjectURL(url.current);if(timerRef.current)clearInterval(timerRef.current)}},[]);
  useEffect(()=>{const esc=(e:KeyboardEvent)=>{if(e.key==='Escape'){if(playingRef.current&&!minimized){onMinimize();return}stopAll();onClose()}};window.addEventListener('keydown',esc);return()=>window.removeEventListener('keydown',esc)},[onClose,minimized,onMinimize]);
  useEffect(()=>{const prev=document.activeElement as HTMLElement|null;const node=dialog.current;node?.focus();const onKey=(e:KeyboardEvent)=>{if(e.key!=='Tab'||!node)return;const f=Array.from(node.querySelectorAll<HTMLElement>('button:not([disabled]),input,select,[tabindex]:not([tabindex="-1"])'));if(!f.length)return;const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}};window.addEventListener('keydown',onKey);return()=>{window.removeEventListener('keydown',onKey);prev?.focus()}},[]);
- const play=async()=>{setError('');if(playingRef.current){if(browserOnly)window.speechSynthesis?.pause();else{audio.current?.pause();persistPos()}sound.stop();setActive(false);return}
+ const play=async()=>{setError('');if(playingRef.current){if(browserOnly){clearSpeechWatch();window.speechSynthesis?.pause()}else{audio.current?.pause();persistPos()}sound.stop();setActive(false);return}
   try{setBusy(true);
-   if(browserOnly){if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window))throw new Error(t("В этом браузере голос недоступен. Откройте текст сказки или попробуйте другой браузер."));if(window.speechSynthesis.paused&&utterance.current){window.speechSynthesis.resume()}else{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(story.text);u.lang=languageCodes[story.language||'ru'];u.rate=(story.language||'ru')==='en'?.65:.8;u.pitch=1.1;const voices=window.speechSynthesis.getVoices();const storyLang=story.language||'ru',matching=voices.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===storyLang);const voice=matching.find(v=>v.voiceURI===voicePrefs.selected[storyLang])||matching[0];if(voices.length&&!voice)throw new Error(t('Голос на языке сказки недоступен в этом браузере. Можно прочитать текст или попробовать другое устройство.'));if(voice)u.voice=voice;u.onend=()=>{if(mounted.current){sound.stop();setActive(false);utterance.current=null}};u.onerror=(event)=>{if(mounted.current&&event.error!=='canceled'&&event.error!=='interrupted'){sound.stop();setActive(false);setError(t("Не удалось включить голос браузера. Попробуйте ещё раз."))}};utterance.current=u;window.speechSynthesis.speak(u)}}
+   if(browserOnly){
+    if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window))throw new Error(t("В этом браузере голос недоступен. Откройте текст сказки или попробуйте другой браузер."));
+    const synth=window.speechSynthesis;
+    if(synth.paused&&utterance.current){synth.resume();startSpeechWatch()}
+    else{
+     const picked=pickVoiceFor(storyLang());
+     if(picked.count>0&&!picked.voice)throw new Error(t('Голос на языке сказки недоступен в этом браузере. Можно прочитать текст или попробовать другое устройство.'));
+     const wasBusy=synth.speaking||synth.pending;
+     if(wasBusy)synth.cancel();
+     const st=speech.current;
+     st.chunks=splitForSpeech(story.text);st.index=0;st.started=false;
+     st.totalChars=st.chunks.reduce((n,c)=>n+c.length+1,0);
+     st.totalSeconds=estimateSpeechSeconds(story.text,speechRate());
+     setDuration(st.totalSeconds);setProgress(0);
+     // Браузер должен успеть закрыть предыдущую очередь, иначе он «съедает» новую фразу.
+     // Если ничего не звучало — читаем сразу, не выходя из обработчика нажатия (важно для Safari).
+     if(wasBusy)setTimeout(()=>{if(mounted.current)speakChunk()},180);else speakChunk();
+     startSpeechWatch();
+     // Если чтение так и не началось — не притворяемся, что играем: пробуем ещё раз
+     // после загрузки списка голосов, а если и это не помогло, честно сообщаем об ошибке.
+     setTimeout(async()=>{
+      if(!mounted.current||speech.current.started)return;
+      const deadline=Date.now()+1500;
+      while(Date.now()<deadline&&window.speechSynthesis.getVoices().length===0){await new Promise(r=>setTimeout(r,120));if(!mounted.current)return}
+      if(!mounted.current||speech.current.started)return;
+      speech.current.index=0;
+      speakChunk();
+      setTimeout(()=>{if(mounted.current&&!speech.current.started){clearSpeechWatch();sound.stop();setActive(false);try{window.speechSynthesis.cancel()}catch{}setError(t("Браузер не смог прочитать сказку вслух. Попробуйте другой браузер или устройство, либо откройте текст сказки."))}},1600);
+     },1200);
+    }
+   }
    else {if(!audio.current){const rate=(story.language||'ru')==='en'?.68:.85;const cacheKey=await audioCacheKey(story.text,voicePrefs.openai,rate,story.language||'ru');let blob:Blob|null=null;if(cacheKey){try{const cache=await caches.open('lullaby-audio-v1');const hit=await cache.match(cacheKey);if(hit)blob=await hit.blob()}catch{}}if(!blob){const controller=new AbortController();loadController.current=controller;const r=await fetch('/api/generate-audio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:story.text,voice:voicePrefs.openai,speed:rate}),signal:controller.signal});if(!r.ok)throw new Error(t("Не удалось загрузить озвучку. Попробуйте ещё раз."));blob=await r.blob();if(!mounted.current)return;if(cacheKey){try{const cache=await caches.open('lullaby-audio-v1');await cache.put(cacheKey,new Response(blob));const keys=await cache.keys();if(keys.length>10)for(const k of keys.slice(0,keys.length-10))await cache.delete(k)}catch{}}}if(!blob)throw new Error(t("Не удалось загрузить озвучку. Попробуйте ещё раз."));url.current=URL.createObjectURL(blob);const a=new Audio(url.current);a.ontimeupdate=()=>setProgress(a.currentTime);a.onloadedmetadata=()=>setDuration(a.duration);a.onended=()=>{sound.stop();setActive(false);clearProgress(story.id)};a.onerror=()=>{if(mounted.current){stopAll();setError(t('Не удалось воспроизвести аудио. Попробуйте ещё раз.'))}};audio.current=a}if(resumePos.current>5&&audio.current&&!audio.current.currentTime){audio.current.currentTime=resumePos.current}await audio.current.play()}
    if(!mounted.current)return;setActive(true);if(ambient!=='off')await sound.start(ambient,volume);
   }catch(e){if(mounted.current){stopAll();setError(e instanceof Error?e.message:t("Не удалось начать воспроизведение."))}}finally{if(mounted.current)setBusy(false)}

@@ -629,6 +629,7 @@ export const translations:Record<string,[string,string]> = {
 "Не удалось удалить сказку.":["Не вдалося видалити казку.", "Could not delete the story."],
 "В этом браузере голос недоступен. Откройте текст сказки или попробуйте другой браузер.":["У цьому браузері голос недоступний. Відкрийте текст казки або спробуйте інший браузер.", "Speech is not available in this browser. Read the story or try another browser."],
 "Не удалось включить голос браузера. Попробуйте ещё раз.":["Не вдалося увімкнути голос браузера. Спробуйте ще раз.", "Could not start the browser voice. Please try again."],
+"Браузер не смог прочитать сказку вслух. Попробуйте другой браузер или устройство, либо откройте текст сказки.":["Браузер не зміг прочитати казку вголос. Спробуйте інший браузер або пристрій, чи відкрийте текст казки.", "The browser could not read the story aloud. Try another browser or device, or open the story text."],
 "Не удалось загрузить озвучку. Попробуйте ещё раз.":["Не вдалося завантажити озвучення. Спробуйте ще раз.", "Could not load the audio. Please try again."],
 "Не удалось начать воспроизведение.":["Не вдалося почати відтворення.", "Could not start playback."],
 "Фоновый звук недоступен в этом браузере.":["Фоновий звук недоступний у цьому браузері.", "Background audio is not available in this browser."],
