@@ -87,7 +87,7 @@ test('BACKUP: схема воспроизводима миграциями с н
   await db.query(`DROP SCHEMA public CASCADE`);
   await db.query(`CREATE SCHEMA public`);
   const res = await applyMigrations(db);
-  assert.equal(res.appliedNow.length, 11, 'все миграции применимы заново');
+  assert.equal(res.appliedNow.length, 12, "все миграции применимы заново");
   const tables = await db.query(
     `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('stories','usage_ledger','analytics_events')`,
   );
