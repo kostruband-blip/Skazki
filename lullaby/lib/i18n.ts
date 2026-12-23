@@ -1,6 +1,30 @@
 export type Language = 'ru'|'uk'|'en';
 export const languageCodes:Record<Language,string>={ru:'ru-RU',uk:'uk-UA',en:'en-US'};
 export const translations:Record<string,[string,string]> = {
+ "Сказка собрана из готовых фрагментов по вашим параметрам. Нейросеть для новых сказок пока не подключена.": [
+  "Казка зібрана з готових частин за вашими параметрами. Нейромережа для нових казок поки не підключена.",
+  "This story was put together from our ready-made pieces using your settings. The neural network for brand-new stories is not connected yet."
+ ],
+ "Не указывайте конфиденциальные данные.": [
+  "Не вказуйте конфіденційні дані.",
+  "Please do not enter confidential information."
+ ],
+ "Сказки помогают начать бережный разговор, но не заменяют помощь специалиста. Если подключена нейросеть, данные истории передаются для её создания и озвучки — не вводите конфиденциальную информацию.": [
+  "Казки допомагають почати дбайливу розмову, але не замінюють допомогу фахівця. Якщо підключена нейромережа, дані історії передаються для її створення та озвучення — не вводьте конфіденційну інформацію.",
+  "Stories help start a gentle conversation but do not replace professional support. If a neural network is connected, story data is sent to create and voice it — please do not enter confidential information."
+ ],
+ "Голос нейросети": [
+  "Голос нейромережі",
+  "Neural network voice"
+ ],
+ "Облачное сохранение пока недоступно: сервер не настроен. Сказка остаётся в этом браузере.": [
+  "Хмарне збереження поки недоступне: сервер не налаштований. Казка лишається в цьому браузері.",
+  "Cloud saving is not available yet: the server is not configured. The story stays in this browser."
+ ],
+ "Облачное сохранение недоступно": [
+  "Хмарне збереження недоступне",
+  "Cloud saving unavailable"
+ ],
  "Главная": [
   "Головна",
   "Home"
@@ -341,10 +365,6 @@ export const translations:Record<string,[string,string]> = {
   "Про що буде казка?",
   "What should the story be about?"
  ],
- "Не указывайте конфиденциальные данные. В демо-режиме будет предложена универсальная история.": [
-  "Не вказуйте конфіденційні дані. У деморежимі буде запропоновано універсальну історію.",
-  "Do not include private information. Demo mode offers a general story."
- ],
  "Назад": [
   "Назад",
   "Back"
@@ -360,10 +380,6 @@ export const translations:Record<string,[string,string]> = {
  "С ЛЮБОВЬЮ К ВАШЕЙ СЕМЬЕ": [
   "З ЛЮБОВ’Ю ДО ВАШОЇ РОДИНИ",
   "WITH LOVE FOR YOUR FAMILY"
- ],
- "Сказки помогают начать бережный разговор, но не заменяют помощь специалиста. При использовании OpenAI данные истории передаются для её создания и озвучки — не вводите конфиденциальную информацию.": [
-  "Казки допомагають почати дбайливу розмову, але не замінюють допомогу фахівця. При використанні OpenAI дані передаються для створення й озвучення історії — не вводьте конфіденційну інформацію.",
-  "Stories can help start a gentle conversation but do not replace professional support. With OpenAI, story details are sent for generation and narration; do not enter private information."
  ],
  "Пусть каждый вечер будет чуточку теплее ♡": [
   "Нехай кожен вечір буде трохи теплішим ♡",
@@ -428,10 +444,6 @@ export const translations:Record<string,[string,string]> = {
  "История хранится только в этом браузере": [
   "Історія зберігається лише в цьому браузері",
   "This story is stored only in this browser"
- ],
- "В демо-режиме это универсальная сказка. Для истории по вашей теме необходимо подключить OpenAI.": [
-  "У деморежимі це універсальна казка. Для історії за вашою темою потрібно підключити OpenAI.",
-  "This is a general demo story. Connect OpenAI for a story on your own theme."
  ],
  "Страх темноты": [
   "Страх темряви",
@@ -609,7 +621,6 @@ export const translations:Record<string,[string,string]> = {
 "С ЛЮБОВЬЮ, СОННЫЙ ШЁПОТ":["З ЛЮБОВ’Ю, СОННИЙ ШЕПІТ", "WITH LOVE, SLEEPY WHISPER"],
 "Не удалось сохранить профиль в этом браузере.":["Не вдалося зберегти профіль у цьому браузері.", "Could not save the profile in this browser."],
 "Сказка создана, но браузер не разрешил сохранить её в истории.":["Казку створено, але браузер не дозволив зберегти її в історії.", "The story was created, but your browser could not save it."],
-"В демо-режиме звучит готовая универсальная сказка; ваша тема будет использована после подключения OpenAI.":["У деморежимі звучить готова універсальна казка; вашу тему буде використано після підключення OpenAI.", "Demo mode uses a general ready-made story; your theme will be used after OpenAI is connected."],
 "Продолжение подготовлено: выберите тему и создайте новую историю.":["Продовження підготовлено: оберіть тему і створіть нову історію.", "The continuation is ready: choose a theme and create a new story."],
 "Не удалось удалить сказку.":["Не вдалося видалити казку.", "Could not delete the story."],
 "В этом браузере голос недоступен. Откройте текст сказки или попробуйте другой браузер.":["У цьому браузері голос недоступний. Відкрийте текст казки або спробуйте інший браузер.", "Speech is not available in this browser. Read the story or try another browser."],
@@ -617,7 +628,6 @@ export const translations:Record<string,[string,string]> = {
 "Не удалось загрузить озвучку. Попробуйте ещё раз.":["Не вдалося завантажити озвучення. Спробуйте ще раз.", "Could not load the audio. Please try again."],
 "Не удалось начать воспроизведение.":["Не вдалося почати відтворення.", "Could not start playback."],
 "Фоновый звук недоступен в этом браузере.":["Фоновий звук недоступний у цьому браузері.", "Background audio is not available in this browser."],
-"Демо-режим: это готовая универсальная история, а не новая сказка по выбранной теме.":["Деморежим: це готова універсальна історія, а не нова казка за обраною темою.", "Demo mode: this is a general ready-made story, not a newly generated story on your chosen theme."],
 "Голос на языке сказки недоступен в этом браузере. Можно прочитать текст или попробовать другое устройство.":["Голос мовою казки недоступний у цьому браузері. Можна прочитати текст або спробувати інший пристрій.", "No voice for this story’s language is available in this browser. You can read it or try another device."],
 "Послушать пример (около минуты)":["Послухати приклад (близько хвилини)", "Listen to a sample (about a minute)"],
 "Остановить пример":["Зупинити приклад", "Stop sample"],
@@ -694,7 +704,6 @@ export const translations:Record<string,[string,string]> = {
 "Автоматически":["Автоматично", "Automatic"],
 "Доступные голоса зависят от устройства и выбранного языка.":["Доступні голоси залежать від пристрою й обраної мови.", "Available voices depend on your device and selected language."],
 "Голоса для этого языка не найдены. Можно попробовать другое устройство.":["Голосів для цієї мови не знайдено. Можна спробувати інший пристрій.", "No voices for this language were found. Try another device."],
-"Голос OpenAI":["Голос OpenAI", "OpenAI voice"],
 "Остановите воспроизведение, чтобы сменить голос.":["Зупиніть відтворення, щоб змінити голос.", "Stop playback to change the voice."],
 "Голос изменится при следующем воспроизведении.":["Голос зміниться під час наступного відтворення.", "The voice will change on the next playback."],
 "Лунный голос":["Місячний голос", "Moonlight voice"],
