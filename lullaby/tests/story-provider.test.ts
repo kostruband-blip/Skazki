@@ -271,3 +271,32 @@ test('ИМЯ: формы имени строятся с запасом, но н�
   assert.deepEqual(nameForms('Я'), ['Я'], 'однобуквенное имя — только оно само');
   assert.deepEqual(nameForms(''), []);
 });
+
+// ── «Включатель» OPENAI_API_KEY: значение никуда не отправляется ────────────────
+// Владелец спрашивал, зачем нужна переменная OPENAI_API_KEY в режиме Gemini.
+// Ответ: это только включатель маршрута (!!process.env.OPENAI_API_KEY в нетронутом
+// по F-27 роуте). Доказано и закреплено здесь: достаточно любого слова, и это слово
+// не уходит ни Google, ни OpenAI.
+test('ВКЛЮЧАТЕЛЬ: значение OPENAI_API_KEY не отправляется провайдеру сказок', async () => {
+  resetDispatch();
+  const env = { STORY_PROVIDER: 'gemini', GEMINI_API_KEY: 'AIzaREAL-SECRET', OPENAI_API_KEY: 'включено' } as Record<string, string | undefined>;
+  const g = fakeGemini();
+  const client = createOpenAIClient('включено', g.fetchImpl, env);
+  await client.chat.completions.create({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: 'x' }] });
+  const gen = g.calls.filter((c) => c.url.includes(':generateContent'));
+  assert.equal(gen.length, 1);
+  assert.equal(gen[0].key, 'AIzaREAL-SECRET', 'в Google уходит ключ Gemini');
+  const everything = g.calls.map((c) => c.url + ' ' + c.body + ' ' + c.key).join('\n');
+  assert.ok(!everything.includes('включено'), 'слово-включатель провайдеру не отправляется');
+  assert.ok(!everything.includes('api.openai.com'), 'в OpenAI не ходим вообще');
+});
+
+test('ВКЛЮЧАТЕЛЬ: озвучка при Gemini не ходит в OpenAI даже с заданным включателем', async () => {
+  resetDispatch();
+  const env = { STORY_PROVIDER: 'gemini', GEMINI_API_KEY: 'AIzaREAL-SECRET', OPENAI_API_KEY: 'включено' } as Record<string, string | undefined>;
+  const g = fakeGemini();
+  const client = createOpenAIClient('включено', g.fetchImpl, env);
+  await assert.rejects(() => client.audio.speech.create({ model: 'tts-1', voice: 'nova', input: 'x', response_format: 'mp3' }),
+    (e: Error) => e instanceof NeuralTtsUnavailableError);
+  assert.equal(g.calls.length, 0, 'ни одного сетевого запроса');
+});
