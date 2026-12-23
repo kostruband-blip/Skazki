@@ -9,9 +9,13 @@ export const translations:Record<string,[string,string]> = {
   "Не вказуйте конфіденційні дані.",
   "Please do not enter confidential information."
  ],
- "Сказки помогают начать бережный разговор, но не заменяют помощь специалиста. Если подключена нейросеть, данные истории передаются для её создания и озвучки — не вводите конфиденциальную информацию.": [
-  "Казки допомагають почати дбайливу розмову, але не замінюють допомогу фахівця. Якщо підключена нейромережа, дані історії передаються для її створення та озвучення — не вводьте конфіденційну інформацію.",
-  "Stories help start a gentle conversation but do not replace professional support. If a neural network is connected, story data is sent to create and voice it — please do not enter confidential information."
+ "Сказки помогают начать бережный разговор, но не заменяют помощь специалиста. Если подключена нейросеть, данные истории передаются сервису генерации для создания сказки, а если доступна озвучка нейросетью — и для неё. Не вводите конфиденциальную информацию.": [
+  "Казки допомагають почати дбайливу розмову, але не замінюють допомогу фахівця. Якщо підключена нейромережа, дані історії передаються сервісу генерації для створення казки, а якщо доступне озвучення нейромережею — і для нього. Не вводьте конфіденційну інформацію.",
+  "Stories help start a gentle conversation but do not replace professional support. If a neural network is connected, story data is sent to the generation service to create the story, and to voice it if neural narration is available. Please do not enter confidential information."
+ ],
+ "Имя ребёнка при этом не передаётся стороннему сервису: оно подставляется в готовую сказку уже у нас.": [
+  "Імʼя дитини при цьому не передається сторонньому сервісу: воно підставляється в готову казку вже у нас.",
+  "The child's name is not sent to a third-party service: it is inserted into the finished story on our side."
  ],
  "Голос нейросети": [
   "Голос нейромережі",
