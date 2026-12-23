@@ -22,7 +22,7 @@ export default function CloudSaveButton({
   t: (s: string) => string;
   onNotice?: (message: string) => void;
 }) {
-  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'auth'>('idle');
+  const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'auth' | 'unavailable'>('idle');
 
   async function save() {
     if (state === 'saving' || state === 'saved') return;
@@ -42,6 +42,12 @@ export default function CloudSaveButton({
         onNotice?.(t('Войдите в кабинет, чтобы сохранять сказки в облаке.'));
         return;
       }
+      // 503 — база данных не настроена: не обещаем невыполнимое, говорим прямо
+      if (r.status === 503) {
+        setState('unavailable');
+        onNotice?.(t('Облачное сохранение пока недоступно: сервер не настроен. Сказка остаётся в этом браузере.'));
+        return;
+      }
       if (r.ok) {
         setState('saved');
         onNotice?.(t('Сказка сохранена в кабинете.'));
@@ -53,6 +59,14 @@ export default function CloudSaveButton({
       setState('idle');
       onNotice?.(t('Не удалось сохранить сказку. Попробуйте позже.'));
     }
+  }
+
+  if (state === 'unavailable') {
+    return (
+      <span className="quiet-link" role="status">
+        {t('Облачное сохранение недоступно')}
+      </span>
+    );
   }
 
   if (state === 'auth') {
