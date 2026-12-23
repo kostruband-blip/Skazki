@@ -67,9 +67,20 @@ export function storyApiKey(passedKey: string, env: Env = process.env): string {
   return passedKey;
 }
 
-/** Озвучка нейросетью доступна только у OpenAI (у Gemini в этом проекте её нет). */
+/**
+ * Официальный ли это адрес OpenAI. Если задан свой OPENAI_BASE_URL (OpenRouter и любые
+ * другие посредники), текст сказки уходит ТРЕТЬЕЙ СТОРОНЕ, а не в OpenAI.
+ */
+export function isOfficialOpenAI(env: Env = process.env): boolean {
+  const custom = (env.OPENAI_BASE_URL || '').trim();
+  if (!custom) return true;
+  try { return new URL(custom).hostname.toLowerCase() === 'api.openai.com'; } catch { return false; }
+}
+
+/** Озвучка нейросетью есть только у самого OpenAI: у Gemini и у посредников её нет. */
 export function neuralTtsAvailable(env: Env = process.env): boolean {
   if (storyProvider(env) === 'gemini') return false;
+  if (!isOfficialOpenAI(env)) return false; // tts-1 есть только на api.openai.com
   return Boolean((env.OPENAI_API_KEY || '').trim());
 }
 
@@ -104,7 +115,10 @@ export const NAME_TOKEN = '[ИМЯ]';
 
 export function nameProtectionEnabled(env: Env = process.env): boolean {
   if ((env.STORY_NAME_PROTECTION || '').trim().toLowerCase() === 'off') return false;
-  return storyProvider(env) === 'gemini';
+  if (storyProvider(env) === 'gemini') return true;
+  // Текст уходит не в OpenAI, а третьей стороне (свой OPENAI_BASE_URL: OpenRouter и т.п.) —
+  // имя ребёнка туда не отправляем (мастер-требование: минимизация детских данных).
+  return !isOfficialOpenAI(env);
 }
 
 type Msg = { role?: string; content?: unknown };
@@ -263,8 +277,9 @@ function wrapClient(client: OpenAI, provider: StoryProvider, env: Env, fetchImpl
   const audio = {
     speech: {
       create: async () => {
-        // Gemini в этом проекте озвучку не даёт — честная ошибка вместо загадочного 401
-        if (provider === 'gemini') throw new NeuralTtsUnavailableError();
+        // Ни у Gemini, ни у посредников (OpenRouter и т.п.) озвучки в этом проекте нет —
+        // честная ошибка вместо загадочного 404 или 401
+        if (!neuralTtsAvailable(env)) throw new NeuralTtsUnavailableError();
         throw new Error('Озвучка нейросетью недоступна для выбранного провайдера.');
       },
     },
@@ -272,7 +287,7 @@ function wrapClient(client: OpenAI, provider: StoryProvider, env: Env, fetchImpl
   return new Proxy(client as object, {
     get(target, prop, receiver) {
       if (prop === 'chat') return chat;
-      if (prop === 'audio' && provider === 'gemini') return audio;
+      if (prop === 'audio' && !neuralTtsAvailable(env)) return audio;
       const value = Reflect.get(target, prop, receiver);
       return typeof value === 'function' ? value.bind(target) : value;
     },
