@@ -80,11 +80,16 @@ if (providerGemini && geminiKeyCount === 0) {
   console.log('    Возьмите бесплатный ключ в aistudio.google.com и добавьте в Vercel.');
 }
 if (providerGemini && geminiKeyCount > 0 && !openai) {
-  console.log('  • Имя ребёнка: не отправляется в Google (заменяется меткой и возвращается после ответа)');
+  console.log('  ! Ключи Gemini заданы, но генерация не включится: маршрут включается по OPENAI_API_KEY.');
+  console.log('    Задайте OPENAI_API_KEY = любое непустое слово, например «включено» —');
+  console.log('    это включатель, а не ключ; ключ Google сюда вставлять не нужно.');
 }
-if (providerGemini && has('GEMINI_API_KEY') && !openai) {
-  console.log('  ! Ключи Gemini заданы, но генерация не включится: роут включается по OPENAI_API_KEY —');
-  console.log('    задайте OPENAI_API_KEY = тот же ключ Gemini (подробнее: docs/connect-services.md)');
+if (providerGemini && geminiKeyCount > 0 && openai) {
+  console.log('  • Имя ребёнка: не отправляется в Google (заменяется меткой и возвращается после ответа)');
+  if (!has('RATE_LIMIT_SALT')) {
+    console.log('  ! Не задан RATE_LIMIT_SALT: тогда солью для шифрования IP станет значение OPENAI_API_KEY,');
+    console.log('    то есть общеизвестное слово. Задайте RATE_LIMIT_SALT — любую длинную случайную строку.');
+  }
 }
 console.log(`  • Кабинет:     ${db ? 'доступен' : 'недоступен (нет базы данных)'}`);
 console.log(`  • Обложки:     ${has('IMAGE_GEN_MODE') && has('CF_AI_TOKEN') ? 'генерируются' : 'готовые из public/worlds/'}`);
