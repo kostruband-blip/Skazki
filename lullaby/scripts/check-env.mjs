@@ -35,12 +35,16 @@ const has = (k) => Boolean(env[k] && String(env[k]).trim().length > 0);
 const yes = (k) => (has(k) ? 'задано' : 'НЕ задано');
 
 const rows = [
-  ['OPENAI_API_KEY', 'генерация новых сказок нейросетью и озвучка голосом',
+  ['OPENAI_API_KEY', 'включает генерацию новых сказок и озвучку голосом',
     'без него: сказка собирается из готовых фрагментов, озвучивает голос браузера'],
+  ['STORY_PROVIDER / GEMINI_API_KEY', 'бесплатная генерация сказок через Google Gemini (карта не нужна)',
+    'без них: используется OpenAI (нужна карта) или сборная сказка'],
+  ['STORY_MODEL', 'какой моделью Gemini писать сказки (по умолчанию gemini-helium)',
+    'не задано: gemini-helium — бесплатная на бесплатном уровне Google'],
   ['DATABASE_URL', 'аккаунты, облачная библиотека, синхронизация, кэш обложек',
     'без неё: «Сохранить в кабинет» и вход в кабинет недоступны'],
-  ['KV_REST_API_URL / KV_REST_API_TOKEN', 'лимиты и бюджеты в production (Redis)',
-    'без них в production платные запросы блокируются защитой'],
+  ['KV_REST_API_URL / KV_REST_API_TOKEN', 'лимиты и бюджеты в production (Upstash Redis, бесплатно, без карты)',
+    'без них в production генерация нейросетью БЛОКИРУЕТСЯ защитой (503); демо-режим работает'],
   ['RATE_LIMIT_SALT', 'соль для хеширования IP в лимитах', 'желательна в production'],
   ['SESSION_SECRET / AUTH_SECRET', 'сессии и токены кабинета', 'нужны вместе с базой данных'],
   ['CF_ACCOUNT_ID / CF_AI_TOKEN + IMAGE_GEN_MODE=cloudflare', 'бесплатная генерация обложек',
@@ -56,11 +60,27 @@ for (const [name, what, without] of rows) {
   if (!done) console.log(`    ${without}`);
 }
 
+const providerGemini = (env.STORY_PROVIDER || '').trim().toLowerCase() === 'gemini';
 const openai = has('OPENAI_API_KEY');
+const geminiReady = providerGemini && has('GEMINI_API_KEY') && openai;
 const db = has('DATABASE_URL');
 console.log('\nИТОГ:');
-console.log(`  • Сказки:      ${openai ? 'генерируются нейросетью' : 'собираются из готовых фрагментов (нейросеть не подключена)'}`);
-console.log(`  • Озвучка:     ${openai ? 'голос нейросети' : 'голос браузера'}`);
+console.log(`  • Сказки:      ${openai && (!providerGemini || has('GEMINI_API_KEY'))
+  ? `генерируются нейросетью (${providerGemini ? 'Gemini, бесплатно' : 'OpenAI'})`
+  : 'собираются из готовых фрагментов (нейросеть не подключена)'}`);
+console.log(`  • Озвучка:     ${openai && !providerGemini ? 'голос нейросети' : 'голос браузера'}`);
+if (openai && !(has('KV_REST_API_URL') || has('UPSTASH_REDIS_REST_URL')) && !(has('KV_REST_API_TOKEN') || has('UPSTASH_REDIS_REST_TOKEN'))) {
+  console.log('  ! Ключ нейросети задан, но Redis (KV_REST_API_URL/TOKEN) не подключён: в рабочем режиме');
+  console.log('    генерация сказок будет отвечать «Сервис временно недоступен». Подключите Upstash —');
+  console.log('    это бесплатно и без карты (docs/connect-services.md, шаг 2).');
+}
+if (providerGemini && has('GEMINI_API_KEY') && openai) {
+  console.log('  • Имя ребёнка: не отправляется в Google (заменяется меткой и возвращается после ответа)');
+}
+if (providerGemini && has('GEMINI_API_KEY') && !openai) {
+  console.log('  ! Gemini настроен, но генерация не включится: роут включается по OPENAI_API_KEY —');
+  console.log('    задайте OPENAI_API_KEY = тот же ключ Gemini (подробнее: docs/connect-services.md)');
+}
 console.log(`  • Кабинет:     ${db ? 'доступен' : 'недоступен (нет базы данных)'}`);
 console.log(`  • Обложки:     ${has('IMAGE_GEN_MODE') && has('CF_AI_TOKEN') ? 'генерируются' : 'готовые из public/worlds/'}`);
 console.log('\nЧто делать: см. docs/launch-runbook.md §7 (решения владельца).\n');
