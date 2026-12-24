@@ -1,10 +1,11 @@
 // Владелец прислал три скриншота главной страницы (2026-12-23):
 // английский — 4 голоса, русский — 1 («Google русский»), украинский — голоса нет вовсе.
-// Сайт отвечал украинской семье «попробуйте другое устройство», хотя русский голос
-// на том же устройстве есть. Тишина хуже акцента — но предупредить обязаны.
+// Сначала была сделана подмена близким языком, но владелец её запретил прямо:
+// «Не делай чтения украинской сказки голосом русский. Это ужасно звучит».
+// Поэтому голос чужого языка не подставляется никогда — и это стережёт тест.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pickBrowserVoice, voicesForLanguage, langBase, VOICE_LANG_FALLBACK } from '../lib/voice-pick';
+import { pickBrowserVoice, voicesForLanguage, langBase } from '../lib/voice-pick';
 
 // ровно то, что видно на скриншотах владельца
 const DEVICE = [
@@ -28,32 +29,26 @@ test('ГОЛОСА: повторяем картину со скриншотов 
   assert.equal(voicesForLanguage(DEVICE, 'uk').length, 0, 'по-украински нет ни одного');
 });
 
-test('ЗАПАСНОЙ ГОЛОС: украинскую сказку прочитает русский голос вместо тишины', () => {
+test('ПОДМЕНА ЗАПРЕЩЕНА: украинскую сказку русским голосом НЕ читаем', () => {
+  // Прямое указание владельца (2026-12-23): «Не делай чтения украинской сказки
+  // голосом русский. Это ужасно звучит». Тест сторожит этот запрет навсегда.
   const picked = pickBrowserVoice(DEVICE, 'uk');
-  assert.equal(picked.available.length, 0, 'родного голоса нет');
-  assert.ok(picked.voice, 'но голос всё подобран — тишины не будет');
-  assert.equal(picked.voice!.name, 'Google русский');
-  assert.equal(picked.fallbackLang, 'ru', 'и мы честно знаем, что он запасной');
+  assert.equal(picked.available.length, 0, 'украинского голоса на устройстве нет');
+  assert.equal(picked.voice, undefined, 'и русский голос взамен НЕ подставляется');
 });
 
-test('ЗАПАСНОЙ ГОЛОС: русская сказка берёт свой голос, запасной не нужен', () => {
+test('ПОДМЕНА ЗАПРЕЩЕНА: русский не читается украинским голосом, и наоборот', () => {
+  const onlyUkrainian = [{ name: 'Google українська', lang: 'uk-UA', voiceURI: 'uk-1' }];
+  assert.equal(pickBrowserVoice(onlyUkrainian, 'ru').voice, undefined, 'русскую сказку украинский голос не читает');
+  const onlyRussian = [{ name: 'Google русский', lang: 'ru-RU', voiceURI: 'ru-1' }];
+  assert.equal(pickBrowserVoice(onlyRussian, 'uk').voice, undefined, 'украинскую сказку русский голос не читает');
+  assert.equal(pickBrowserVoice(onlyRussian, 'en').voice, undefined, 'английскую — тем более');
+});
+
+test('РОДНОЙ ГОЛОС: когда он есть, читает именно он, и предупреждать не о чем', () => {
   const picked = pickBrowserVoice(DEVICE, 'ru');
   assert.equal(picked.voice!.name, 'Google русский');
-  assert.equal(picked.fallbackLang, null, 'предупреждать не о чем');
-});
-
-test('ЗАПАСНОЙ ГОЛОС: русский при отсутствии русского голоса берёт украинский', () => {
-  const onlyUkrainian = [{ name: 'Google українська', lang: 'uk-UA', voiceURI: 'uk-1' }];
-  const picked = pickBrowserVoice(onlyUkrainian, 'ru');
-  assert.equal(picked.voice!.name, 'Google українська');
-  assert.equal(picked.fallbackLang, 'uk');
-});
-
-test('ЗАПАСНОЙ ГОЛОС: английский не подменяется русским или украинским', () => {
-  assert.deepEqual(VOICE_LANG_FALLBACK.en ?? [], [], 'для английского замены нет');
-  const onlyRu = [{ name: 'Google русский', lang: 'ru-RU', voiceURI: 'ru-1' }];
-  const picked = pickBrowserVoice(onlyRu, 'en');
-  assert.equal(picked.voice, undefined, 'лучше честно сказать «голоса нет», чем читать невпопад');
+  assert.equal(picked.available.length, 1);
 });
 
 test('ВЫБОР РОДИТЕЛЯ: сохранённый голос важнее первого попавшегося', () => {
@@ -67,5 +62,4 @@ test('ГОЛОСА: пустой список устройства не лома
   const picked = pickBrowserVoice([], 'ru');
   assert.equal(picked.voice, undefined);
   assert.equal(picked.available.length, 0);
-  assert.equal(picked.fallbackLang, null);
 });

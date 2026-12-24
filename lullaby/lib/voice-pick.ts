@@ -6,12 +6,11 @@
 // Для украинской семьи это тупик: сказку вслух не прочитать, хотя русский голос на том
 // же устройстве есть, а языки близкие.
 //
-// Поэтому: если голоса для языка сказки нет, берём голос близкого языка (украинский ↔
-// русский) и ЧЕСТНО предупреждаем, что произношение будет отличаться. Тишина хуже
-// акцента, но и делать вид, что всё хорошо, нельзя.
-
-/** Близкие языки, голос которых допустим как запасной. */
-export const VOICE_LANG_FALLBACK: Record<string, string[]> = { uk: ['ru'], ru: ['uk'] };
+// Сначала была сделана подмена близким языком (украинский ↔ русский), но владелец
+// услышал результат и запретил прямо (2026-12-23): «Не делай чтения украинской сказки
+// голосом русский. Это ужасно звучит». Подмена убрана полностью: если голоса для языка
+// сказки нет, сайт честно говорит об этом и предлагает открыть текст. Невнятное чтение
+// ребёнку перед сном хуже, чем его отсутствие.
 
 export interface BrowserVoiceLike { lang: string; voiceURI: string; name: string }
 
@@ -27,25 +26,17 @@ export function voicesForLanguage<T extends BrowserVoiceLike>(voices: T[], lang:
 }
 
 export interface PickedVoice<T> {
-  /** Чем будем читать: точным голосом или запасным. */
+  /** Голос языка сказки. Никогда не подменяется голосом другого языка. */
   voice: T | undefined;
   /** Все голоса самого языка сказки (для списка выбора в интерфейсе). */
   available: T[];
-  /** null — голос родной; иначе код языка, чей голос взят взамен ('ru' для украинского). */
-  fallbackLang: string | null;
 }
 
 /**
- * Подбирает голос для языка сказки.
- * Сначала — родной язык (с учётом выбора родителя), затем — близкий язык.
+ * Подбирает голос для языка сказки. Только родной язык, с учётом выбора родителя.
+ * Чужой голос не подставляется никогда — на этом настоял владелец.
  */
 export function pickBrowserVoice<T extends BrowserVoiceLike>(voices: T[], lang: string, selectedURI?: string): PickedVoice<T> {
   const available = voicesForLanguage(voices, lang);
-  const exact = available.find(v => v.voiceURI === selectedURI) || available[0];
-  if (exact) return { voice: exact, available, fallbackLang: null };
-  for (const candidate of VOICE_LANG_FALLBACK[langBase(lang)] || []) {
-    const spare = voicesForLanguage(voices, candidate);
-    if (spare.length) return { voice: spare[0], available, fallbackLang: langBase(candidate) };
-  }
-  return { voice: undefined, available, fallbackLang: null };
+  return { voice: available.find(v => v.voiceURI === selectedURI) || available[0], available };
 }
