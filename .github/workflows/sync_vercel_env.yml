@@ -24,5 +24,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_KEY_2: ${{ secrets.GEMINI_KEY_2 }}
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
           SYNC_PLAIN: "IMAGE_GEN_MODE=cloudflare"
         run: node .github/scripts/sync_vercel_env.mjs

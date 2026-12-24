@@ -36,6 +36,9 @@ export const PAIRS = [
   { vercel: 'CF_AI_TOKEN', from: 'CLOUDFLARE_API_TOKEN' },
   { vercel: 'GEMINI_API_KEY', from: 'GEMINI_API_KEY' },
   { vercel: 'GEMINI_KEY_2', from: 'GEMINI_KEY_2' },
+  // База данных (Neon): нужна для кэша обложек и аккаунтов. В коде она называется
+  // DATABASE_URL, в секретах GitHub — NEON_DATABASE_URL, поэтому имя меняется.
+  { vercel: 'DATABASE_URL', from: 'NEON_DATABASE_URL' },
 ];
 
 const log = (line) => process.stdout.write(line + '\n');
