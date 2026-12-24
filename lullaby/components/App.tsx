@@ -10,6 +10,7 @@ import moreData from '@/lib/library-more.json';
 import { matchFilter, filterCatalog, categoryCounts, popularPicks } from '@/lib/catalog';
 import { audioCacheKey } from '@/lib/audio-cache';
 import { splitForSpeech, estimateSpeechSeconds, spokenChars } from '@/lib/browser-voice';
+import { pickBrowserVoice } from '@/lib/voice-pick';
 import CloudSaveButton from '@/components/CloudSaveButton';
 import AccountLink from '@/components/AccountLink';
 import { deleteStory, markAdventure, readDoneAdventures, readProfile, readStories, saveProfile, saveStory, readProgress, saveProgress, clearProgress, readFavorites, toggleFavorite, readRecent, touchRecent } from '@/lib/storage';
@@ -44,8 +45,8 @@ function useVoicePreferences():VoicePreferences {
  return {voices,selected,openai,setBrowser:(lang,uri)=>{const next={...selected,[lang]:uri};setSelected(next);persist(next,openai)},setOpenAI:voice=>{setOpenai(voice);persist(selected,voice)}};
 }
 function VoicePicker({prefs,uiLanguage,storyLanguage,mode,disabled,onChange}:{prefs:VoicePreferences;uiLanguage:Language;storyLanguage:Language;mode:'browser'|'openai';disabled:boolean;onChange?:()=>void}){
- const id=useId();const t=(text:string)=>translate(uiLanguage,text);const available=prefs.voices.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===storyLanguage);const saved=prefs.selected[storyLanguage]||'';const current=available.some(v=>v.voiceURI===saved)?saved:(available[0]?.voiceURI||'');
- return <div className="voice-picker"><label htmlFor={id}>{t(mode==='browser'?'Голос браузера':'Голос нейросети')}</label><select id={id} value={mode==='browser'?current:prefs.openai} disabled={disabled} onChange={e=>{onChange?.();if(mode==='browser')prefs.setBrowser(storyLanguage,e.target.value);else prefs.setOpenAI(e.target.value as 'nova'|'shimmer')}}>{mode==='browser'?<>{available.length===0?<option value="">{t('Голос устройства')}</option>:available.map((v,index)=><option key={v.voiceURI} value={v.voiceURI}>{t('Лунный голос')}{available.length>1?` ${index+1}`:''}</option>)}</>:<><option value="nova">Nova</option><option value="shimmer">Shimmer</option></>}</select><small>{disabled?t('Остановите воспроизведение, чтобы сменить голос.'):mode==='browser'?(available.length===0?t('На этом устройстве нет голоса для языка сказки. Откройте текст сказки или попробуйте другое устройство.'):available.length===1?<>{t('На устройстве один голос для этого языка:')} <b>{available[0].name}</b>. {t('Новые голоса добавляет само устройство, а не сайт.')}</>:<>{t('Голосов на этом устройстве:')} {available.length} — {available.map(v=>v.name).join(', ')}. {t('Список задаётся устройством и браузером.')}</>):t('Голос изменится при следующем воспроизведении.')}</small></div>
+ const id=useId();const t=(text:string)=>translate(uiLanguage,text);const picked=pickBrowserVoice(prefs.voices,storyLanguage,prefs.selected[storyLanguage]);const available=picked.available;const spare=picked.fallbackLang?picked.voice:undefined;const saved=prefs.selected[storyLanguage]||'';const current=available.some(v=>v.voiceURI===saved)?saved:(available[0]?.voiceURI||'');
+ return <div className="voice-picker"><label htmlFor={id}>{t(mode==='browser'?'Голос браузера':'Голос нейросети')}</label><select id={id} value={mode==='browser'?current:prefs.openai} disabled={disabled} onChange={e=>{onChange?.();if(mode==='browser')prefs.setBrowser(storyLanguage,e.target.value);else prefs.setOpenAI(e.target.value as 'nova'|'shimmer')}}>{mode==='browser'?<>{available.length===0?<option value="">{spare?spare.name:t('Голос устройства')}</option>:available.map((v,index)=><option key={v.voiceURI} value={v.voiceURI}>{t('Лунный голос')}{available.length>1?` ${index+1}`:''}</option>)}</>:<><option value="nova">Nova</option><option value="shimmer">Shimmer</option></>}</select><small>{disabled?t('Остановите воспроизведение, чтобы сменить голос.'):mode==='browser'?(available.length===0?(spare?<>{t('Голоса для языка сказки на устройстве нет. Сказку прочитает голос:')} <b>{spare.name}</b>. {t('Произношение может отличаться — это лучше, чем тишина.')}</>:t('На этом устройстве нет голоса для языка сказки. Откройте текст сказки или попробуйте другое устройство.')):available.length===1?<>{t('На устройстве один голос для этого языка:')} <b>{available[0].name}</b>. {t('Новые голоса добавляет само устройство, а не сайт.')}</>:<>{t('Голосов на этом устройстве:')} {available.length} — {available.map(v=>v.name).join(', ')}. {t('Список задаётся устройством и браузером.')}</>):t('Голос изменится при следующем воспроизведении.')}</small></div>
 }
 
 function Player({story,onClose,onContinue,language,voicePrefs,minimized,onMinimize,onExpand,favorites,onToggleFavorite,onNewStory,neuralVoice=true}:{story:Story;onClose:()=>void;onContinue:(story:Story)=>void;language:Language;voicePrefs:VoicePreferences;minimized:boolean;onMinimize:()=>void;onExpand:()=>void;favorites:string[];onToggleFavorite:(id:string)=>void;onNewStory:()=>void;neuralVoice?:boolean}){
@@ -64,7 +65,7 @@ function Player({story,onClose,onContinue,language,voicePrefs,minimized,onMinimi
  // единицей, и на длинной сказке браузер молчал (жалоба владельца 2026-12-23).
  const speech=useRef<{chunks:string[];index:number;started:boolean;totalChars:number;totalSeconds:number;watch:ReturnType<typeof setInterval>|null}>({chunks:[],index:0,started:false,totalChars:0,totalSeconds:0,watch:null});
  const clearSpeechWatch=()=>{if(speech.current.watch){clearInterval(speech.current.watch);speech.current.watch=null}};
- const pickVoiceFor=(lang:Language)=>{const voices=window.speechSynthesis.getVoices();const base=lang.toLowerCase().split(/[-_]/)[0];const matching=voices.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===base);return {count:voices.length,voice:matching.find(v=>v.voiceURI===voicePrefs.selected[lang])||matching[0]}};
+ const pickVoiceFor=(lang:Language)=>{const voices=window.speechSynthesis.getVoices();const picked=pickBrowserVoice(voices,lang,voicePrefs.selected[lang]);return {count:voices.length,voice:picked.voice,fallbackLang:picked.fallbackLang}};
  const storyLang=():Language=>(story.language||'ru') as Language;
  const speechRate=()=>storyLang()==='en'?.65:.8;
  const speakChunk=()=>{
@@ -74,7 +75,7 @@ function Player({story,onClose,onContinue,language,voicePrefs,minimized,onMinimi
   const text=st.chunks[st.index];
   const u=new SpeechSynthesisUtterance(text);
   u.lang=languageCodes[storyLang()];u.rate=speechRate();u.pitch=1.1;u.volume=1;
-  const picked=pickVoiceFor(storyLang());if(picked.voice)u.voice=picked.voice;
+  const picked=pickVoiceFor(storyLang());if(picked.voice){u.voice=picked.voice;if(picked.fallbackLang)u.lang=picked.voice.lang}
   u.onstart=()=>{if(mounted.current){st.started=true;setActive(true)}};
   u.onend=()=>{if(!mounted.current)return;st.index++;const done=spokenChars(st.chunks,st.index);setProgress(st.totalChars?Math.min(st.totalSeconds,Math.round(st.totalSeconds*done/st.totalChars)):0);speakChunk()};
   u.onerror=(event)=>{if(!mounted.current)return;if(event.error==='canceled'||event.error==='interrupted')return;clearSpeechWatch();sound.stop();setActive(false);utterance.current=null;setError(t("Не удалось включить голос браузера. Попробуйте ещё раз."))};
@@ -96,7 +97,7 @@ function Player({story,onClose,onContinue,language,voicePrefs,minimized,onMinimi
     if(synth.paused&&utterance.current){synth.resume();startSpeechWatch()}
     else{
      const picked=pickVoiceFor(storyLang());
-     if(picked.count>0&&!picked.voice)throw new Error(t('Голос на языке сказки недоступен в этом браузере. Можно прочитать текст или попробовать другое устройство.'));
+     if(picked.count>0&&!picked.voice)throw new Error(t('Ни одного подходящего голоса на этом устройстве нет. Откройте текст сказки или попробуйте другое устройство.'));
      const wasBusy=synth.speaking||synth.pending;
      if(wasBusy)synth.cancel();
      const st=speech.current;
@@ -146,8 +147,8 @@ export default function App(){
  const playSample=()=>{if(heroMode.current==='sample'){stopHero();return}stopHero();setHeroError('');
   if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){setHeroError(t('В этом браузере голос недоступен. Откройте текст сказки или попробуйте другой браузер.'));return}
   const example=sampleTexts;
-  const voices=window.speechSynthesis.getVoices(),matching=voices.filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===language),voice=matching.find(v=>v.voiceURI===voicePrefs.selected[language])||matching[0];if(voices.length&&!voice){setHeroError(t('Голос на языке сказки недоступен в этом браузере. Можно прочитать текст или попробовать другое устройство.'));return}
-  const id=++heroSession.current,u=new SpeechSynthesisUtterance(example[language]);u.lang=languageCodes[language];u.rate=language==='en'?.65:.8;u.pitch=1.1;if(voice)u.voice=voice;heroMode.current='sample';setHeroAudio('sample');u.onend=()=>{if(heroSession.current===id){heroSound.stop();heroMode.current='off';setHeroAudio('off')}};u.onerror=()=>{if(heroSession.current===id){heroSound.stop();heroMode.current='off';setHeroAudio('off');setHeroError(t('Не удалось включить голос браузера. Попробуйте ещё раз.'))}};
+  const voices=window.speechSynthesis.getVoices(),pickedHero=pickBrowserVoice(voices,language,voicePrefs.selected[language]),voice=pickedHero.voice;if(voices.length&&!voice){setHeroError(t('Ни одного подходящего голоса на этом устройстве нет. Откройте текст сказки или попробуйте другое устройство.'));return}
+  const id=++heroSession.current,u=new SpeechSynthesisUtterance(example[language]);u.lang=pickedHero.fallbackLang&&voice?voice.lang:languageCodes[language];u.rate=language==='en'?.65:.8;u.pitch=1.1;if(voice)u.voice=voice;heroMode.current='sample';setHeroAudio('sample');u.onend=()=>{if(heroSession.current===id){heroSound.stop();heroMode.current='off';setHeroAudio('off')}};u.onerror=()=>{if(heroSession.current===id){heroSound.stop();heroMode.current='off';setHeroAudio('off');setHeroError(t('Не удалось включить голос браузера. Попробуйте ещё раз.'))}};
   try{window.speechSynthesis.speak(u)}catch{stopHero();setHeroError(t('Не удалось начать воспроизведение.'))}
  };
  const toggleMusic=()=>{if(heroMode.current==='music'){stopHero();return}stopHero();setHeroError('');const id=++heroSession.current;heroMode.current='music';setHeroAudio('music');void heroSound.start('lullaby',.4).catch(()=>{if(heroSession.current===id){stopHero();setHeroError(t('Фоновый звук недоступен в этом браузере.'))}})};
