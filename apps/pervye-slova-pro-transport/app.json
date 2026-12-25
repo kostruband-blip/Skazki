@@ -1,0 +1,327 @@
+{
+  "slug": "pervye-slova-pro-transport",
+  "engine": "reader",
+  "title": {
+    "ru": "Первые слова про транспорт",
+    "uk": "Перші слова про транспорт",
+    "en": "First Words About Transport"
+  },
+  "tagline": {
+    "ru": "Читаем по слогам и знакомимся с машинами, поездами и самолётами",
+    "uk": "Читаємо по складах і знайомимося з автівками, потягами та літаками",
+    "en": "Read by syllables and meet cars, trains, and airplanes"
+  },
+  "age": "4-6",
+  "palette": {
+    "primary": "#D9623B",
+    "secondary": "#EBB448",
+    "accent": "#4E8C7F",
+    "softBlue": "#7AA8BF",
+    "bg": "#FBF6EE",
+    "text": "#3B312B"
+  },
+  "images": {
+    "mascot": "/images/pervye-slova-pro-transport/hero-mascot.png?v=1",
+    "joy": "/images/pervye-slova-pro-transport/mascot-joy.png?v=1",
+    "celebrate": "/images/pervye-slova-pro-transport/mascot-celebrate.png?v=1",
+    "pro": "/images/pervye-slova-pro-transport/pro-card.png?v=1",
+    "sticker": "/images/pervye-slova-pro-transport/sticker-reward.png?v=1"
+  },
+  "freeLevels": 4,
+  "pro": {
+    "image": "/images/pervye-slova-pro-transport/pro-card.png?v=1",
+    "title": {
+      "ru": "Полный курс в Telegram-боте",
+      "uk": "Повний курс у Telegram-боті",
+      "en": "Full Course in Our Telegram Bot"
+    },
+    "text": {
+      "ru": "Откройте платный полный курс в Telegram-боте автора: ещё больше добрых историй о транспорте, весёлых игр на чтение по слогам и уроков безопасности на дороге для малышей.",
+      "uk": "Відкрийте платний повний курс у Telegram-боті автора: ще більше добрих історій про транспорт, цікавих ігор для читання по складах та занять із безпеки на дорозі.",
+      "en": "Unlock the paid full course in the author's Telegram bot: enjoy more friendly transport stories, fun syllable reading games, and gentle road safety lessons for kids."
+    },
+    "benefits": [
+      {
+        "ru": "Новые слова и сказки про разный транспорт каждый день",
+        "uk": "Нові слова та казки про різний транспорт щодня",
+        "en": "New words and stories about all kinds of vehicles"
+      },
+      {
+        "ru": "Добрые игры для уверенного чтения по слогам",
+        "uk": "Добрі ігри для впевненого читання по складах",
+        "en": "Friendly games to build confident syllable reading"
+      },
+      {
+        "ru": "Уроки про автомобильный и пешеходный светофоры",
+        "uk": "Уроки про автомобільний і пішохідний світлофори",
+        "en": "Clear lessons on car and pedestrian traffic lights"
+      }
+    ]
+  },
+  "diploma": {
+    "image": "/images/pervye-slova-pro-transport/diploma-art.png?v=1",
+    "title": {
+      "ru": "Грамота юного знатока транспорта",
+      "uk": "Грамота юного знавця транспорту",
+      "en": "Young Transport Explorer Diploma"
+    },
+    "text": {
+      "ru": "Вручается ребёнку (имя вписывается перед печатью) за первые успехи в чтении слов про транспорт и знание правил светофора. Распечатайте и повесьте на самом видном месте!",
+      "uk": "Вручається дитині (ім'я вписується перед друком) за перші успіхи в читанні слів про транспорт і знання правил світлофора. Роздрукуйте та збережіть на згадку!",
+      "en": "Awarded to your child (add the name before printing) for reading first words about transport and learning traffic light rules. Print it out and display it proudly!"
+    }
+  },
+  "items": [
+    {
+      "id": "car",
+      "word": {
+        "ru": "Машина",
+        "uk": "Автівка",
+        "en": "Car"
+      },
+      "syllables": {
+        "ru": [
+          "ма",
+          "ши",
+          "на"
+        ],
+        "uk": [
+          "ав",
+          "тів",
+          "ка"
+        ],
+        "en": [
+          "car"
+        ]
+      },
+      "text": {
+        "ru": "У машин свой светофор: три огонька — красный, жёлтый и зелёный. На красный машина останавливается.",
+        "uk": "Автівка стежить за світлофором із трьома вогниками: червоним, жовтим і зеленим. На червоний вона стоїть.",
+        "en": "A car follows the three-light traffic light: red, yellow, and green. On red, it waits quietly."
+      },
+      "scene": "A red family car stopping near a crosswalk beside a three-light car traffic light on a sunny street, no text or numbers.",
+      "image": "/images/pervye-slova-pro-transport/img-car.png?v=1"
+    },
+    {
+      "id": "bus",
+      "word": {
+        "ru": "Автобус",
+        "uk": "Автобус",
+        "en": "Bus"
+      },
+      "syllables": {
+        "ru": [
+          "ав",
+          "то",
+          "бус"
+        ],
+        "uk": [
+          "ав",
+          "то",
+          "бус"
+        ],
+        "en": [
+          "bus"
+        ]
+      },
+      "text": {
+        "ru": "Автобус едет на зелёный для машин — идти нельзя! Ждём зелёного человечка на пешеходном светофоре (два огонька).",
+        "uk": "Автобус їде на зелене для автівок — іти не можна! Чекаємо зеленого чоловічка на пішохідному світлофорі (два вогники).",
+        "en": "The bus moves on the green car light — do not cross! Wait for the green person on the two-light pedestrian signal."
+      },
+      "scene": "A yellow city bus passing smiling children waiting by a two-light pedestrian traffic light on a sunny street, no text or numbers.",
+      "image": "/images/pervye-slova-pro-transport/img-bus.png?v=1"
+    },
+    {
+      "id": "train",
+      "word": {
+        "ru": "Поезд",
+        "uk": "Потяг",
+        "en": "Train"
+      },
+      "syllables": {
+        "ru": [
+          "по",
+          "езд"
+        ],
+        "uk": [
+          "по",
+          "тяг"
+        ],
+        "en": [
+          "train"
+        ]
+      },
+      "text": {
+        "ru": "Длинный поезд весело стучит колёсами по рельсам и везёт пассажиров в гости к бабушке и дедушке.",
+        "uk": "Довгий потяг весело стукотить колесами по рейках і везе пасажирів у гості до рідних крізь зелені поля.",
+        "en": "The long train clicks along the tracks and takes happy passengers on a trip through green fields."
+      },
+      "scene": "A colorful passenger train rolling along railway tracks through sunny green meadows and gentle hills under a clear sky, no text or numbers.",
+      "image": "/images/pervye-slova-pro-transport/img-train.png?v=1"
+    },
+    {
+      "id": "airplane",
+      "word": {
+        "ru": "Самолёт",
+        "uk": "Літак",
+        "en": "Airplane"
+      },
+      "syllables": {
+        "ru": [
+          "са",
+          "мо",
+          "лёт"
+        ],
+        "uk": [
+          "лі",
+          "так"
+        ],
+        "en": [
+          "air",
+          "plane"
+        ]
+      },
+      "text": {
+        "ru": "Быстрый самолёт высоко летит над мягкими облаками. С его крыльев видно маленькие дома и леса.",
+        "uk": "Швидкий літак високо летить над пухкими хмаринками. Із віконця видно маленькі будиночки та густі ліси.",
+        "en": "The fast airplane flies high above fluffy white clouds. From its windows, houses and forests look tiny."
+      },
+      "scene": "A bright white and blue airplane flying peacefully above soft fluffy clouds in a clear sky on a sunny afternoon, no text or letters.",
+      "image": "/images/pervye-slova-pro-transport/img-airplane.png?v=1"
+    },
+    {
+      "id": "ship",
+      "word": {
+        "ru": "Корабль",
+        "uk": "Корабель",
+        "en": "Ship"
+      },
+      "syllables": {
+        "ru": [
+          "ко",
+          "рабль"
+        ],
+        "uk": [
+          "ко",
+          "ра",
+          "бель"
+        ],
+        "en": [
+          "ship"
+        ]
+      },
+      "text": {
+        "ru": "Большой корабль плывёт по синему морю. Белые чайки кружат над палубой и провожают его в путь.",
+        "uk": "Великий корабель пливе синім морем. Білі чайки кружляють над хвилями й весело мандрують поруч із ним.",
+        "en": "The big ship sails across the blue sea. White seagulls glide gently over the waves beside it."
+      },
+      "scene": "A cozy white passenger ship sailing gently across calm blue ocean waves with small seagulls in a bright sky, no text or numbers.",
+      "image": "/images/pervye-slova-pro-transport/img-ship.png?v=1"
+    },
+    {
+      "id": "bicycle",
+      "word": {
+        "ru": "Велосипед",
+        "uk": "Велосипед",
+        "en": "Bicycle"
+      },
+      "syllables": {
+        "ru": [
+          "ве",
+          "ло",
+          "си",
+          "пед"
+        ],
+        "uk": [
+          "ве",
+          "ло",
+          "си",
+          "пед"
+        ],
+        "en": [
+          "bi",
+          "cy",
+          "cle"
+        ]
+      },
+      "text": {
+        "ru": "На велосипеде весело кататься в парке. Крути педали, надевай шлем и звони в звоночек на дорожке.",
+        "uk": "На велосипеді весело їздити в парку. Одягай шолом, крути педалі й насолоджуйся прогулянкою на свіжому повітрі.",
+        "en": "Riding a bicycle in the park is great fun. Wear a cozy helmet and pedal along the sunny path."
+      },
+      "scene": "A smiling child wearing a bright helmet riding a small blue bicycle along a leafy park path in warm sunlight, no text or numbers.",
+      "image": "/images/pervye-slova-pro-transport/img-bicycle.png?v=1"
+    },
+    {
+      "id": "scooter",
+      "word": {
+        "ru": "Самокат",
+        "uk": "Самокат",
+        "en": "Scooter"
+      },
+      "syllables": {
+        "ru": [
+          "са",
+          "мо",
+          "кат"
+        ],
+        "uk": [
+          "са",
+          "мо",
+          "кат"
+        ],
+        "en": [
+          "scoo",
+          "ter"
+        ]
+      },
+      "text": {
+        "ru": "Лёгкий самокат тихо катится по тротуару. Оттолкнись ногой и поезжай аккуратно рядом с мамой.",
+        "uk": "Легкий самокат тихо котиться біля ґанку й по доріжці. Відштовхуйся ногою та їдь обережно поруч із дорослими.",
+        "en": "The light scooter rolls smoothly along the sidewalk. Push off gently and ride safely close to grown-ups."
+      },
+      "scene": "A happy kid in a helmet pushing a bright orange scooter along a smooth sunny sidewalk near a garden porch, no text or numbers.",
+      "image": "/images/pervye-slova-pro-transport/img-scooter.png?v=1"
+    },
+    {
+      "id": "truck",
+      "word": {
+        "ru": "Грузовик",
+        "uk": "Вантажівка",
+        "en": "Truck"
+      },
+      "syllables": {
+        "ru": [
+          "гру",
+          "зо",
+          "вик"
+        ],
+        "uk": [
+          "ван",
+          "та",
+          "жів",
+          "ка"
+        ],
+        "en": [
+          "truck"
+        ]
+      },
+      "text": {
+        "ru": "Сильный грузовик возит кирпичи, песок и большие коробки. Он помогает строить уютные дома для всех.",
+        "uk": "Дужа вантажівка їде ґрунтовою дорогою й везе пісок і дерево. Вона допомагає будувати затишні оселі.",
+        "en": "The strong truck carries sand, wood, and boxes. It helps builders create cozy new homes for everyone."
+      },
+      "scene": "A friendly green dump truck carrying sand slowly along a winding dirt road beside green trees, no text or numbers.",
+      "image": "/images/pervye-slova-pro-transport/img-truck.png?v=1"
+    }
+  ],
+  "imageScenes": {
+    "hero-mascot": "A friendly young red fox with realistic proportions wearing a small blue driver cap, happily waving one paw beside a sunny park road with a classic city bus.",
+    "mascot-joy": "The cheerful young red fox wearing a small blue driver cap jumping high in the air with joy, paws raised and fluffy tail curled, in warm soft daylight.",
+    "mascot-celebrate": "The joyful young red fox in a small blue driver cap celebrating happily with raised paws among floating colorful paper confetti and rounded balloons on a light warm background.",
+    "pro-card": "A happy young child and the friendly red fox in a blue driver cap smiling together while holding a large wrapped gift box tied with a yellow satin ribbon.",
+    "diploma-art": "A proud smiling young child standing on a sunny park path, happily holding up a rolled cream paper scroll tied with a warm red ribbon, friendly atmosphere.",
+    "sticker-reward": "A shiny warm gold circular award medal with a simple embossed airplane silhouette, hanging from a neat soft blue and yellow fabric ribbon against a light cream background."
+  }
+}
