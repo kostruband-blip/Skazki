@@ -131,3 +131,17 @@
 | 2026-12-12 | safekids | probes/safekids--mascot-celebrate--klein-v1--seed723529987.png | @cf/black-forest-labs/flux-2-klein-4b | 723529987 | 4 (фикс.) |
 | 2026-12-12 | safekids | probes/safekids--mascot-celebrate--klein-v2--seed740307606.png | @cf/black-forest-labs/flux-2-klein-4b | 740307606 | 4 (фикс.) |
 | 2026-12-12 | safekids | probes/safekids--mascot-celebrate--klein-v3--seed757085225.png | @cf/black-forest-labs/flux-2-klein-4b | 757085225 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | hero-mascot.png | @cf/black-forest-labs/flux-2-klein-4b | 1570696522 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | mascot-joy.png | @cf/black-forest-labs/flux-2-klein-4b | 3188659403 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | mascot-celebrate.png | @cf/black-forest-labs/flux-2-klein-4b | 3018679188 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | pro-card.png | @cf/black-forest-labs/flux-2-klein-4b | 1033823341 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | diploma-art.png | @cf/black-forest-labs/flux-2-klein-4b | 573332942 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | sticker-reward.png | @cf/black-forest-labs/flux-2-klein-4b | 2193855679 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | img-car.png | @cf/black-forest-labs/flux-2-klein-4b | 4147959320 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | img-bus.png | @cf/black-forest-labs/flux-2-klein-4b | 1339038353 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | img-train.png | @cf/black-forest-labs/flux-2-klein-4b | 878547954 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | img-airplane.png | @cf/black-forest-labs/flux-2-klein-4b | 2435215964 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | img-ship.png | @cf/black-forest-labs/flux-2-klein-4b | 478449299 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | img-bicycle.png | @cf/black-forest-labs/flux-2-klein-4b | 1008021650 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | img-scooter.png | @cf/black-forest-labs/flux-2-klein-4b | 1468512049 | 4 (фикс.) |
+| 2026-12-25 | pervye-slova-pro-transport | img-truck.png | @cf/black-forest-labs/flux-2-klein-4b | 3585284448 | 4 (фикс.) |
